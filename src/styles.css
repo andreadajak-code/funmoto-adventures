@@ -122,6 +122,22 @@
     color: var(--muted-foreground);
   }
 
+  .form-input {
+    width: 100%;
+    background: var(--background);
+    border: 1px solid var(--border);
+    padding: 0.65rem 0.85rem;
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+    color: var(--foreground);
+    transition: border-color 0.2s ease;
+  }
+  .form-input:focus {
+    outline: none;
+    border-color: var(--rust);
+  }
+  .form-input::placeholder { color: color-mix(in oklab, var(--muted-foreground) 70%, transparent); }
+
   .grain::after {
     content: "";
     position: absolute; inset: 0;
