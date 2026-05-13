@@ -17,6 +17,7 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ToursTourIdRouteImport } from './routes/tours.$tourId'
+import { Route as RentBikeSlugRouteImport } from './routes/rent.$bikeSlug'
 
 const ToursRoute = ToursRouteImport.update({
   id: '/tours',
@@ -58,15 +59,21 @@ const ToursTourIdRoute = ToursTourIdRouteImport.update({
   path: '/$tourId',
   getParentRoute: () => ToursRoute,
 } as any)
+const RentBikeSlugRoute = RentBikeSlugRouteImport.update({
+  id: '/$bikeSlug',
+  path: '/$bikeSlug',
+  getParentRoute: () => RentRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/contact': typeof ContactRoute
   '/journal': typeof JournalRoute
-  '/rent': typeof RentRoute
+  '/rent': typeof RentRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tours': typeof ToursRouteWithChildren
+  '/rent/$bikeSlug': typeof RentBikeSlugRoute
   '/tours/$tourId': typeof ToursTourIdRoute
 }
 export interface FileRoutesByTo {
@@ -74,9 +81,10 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/contact': typeof ContactRoute
   '/journal': typeof JournalRoute
-  '/rent': typeof RentRoute
+  '/rent': typeof RentRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tours': typeof ToursRouteWithChildren
+  '/rent/$bikeSlug': typeof RentBikeSlugRoute
   '/tours/$tourId': typeof ToursTourIdRoute
 }
 export interface FileRoutesById {
@@ -85,9 +93,10 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/contact': typeof ContactRoute
   '/journal': typeof JournalRoute
-  '/rent': typeof RentRoute
+  '/rent': typeof RentRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tours': typeof ToursRouteWithChildren
+  '/rent/$bikeSlug': typeof RentBikeSlugRoute
   '/tours/$tourId': typeof ToursTourIdRoute
 }
 export interface FileRouteTypes {
@@ -100,6 +109,7 @@ export interface FileRouteTypes {
     | '/rent'
     | '/sitemap.xml'
     | '/tours'
+    | '/rent/$bikeSlug'
     | '/tours/$tourId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -110,6 +120,7 @@ export interface FileRouteTypes {
     | '/rent'
     | '/sitemap.xml'
     | '/tours'
+    | '/rent/$bikeSlug'
     | '/tours/$tourId'
   id:
     | '__root__'
@@ -120,6 +131,7 @@ export interface FileRouteTypes {
     | '/rent'
     | '/sitemap.xml'
     | '/tours'
+    | '/rent/$bikeSlug'
     | '/tours/$tourId'
   fileRoutesById: FileRoutesById
 }
@@ -128,7 +140,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   ContactRoute: typeof ContactRoute
   JournalRoute: typeof JournalRoute
-  RentRoute: typeof RentRoute
+  RentRoute: typeof RentRouteWithChildren
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ToursRoute: typeof ToursRouteWithChildren
 }
@@ -191,8 +203,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToursTourIdRouteImport
       parentRoute: typeof ToursRoute
     }
+    '/rent/$bikeSlug': {
+      id: '/rent/$bikeSlug'
+      path: '/$bikeSlug'
+      fullPath: '/rent/$bikeSlug'
+      preLoaderRoute: typeof RentBikeSlugRouteImport
+      parentRoute: typeof RentRoute
+    }
   }
 }
+
+interface RentRouteChildren {
+  RentBikeSlugRoute: typeof RentBikeSlugRoute
+}
+
+const RentRouteChildren: RentRouteChildren = {
+  RentBikeSlugRoute: RentBikeSlugRoute,
+}
+
+const RentRouteWithChildren = RentRoute._addFileChildren(RentRouteChildren)
 
 interface ToursRouteChildren {
   ToursTourIdRoute: typeof ToursTourIdRoute
@@ -209,7 +238,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   ContactRoute: ContactRoute,
   JournalRoute: JournalRoute,
-  RentRoute: RentRoute,
+  RentRoute: RentRouteWithChildren,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ToursRoute: ToursRouteWithChildren,
 }
