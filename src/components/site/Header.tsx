@@ -27,6 +27,9 @@ export function Header() {
           <Link to="/tours" className="hover:text-accent transition-colors" activeProps={{ className: "text-accent" }}>
             Expeditions
           </Link>
+          <Link to="/rent" className="hover:text-accent transition-colors" activeProps={{ className: "text-accent" }}>
+            Rent a bike
+          </Link>
           <Link to="/about" className="hover:text-accent transition-colors" activeProps={{ className: "text-accent" }}>
             The Crew
           </Link>

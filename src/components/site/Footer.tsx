@@ -26,6 +26,7 @@ export function Footer() {
         <div className="md:col-span-2 text-sm space-y-2">
           <p className="label-eyebrow text-bone/60">Explore</p>
           <Link to="/tours" className="block hover:text-rust">Expeditions</Link>
+          <Link to="/rent" className="block hover:text-rust">Rent a bike</Link>
           <Link to="/about" className="block hover:text-rust">The Crew</Link>
           <Link to="/journal" className="block hover:text-rust">Journal</Link>
           <Link to="/contact" className="block hover:text-rust">Contact</Link>

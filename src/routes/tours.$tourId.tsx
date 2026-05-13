@@ -95,7 +95,7 @@ function TourPage() {
           <div className="mt-12 border-t border-border pt-6">
             <p className="label-eyebrow">Included</p>
             <ul className="mt-4 space-y-2 text-sm">
-              {tour.includes.map((i) => (
+              {tour.includes.map((i: string) => (
                 <li key={i} className="flex gap-3">
                   <span className="text-rust">✦</span>
                   {i}
@@ -108,7 +108,7 @@ function TourPage() {
         <div className="lg:col-span-7">
           <p className="label-eyebrow">Field itinerary</p>
           <ol className="mt-6 border-t border-border">
-            {tour.itinerary.map((s, i) => (
+            {tour.itinerary.map((s: { day: string; title: string; body: string }, i: number) => (
               <li key={i} className="grid grid-cols-12 gap-4 py-6 border-b border-border">
                 <span className="col-span-3 font-mono text-xs uppercase tracking-widest text-rust pt-1">{s.day}</span>
                 <div className="col-span-9">
