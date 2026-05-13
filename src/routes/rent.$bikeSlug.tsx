@@ -168,13 +168,13 @@ function BikeDetail() {
           <p className="mt-4 italic text-lg text-muted-foreground max-w-xl">{bike.tagline}</p>
 
           <div className="mt-10 space-y-5 max-w-xl">
-            {bike.blurb.map((p, i) => (
+            {bike.blurb.map((p: string, i: number) => (
               <p key={i} className="text-foreground/85 leading-relaxed">{p}</p>
             ))}
           </div>
 
           <dl className="mt-12 grid grid-cols-2 sm:grid-cols-4 gap-y-6 border-t border-border pt-8">
-            {bike.specs.map((s) => (
+            {bike.specs.map((s: { label: string; value: string }) => (
               <div key={s.label}>
                 <dt className="label-eyebrow">{s.label}</dt>
                 <dd className="font-serif text-xl mt-1">{s.value}</dd>
