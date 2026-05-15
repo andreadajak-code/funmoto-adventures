@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
-import { tours } from "@/lib/tours";
-import { bikes } from "@/lib/bikes";
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 const BASE_URL = "";
 
@@ -9,6 +8,10 @@ export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
       GET: async () => {
+        const [{ data: tours }, { data: bikes }] = await Promise.all([
+          supabaseAdmin.from("tours").select("slug").eq("published", true),
+          supabaseAdmin.from("bikes").select("slug").eq("published", true),
+        ]);
         const entries = [
           { path: "/", priority: "1.0" },
           { path: "/tours", priority: "0.9" },
@@ -16,8 +19,8 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/journal", priority: "0.6" },
           { path: "/contact", priority: "0.6" },
           { path: "/rent", priority: "0.8" },
-          ...tours.map((t) => ({ path: `/tours/${t.slug}`, priority: "0.8" })),
-          ...bikes.map((b) => ({ path: `/rent/${b.slug}`, priority: "0.7" })),
+          ...(tours ?? []).map((t) => ({ path: `/tours/${t.slug}`, priority: "0.8" })),
+          ...(bikes ?? []).map((b) => ({ path: `/rent/${b.slug}`, priority: "0.7" })),
         ];
         const xml = [
           `<?xml version="1.0" encoding="UTF-8"?>`,
