@@ -9,7 +9,10 @@ export const Route = createFileRoute("/tours")({
       { title: "Expeditions — Funmoto ADVentures" },
       { name: "description", content: "Six signature off-road motorcycle expeditions through Croatia: islands, hinterland, the Velebit highlands." },
       { property: "og:title", content: "Expeditions — Funmoto ADVentures" },
+      { property: "og:description", content: "Six guided off-road motorcycle routes — Dalmatian islands, hinterland and the Velebit spine." },
+      { property: "og:url", content: "/tours" },
     ],
+    links: [{ rel: "canonical", href: "/tours" }],
   }),
   component: ToursPage,
 });
