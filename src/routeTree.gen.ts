@@ -9,47 +9,37 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as ToursRouteImport } from './routes/tours'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as RentRouteImport } from './routes/rent'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as JournalRouteImport } from './routes/journal'
 import { Route as ContactRouteImport } from './routes/contact'
-import { Route as BookRouteImport } from './routes/book'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ToursIndexRouteImport } from './routes/tours.index'
+import { Route as RentIndexRouteImport } from './routes/rent.index'
+import { Route as BookIndexRouteImport } from './routes/book.index'
 import { Route as ToursTourIdRouteImport } from './routes/tours.$tourId'
 import { Route as RentBikeSlugRouteImport } from './routes/rent.$bikeSlug'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated.admin'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated.admin.index'
 import { Route as BookPendingCodeRouteImport } from './routes/book.pending.$code'
 import { Route as BookConfirmedCodeRouteImport } from './routes/book.confirmed.$code'
-import { Route as AuthenticatedAdminToursRouteImport } from './routes/_authenticated.admin.tours'
 import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authenticated.admin.settings'
-import { Route as AuthenticatedAdminPagesRouteImport } from './routes/_authenticated.admin.pages'
 import { Route as AuthenticatedAdminMediaRouteImport } from './routes/_authenticated.admin.media'
 import { Route as AuthenticatedAdminCustomersRouteImport } from './routes/_authenticated.admin.customers'
 import { Route as AuthenticatedAdminBookingsRouteImport } from './routes/_authenticated.admin.bookings'
-import { Route as AuthenticatedAdminBikesRouteImport } from './routes/_authenticated.admin.bikes'
+import { Route as AuthenticatedAdminToursIndexRouteImport } from './routes/_authenticated.admin.tours.index'
+import { Route as AuthenticatedAdminPagesIndexRouteImport } from './routes/_authenticated.admin.pages.index'
+import { Route as AuthenticatedAdminBikesIndexRouteImport } from './routes/_authenticated.admin.bikes.index'
 import { Route as ApiPublicWebhooksStripeRouteImport } from './routes/api/public/webhooks/stripe'
 import { Route as AuthenticatedAdminToursIdRouteImport } from './routes/_authenticated.admin.tours.$id'
 import { Route as AuthenticatedAdminPagesSlugRouteImport } from './routes/_authenticated.admin.pages.$slug'
 import { Route as AuthenticatedAdminBikesIdRouteImport } from './routes/_authenticated.admin.bikes.$id'
 
-const ToursRoute = ToursRouteImport.update({
-  id: '/tours',
-  path: '/tours',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RentRoute = RentRouteImport.update({
-  id: '/rent',
-  path: '/rent',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -67,11 +57,6 @@ const ContactRoute = ContactRouteImport.update({
   path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
-const BookRoute = BookRouteImport.update({
-  id: '/book',
-  path: '/book',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
@@ -84,6 +69,21 @@ const AuthenticatedRoute = AuthenticatedRouteImport.update({
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ToursIndexRoute = ToursIndexRouteImport.update({
+  id: '/tours/',
+  path: '/tours/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RentIndexRoute = RentIndexRouteImport.update({
+  id: '/rent/',
+  path: '/rent/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BookIndexRoute = BookIndexRouteImport.update({
+  id: '/book/',
+  path: '/book/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ToursTourIdRoute = ToursTourIdRouteImport.update({
@@ -116,22 +116,12 @@ const BookConfirmedCodeRoute = BookConfirmedCodeRouteImport.update({
   path: '/confirmed/$code',
   getParentRoute: () => BookRoute,
 } as any)
-const AuthenticatedAdminToursRoute = AuthenticatedAdminToursRouteImport.update({
-  id: '/tours',
-  path: '/tours',
-  getParentRoute: () => AuthenticatedAdminRoute,
-} as any)
 const AuthenticatedAdminSettingsRoute =
   AuthenticatedAdminSettingsRouteImport.update({
     id: '/settings',
     path: '/settings',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
-const AuthenticatedAdminPagesRoute = AuthenticatedAdminPagesRouteImport.update({
-  id: '/pages',
-  path: '/pages',
-  getParentRoute: () => AuthenticatedAdminRoute,
-} as any)
 const AuthenticatedAdminMediaRoute = AuthenticatedAdminMediaRouteImport.update({
   id: '/media',
   path: '/media',
@@ -149,11 +139,24 @@ const AuthenticatedAdminBookingsRoute =
     path: '/bookings',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
-const AuthenticatedAdminBikesRoute = AuthenticatedAdminBikesRouteImport.update({
-  id: '/bikes',
-  path: '/bikes',
-  getParentRoute: () => AuthenticatedAdminRoute,
-} as any)
+const AuthenticatedAdminToursIndexRoute =
+  AuthenticatedAdminToursIndexRouteImport.update({
+    id: '/tours/',
+    path: '/tours/',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminPagesIndexRoute =
+  AuthenticatedAdminPagesIndexRouteImport.update({
+    id: '/pages/',
+    path: '/pages/',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminBikesIndexRoute =
+  AuthenticatedAdminBikesIndexRouteImport.update({
+    id: '/bikes/',
+    path: '/bikes/',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const ApiPublicWebhooksStripeRoute = ApiPublicWebhooksStripeRouteImport.update({
   id: '/api/public/webhooks/stripe',
   path: '/api/public/webhooks/stripe',
@@ -161,43 +164,40 @@ const ApiPublicWebhooksStripeRoute = ApiPublicWebhooksStripeRouteImport.update({
 } as any)
 const AuthenticatedAdminToursIdRoute =
   AuthenticatedAdminToursIdRouteImport.update({
-    id: '/$id',
-    path: '/$id',
-    getParentRoute: () => AuthenticatedAdminToursRoute,
+    id: '/tours/$id',
+    path: '/tours/$id',
+    getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
 const AuthenticatedAdminPagesSlugRoute =
   AuthenticatedAdminPagesSlugRouteImport.update({
-    id: '/$slug',
-    path: '/$slug',
-    getParentRoute: () => AuthenticatedAdminPagesRoute,
+    id: '/pages/$slug',
+    path: '/pages/$slug',
+    getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
 const AuthenticatedAdminBikesIdRoute =
   AuthenticatedAdminBikesIdRouteImport.update({
-    id: '/$id',
-    path: '/$id',
-    getParentRoute: () => AuthenticatedAdminBikesRoute,
+    id: '/bikes/$id',
+    path: '/bikes/$id',
+    getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/book': typeof BookRouteWithChildren
   '/contact': typeof ContactRoute
   '/journal': typeof JournalRoute
   '/login': typeof LoginRoute
-  '/rent': typeof RentRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/tours': typeof ToursRouteWithChildren
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/rent/$bikeSlug': typeof RentBikeSlugRoute
   '/tours/$tourId': typeof ToursTourIdRoute
-  '/admin/bikes': typeof AuthenticatedAdminBikesRouteWithChildren
+  '/book/': typeof BookIndexRoute
+  '/rent/': typeof RentIndexRoute
+  '/tours/': typeof ToursIndexRoute
   '/admin/bookings': typeof AuthenticatedAdminBookingsRoute
   '/admin/customers': typeof AuthenticatedAdminCustomersRoute
   '/admin/media': typeof AuthenticatedAdminMediaRoute
-  '/admin/pages': typeof AuthenticatedAdminPagesRouteWithChildren
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
-  '/admin/tours': typeof AuthenticatedAdminToursRouteWithChildren
   '/book/confirmed/$code': typeof BookConfirmedCodeRoute
   '/book/pending/$code': typeof BookPendingCodeRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
@@ -205,26 +205,26 @@ export interface FileRoutesByFullPath {
   '/admin/pages/$slug': typeof AuthenticatedAdminPagesSlugRoute
   '/admin/tours/$id': typeof AuthenticatedAdminToursIdRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
+  '/admin/bikes/': typeof AuthenticatedAdminBikesIndexRoute
+  '/admin/pages/': typeof AuthenticatedAdminPagesIndexRoute
+  '/admin/tours/': typeof AuthenticatedAdminToursIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/book': typeof BookRouteWithChildren
   '/contact': typeof ContactRoute
   '/journal': typeof JournalRoute
   '/login': typeof LoginRoute
-  '/rent': typeof RentRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/tours': typeof ToursRouteWithChildren
   '/rent/$bikeSlug': typeof RentBikeSlugRoute
   '/tours/$tourId': typeof ToursTourIdRoute
-  '/admin/bikes': typeof AuthenticatedAdminBikesRouteWithChildren
+  '/book': typeof BookIndexRoute
+  '/rent': typeof RentIndexRoute
+  '/tours': typeof ToursIndexRoute
   '/admin/bookings': typeof AuthenticatedAdminBookingsRoute
   '/admin/customers': typeof AuthenticatedAdminCustomersRoute
   '/admin/media': typeof AuthenticatedAdminMediaRoute
-  '/admin/pages': typeof AuthenticatedAdminPagesRouteWithChildren
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
-  '/admin/tours': typeof AuthenticatedAdminToursRouteWithChildren
   '/book/confirmed/$code': typeof BookConfirmedCodeRoute
   '/book/pending/$code': typeof BookPendingCodeRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
@@ -232,29 +232,29 @@ export interface FileRoutesByTo {
   '/admin/pages/$slug': typeof AuthenticatedAdminPagesSlugRoute
   '/admin/tours/$id': typeof AuthenticatedAdminToursIdRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
+  '/admin/bikes': typeof AuthenticatedAdminBikesIndexRoute
+  '/admin/pages': typeof AuthenticatedAdminPagesIndexRoute
+  '/admin/tours': typeof AuthenticatedAdminToursIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/about': typeof AboutRoute
-  '/book': typeof BookRouteWithChildren
   '/contact': typeof ContactRoute
   '/journal': typeof JournalRoute
   '/login': typeof LoginRoute
-  '/rent': typeof RentRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/tours': typeof ToursRouteWithChildren
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/rent/$bikeSlug': typeof RentBikeSlugRoute
   '/tours/$tourId': typeof ToursTourIdRoute
-  '/_authenticated/admin/bikes': typeof AuthenticatedAdminBikesRouteWithChildren
+  '/book/': typeof BookIndexRoute
+  '/rent/': typeof RentIndexRoute
+  '/tours/': typeof ToursIndexRoute
   '/_authenticated/admin/bookings': typeof AuthenticatedAdminBookingsRoute
   '/_authenticated/admin/customers': typeof AuthenticatedAdminCustomersRoute
   '/_authenticated/admin/media': typeof AuthenticatedAdminMediaRoute
-  '/_authenticated/admin/pages': typeof AuthenticatedAdminPagesRouteWithChildren
   '/_authenticated/admin/settings': typeof AuthenticatedAdminSettingsRoute
-  '/_authenticated/admin/tours': typeof AuthenticatedAdminToursRouteWithChildren
   '/book/confirmed/$code': typeof BookConfirmedCodeRoute
   '/book/pending/$code': typeof BookPendingCodeRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
@@ -262,29 +262,29 @@ export interface FileRoutesById {
   '/_authenticated/admin/pages/$slug': typeof AuthenticatedAdminPagesSlugRoute
   '/_authenticated/admin/tours/$id': typeof AuthenticatedAdminToursIdRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
+  '/_authenticated/admin/bikes/': typeof AuthenticatedAdminBikesIndexRoute
+  '/_authenticated/admin/pages/': typeof AuthenticatedAdminPagesIndexRoute
+  '/_authenticated/admin/tours/': typeof AuthenticatedAdminToursIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/about'
-    | '/book'
     | '/contact'
     | '/journal'
     | '/login'
-    | '/rent'
     | '/sitemap.xml'
-    | '/tours'
     | '/admin'
     | '/rent/$bikeSlug'
     | '/tours/$tourId'
-    | '/admin/bikes'
+    | '/book/'
+    | '/rent/'
+    | '/tours/'
     | '/admin/bookings'
     | '/admin/customers'
     | '/admin/media'
-    | '/admin/pages'
     | '/admin/settings'
-    | '/admin/tours'
     | '/book/confirmed/$code'
     | '/book/pending/$code'
     | '/admin/'
@@ -292,26 +292,26 @@ export interface FileRouteTypes {
     | '/admin/pages/$slug'
     | '/admin/tours/$id'
     | '/api/public/webhooks/stripe'
+    | '/admin/bikes/'
+    | '/admin/pages/'
+    | '/admin/tours/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
-    | '/book'
     | '/contact'
     | '/journal'
     | '/login'
-    | '/rent'
     | '/sitemap.xml'
-    | '/tours'
     | '/rent/$bikeSlug'
     | '/tours/$tourId'
-    | '/admin/bikes'
+    | '/book'
+    | '/rent'
+    | '/tours'
     | '/admin/bookings'
     | '/admin/customers'
     | '/admin/media'
-    | '/admin/pages'
     | '/admin/settings'
-    | '/admin/tours'
     | '/book/confirmed/$code'
     | '/book/pending/$code'
     | '/admin'
@@ -319,28 +319,28 @@ export interface FileRouteTypes {
     | '/admin/pages/$slug'
     | '/admin/tours/$id'
     | '/api/public/webhooks/stripe'
+    | '/admin/bikes'
+    | '/admin/pages'
+    | '/admin/tours'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/about'
-    | '/book'
     | '/contact'
     | '/journal'
     | '/login'
-    | '/rent'
     | '/sitemap.xml'
-    | '/tours'
     | '/_authenticated/admin'
     | '/rent/$bikeSlug'
     | '/tours/$tourId'
-    | '/_authenticated/admin/bikes'
+    | '/book/'
+    | '/rent/'
+    | '/tours/'
     | '/_authenticated/admin/bookings'
     | '/_authenticated/admin/customers'
     | '/_authenticated/admin/media'
-    | '/_authenticated/admin/pages'
     | '/_authenticated/admin/settings'
-    | '/_authenticated/admin/tours'
     | '/book/confirmed/$code'
     | '/book/pending/$code'
     | '/_authenticated/admin/'
@@ -348,43 +348,32 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/pages/$slug'
     | '/_authenticated/admin/tours/$id'
     | '/api/public/webhooks/stripe'
+    | '/_authenticated/admin/bikes/'
+    | '/_authenticated/admin/pages/'
+    | '/_authenticated/admin/tours/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   AboutRoute: typeof AboutRoute
-  BookRoute: typeof BookRouteWithChildren
   ContactRoute: typeof ContactRoute
   JournalRoute: typeof JournalRoute
   LoginRoute: typeof LoginRoute
-  RentRoute: typeof RentRouteWithChildren
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
-  ToursRoute: typeof ToursRouteWithChildren
+  BookIndexRoute: typeof BookIndexRoute
+  RentIndexRoute: typeof RentIndexRoute
+  ToursIndexRoute: typeof ToursIndexRoute
   ApiPublicWebhooksStripeRoute: typeof ApiPublicWebhooksStripeRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/tours': {
-      id: '/tours'
-      path: '/tours'
-      fullPath: '/tours'
-      preLoaderRoute: typeof ToursRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/sitemap.xml': {
       id: '/sitemap.xml'
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/rent': {
-      id: '/rent'
-      path: '/rent'
-      fullPath: '/rent'
-      preLoaderRoute: typeof RentRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -408,13 +397,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/book': {
-      id: '/book'
-      path: '/book'
-      fullPath: '/book'
-      preLoaderRoute: typeof BookRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/about': {
       id: '/about'
       path: '/about'
@@ -434,6 +416,27 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tours/': {
+      id: '/tours/'
+      path: '/tours'
+      fullPath: '/tours/'
+      preLoaderRoute: typeof ToursIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rent/': {
+      id: '/rent/'
+      path: '/rent'
+      fullPath: '/rent/'
+      preLoaderRoute: typeof RentIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/book/': {
+      id: '/book/'
+      path: '/book'
+      fullPath: '/book/'
+      preLoaderRoute: typeof BookIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/tours/$tourId': {
@@ -478,25 +481,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BookConfirmedCodeRouteImport
       parentRoute: typeof BookRoute
     }
-    '/_authenticated/admin/tours': {
-      id: '/_authenticated/admin/tours'
-      path: '/tours'
-      fullPath: '/admin/tours'
-      preLoaderRoute: typeof AuthenticatedAdminToursRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
     '/_authenticated/admin/settings': {
       id: '/_authenticated/admin/settings'
       path: '/settings'
       fullPath: '/admin/settings'
       preLoaderRoute: typeof AuthenticatedAdminSettingsRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
-    '/_authenticated/admin/pages': {
-      id: '/_authenticated/admin/pages'
-      path: '/pages'
-      fullPath: '/admin/pages'
-      preLoaderRoute: typeof AuthenticatedAdminPagesRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/admin/media': {
@@ -520,11 +509,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminBookingsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
-    '/_authenticated/admin/bikes': {
-      id: '/_authenticated/admin/bikes'
+    '/_authenticated/admin/tours/': {
+      id: '/_authenticated/admin/tours/'
+      path: '/tours'
+      fullPath: '/admin/tours/'
+      preLoaderRoute: typeof AuthenticatedAdminToursIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/pages/': {
+      id: '/_authenticated/admin/pages/'
+      path: '/pages'
+      fullPath: '/admin/pages/'
+      preLoaderRoute: typeof AuthenticatedAdminPagesIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/bikes/': {
+      id: '/_authenticated/admin/bikes/'
       path: '/bikes'
-      fullPath: '/admin/bikes'
-      preLoaderRoute: typeof AuthenticatedAdminBikesRouteImport
+      fullPath: '/admin/bikes/'
+      preLoaderRoute: typeof AuthenticatedAdminBikesIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
     '/api/public/webhooks/stripe': {
@@ -536,90 +539,54 @@ declare module '@tanstack/react-router' {
     }
     '/_authenticated/admin/tours/$id': {
       id: '/_authenticated/admin/tours/$id'
-      path: '/$id'
+      path: '/tours/$id'
       fullPath: '/admin/tours/$id'
       preLoaderRoute: typeof AuthenticatedAdminToursIdRouteImport
-      parentRoute: typeof AuthenticatedAdminToursRoute
+      parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/admin/pages/$slug': {
       id: '/_authenticated/admin/pages/$slug'
-      path: '/$slug'
+      path: '/pages/$slug'
       fullPath: '/admin/pages/$slug'
       preLoaderRoute: typeof AuthenticatedAdminPagesSlugRouteImport
-      parentRoute: typeof AuthenticatedAdminPagesRoute
+      parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/admin/bikes/$id': {
       id: '/_authenticated/admin/bikes/$id'
-      path: '/$id'
+      path: '/bikes/$id'
       fullPath: '/admin/bikes/$id'
       preLoaderRoute: typeof AuthenticatedAdminBikesIdRouteImport
-      parentRoute: typeof AuthenticatedAdminBikesRoute
+      parentRoute: typeof AuthenticatedAdminRoute
     }
   }
 }
 
-interface AuthenticatedAdminBikesRouteChildren {
-  AuthenticatedAdminBikesIdRoute: typeof AuthenticatedAdminBikesIdRoute
-}
-
-const AuthenticatedAdminBikesRouteChildren: AuthenticatedAdminBikesRouteChildren =
-  {
-    AuthenticatedAdminBikesIdRoute: AuthenticatedAdminBikesIdRoute,
-  }
-
-const AuthenticatedAdminBikesRouteWithChildren =
-  AuthenticatedAdminBikesRoute._addFileChildren(
-    AuthenticatedAdminBikesRouteChildren,
-  )
-
-interface AuthenticatedAdminPagesRouteChildren {
-  AuthenticatedAdminPagesSlugRoute: typeof AuthenticatedAdminPagesSlugRoute
-}
-
-const AuthenticatedAdminPagesRouteChildren: AuthenticatedAdminPagesRouteChildren =
-  {
-    AuthenticatedAdminPagesSlugRoute: AuthenticatedAdminPagesSlugRoute,
-  }
-
-const AuthenticatedAdminPagesRouteWithChildren =
-  AuthenticatedAdminPagesRoute._addFileChildren(
-    AuthenticatedAdminPagesRouteChildren,
-  )
-
-interface AuthenticatedAdminToursRouteChildren {
-  AuthenticatedAdminToursIdRoute: typeof AuthenticatedAdminToursIdRoute
-}
-
-const AuthenticatedAdminToursRouteChildren: AuthenticatedAdminToursRouteChildren =
-  {
-    AuthenticatedAdminToursIdRoute: AuthenticatedAdminToursIdRoute,
-  }
-
-const AuthenticatedAdminToursRouteWithChildren =
-  AuthenticatedAdminToursRoute._addFileChildren(
-    AuthenticatedAdminToursRouteChildren,
-  )
-
 interface AuthenticatedAdminRouteChildren {
-  AuthenticatedAdminBikesRoute: typeof AuthenticatedAdminBikesRouteWithChildren
   AuthenticatedAdminBookingsRoute: typeof AuthenticatedAdminBookingsRoute
   AuthenticatedAdminCustomersRoute: typeof AuthenticatedAdminCustomersRoute
   AuthenticatedAdminMediaRoute: typeof AuthenticatedAdminMediaRoute
-  AuthenticatedAdminPagesRoute: typeof AuthenticatedAdminPagesRouteWithChildren
   AuthenticatedAdminSettingsRoute: typeof AuthenticatedAdminSettingsRoute
-  AuthenticatedAdminToursRoute: typeof AuthenticatedAdminToursRouteWithChildren
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
+  AuthenticatedAdminBikesIdRoute: typeof AuthenticatedAdminBikesIdRoute
+  AuthenticatedAdminPagesSlugRoute: typeof AuthenticatedAdminPagesSlugRoute
+  AuthenticatedAdminToursIdRoute: typeof AuthenticatedAdminToursIdRoute
+  AuthenticatedAdminBikesIndexRoute: typeof AuthenticatedAdminBikesIndexRoute
+  AuthenticatedAdminPagesIndexRoute: typeof AuthenticatedAdminPagesIndexRoute
+  AuthenticatedAdminToursIndexRoute: typeof AuthenticatedAdminToursIndexRoute
 }
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
-  AuthenticatedAdminBikesRoute: AuthenticatedAdminBikesRouteWithChildren,
   AuthenticatedAdminBookingsRoute: AuthenticatedAdminBookingsRoute,
   AuthenticatedAdminCustomersRoute: AuthenticatedAdminCustomersRoute,
   AuthenticatedAdminMediaRoute: AuthenticatedAdminMediaRoute,
-  AuthenticatedAdminPagesRoute: AuthenticatedAdminPagesRouteWithChildren,
   AuthenticatedAdminSettingsRoute: AuthenticatedAdminSettingsRoute,
-  AuthenticatedAdminToursRoute: AuthenticatedAdminToursRouteWithChildren,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
+  AuthenticatedAdminBikesIdRoute: AuthenticatedAdminBikesIdRoute,
+  AuthenticatedAdminPagesSlugRoute: AuthenticatedAdminPagesSlugRoute,
+  AuthenticatedAdminToursIdRoute: AuthenticatedAdminToursIdRoute,
+  AuthenticatedAdminBikesIndexRoute: AuthenticatedAdminBikesIndexRoute,
+  AuthenticatedAdminPagesIndexRoute: AuthenticatedAdminPagesIndexRoute,
+  AuthenticatedAdminToursIndexRoute: AuthenticatedAdminToursIndexRoute,
 }
 
 const AuthenticatedAdminRouteWithChildren =
@@ -637,51 +604,29 @@ const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
   AuthenticatedRouteChildren,
 )
 
-interface BookRouteChildren {
-  BookConfirmedCodeRoute: typeof BookConfirmedCodeRoute
-  BookPendingCodeRoute: typeof BookPendingCodeRoute
-}
-
-const BookRouteChildren: BookRouteChildren = {
-  BookConfirmedCodeRoute: BookConfirmedCodeRoute,
-  BookPendingCodeRoute: BookPendingCodeRoute,
-}
-
-const BookRouteWithChildren = BookRoute._addFileChildren(BookRouteChildren)
-
-interface RentRouteChildren {
-  RentBikeSlugRoute: typeof RentBikeSlugRoute
-}
-
-const RentRouteChildren: RentRouteChildren = {
-  RentBikeSlugRoute: RentBikeSlugRoute,
-}
-
-const RentRouteWithChildren = RentRoute._addFileChildren(RentRouteChildren)
-
-interface ToursRouteChildren {
-  ToursTourIdRoute: typeof ToursTourIdRoute
-}
-
-const ToursRouteChildren: ToursRouteChildren = {
-  ToursTourIdRoute: ToursTourIdRoute,
-}
-
-const ToursRouteWithChildren = ToursRoute._addFileChildren(ToursRouteChildren)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   AboutRoute: AboutRoute,
-  BookRoute: BookRouteWithChildren,
   ContactRoute: ContactRoute,
   JournalRoute: JournalRoute,
   LoginRoute: LoginRoute,
-  RentRoute: RentRouteWithChildren,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
-  ToursRoute: ToursRouteWithChildren,
+  BookIndexRoute: BookIndexRoute,
+  RentIndexRoute: RentIndexRoute,
+  ToursIndexRoute: ToursIndexRoute,
   ApiPublicWebhooksStripeRoute: ApiPublicWebhooksStripeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
