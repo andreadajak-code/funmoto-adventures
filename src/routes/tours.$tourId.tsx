@@ -201,6 +201,29 @@ function TourPage() {
 
       {/* Other expeditions */}
       <section className="bg-card border-t border-border py-24">
+        {tour.faqs && tour.faqs.length > 0 && (
+          <div className="mx-auto max-w-[1400px] px-6 md:px-10 pb-24 mb-24 border-b border-border">
+            <p className="label-eyebrow">Field questions</p>
+            <h2 className="font-serif text-4xl md:text-5xl mt-3 leading-tight max-w-2xl">
+              The things <em className="not-italic text-rust">people ask</em> before they enlist.
+            </h2>
+            <ul className="mt-12 divide-y divide-border border-y border-border">
+              {tour.faqs.map((f: { question: string; answer: string }, i: number) => (
+                <li key={i} className="py-6">
+                  <details className="group">
+                    <summary className="flex items-center justify-between gap-6 cursor-pointer list-none">
+                      <h3 className="font-serif text-xl md:text-2xl leading-tight group-hover:text-rust transition-colors">
+                        {f.question}
+                      </h3>
+                      <span className="font-serif text-3xl text-foreground/40 group-open:rotate-45 transition-transform">+</span>
+                    </summary>
+                    <p className="mt-4 text-foreground/80 max-w-3xl leading-relaxed">{f.answer}</p>
+                  </details>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <div className="mx-auto max-w-[1400px] px-6 md:px-10">
           <div className="flex items-end justify-between mb-10">
             <h2 className="font-serif text-4xl md:text-5xl leading-tight">Other expeditions</h2>
