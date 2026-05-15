@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { getPageContentPublic } from "@/lib/public.functions";
+import { PAGE_DEFAULTS } from "@/lib/page-defaults";
 import andrea from "@/assets/andrea.jpg";
 import still from "@/assets/stilllife.jpg";
 import mountain from "@/assets/mountain.jpg";
@@ -23,7 +24,8 @@ export const Route = createFileRoute("/about")({
 
 function About() {
   const { content } = Route.useLoaderData() as { content: Record<string, string> };
-  const c = (k: string, fallback: string) => content[k] || fallback;
+  const D = PAGE_DEFAULTS.about;
+  const c = (k: string, fallback?: string) => content[k] || D[k] || fallback || "";
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Header />
