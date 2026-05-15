@@ -20,7 +20,11 @@ export const Route = createFileRoute("/tours")({
 });
 
 function ToursPage() {
-  const tours = Route.useLoaderData();
+  const tours = Route.useLoaderData() as Array<{
+    slug: string; no: string; title: string; region: string; duration: string;
+    distance: string; difficulty: string; surface: string; price: string;
+    tagline: string; image: string;
+  }>;
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Header />
