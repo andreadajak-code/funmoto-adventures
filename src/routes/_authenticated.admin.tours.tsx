@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { listToursAdmin } from "@/lib/admin.functions";
@@ -37,8 +37,13 @@ function ToursAdmin() {
               <tr><td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">Loading…</td></tr>
             )}
             {data?.map((t) => (
-              <tr key={t.id} className="border-t border-border">
-                <td className="px-4 py-3 font-medium">{t.title}<div className="text-xs text-muted-foreground">/{t.slug}</div></td>
+              <tr key={t.id} className="border-t border-border hover:bg-muted/30">
+                <td className="px-4 py-3 font-medium">
+                  <Link to="/admin/tours/$id" params={{ id: t.id }} className="hover:underline">
+                    {t.title}
+                  </Link>
+                  <div className="text-xs text-muted-foreground">/{t.slug}</div>
+                </td>
                 <td className="px-4 py-3">{t.region ?? "—"}</td>
                 <td className="px-4 py-3">{t.duration_label ?? "—"}</td>
                 <td className="px-4 py-3 capitalize">{t.difficulty}</td>
@@ -53,7 +58,6 @@ function ToursAdmin() {
           </tbody>
         </table>
       </div>
-      <p className="mt-4 text-xs text-muted-foreground">Edit screens (itinerary, gallery, pricing, SEO) ship in the next pass.</p>
     </div>
   );
 }
