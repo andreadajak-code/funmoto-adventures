@@ -1,0 +1,14 @@
+# Funmoto ADVentures
+
+> Boutique off-road motorcycle expeditions through Croatia's islands, mountains and forgotten roads. Guided from Split since 2017.
+
+Funmoto ADVentures is a small, founder-led outfit running guided motorcycle expeditions and dual-sport / adventure motorcycle rentals out of Split, Croatia. Groups are kept small (2–6 riders), routes mix gravel, ferry crossings and back-country roads, and bikes are maintained in-house.
+
+## Pages
+
+- [Home](/): Overview, signature expeditions, and the Funmoto manifesto.
+- [Expeditions](/tours): Six signature multi-day off-road motorcycle routes through Croatia.
+- [Rent a bike](/rent): Honda CRF 250L / 300L / 300 Rally and Yamaha Ténéré 700 rentals from Split.
+- [The Crew](/about): Andrea, founder and lead guide, and how Funmoto came to be.
+- [Journal](/journal): Field notes, route reports and stories from the road.
+- [Contact](/contact): Email Andrea to plan custom rides or group bookings.

@@ -11,7 +11,10 @@ export const Route = createFileRoute("/about")({
       { title: "The Crew — Funmoto ADVentures" },
       { name: "description", content: "Andrea and the small Funmoto crew. Guides, mechanics, storytellers — based in Split, Croatia." },
       { property: "og:title", content: "The Crew — Funmoto ADVentures" },
+      { property: "og:description", content: "Meet Andrea, founder and lead guide, and the small Funmoto crew running motorcycle expeditions out of Split." },
+      { property: "og:url", content: "/about" },
     ],
+    links: [{ rel: "canonical", href: "/about" }],
   }),
   component: About,
 });
@@ -36,7 +39,7 @@ function About() {
 
       <section className="mx-auto max-w-[1400px] px-6 md:px-10 py-16 grid lg:grid-cols-12 gap-12 items-start">
         <div className="lg:col-span-7">
-          <img src={andrea} alt="Andrea" loading="lazy" className="w-full aspect-[4/5] object-cover cinematic-img" />
+          <img src={andrea} alt="Andrea, founder of Funmoto ADVentures, in her Split workshop" loading="lazy" className="w-full aspect-[4/5] object-cover cinematic-img" />
         </div>
         <div className="lg:col-span-5 lg:sticky lg:top-28">
           <p className="label-eyebrow">Andrea · founder & lead guide</p>

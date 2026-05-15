@@ -11,7 +11,11 @@ export const Route = createFileRoute("/journal")({
     meta: [
       { title: "Journal — Funmoto ADVentures" },
       { name: "description", content: "Field notes, route reports and stories from the road." },
+      { property: "og:title", content: "Journal — Funmoto ADVentures" },
+      { property: "og:description", content: "Dispatches and route reports from Funmoto's Croatian motorcycle expeditions." },
+      { property: "og:url", content: "/journal" },
     ],
+    links: [{ rel: "canonical", href: "/journal" }],
   }),
   component: Journal,
 });

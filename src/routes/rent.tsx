@@ -8,7 +8,11 @@ export const Route = createFileRoute("/rent")({
     meta: [
       { title: "Motorcycle rental — Funmoto ADVentures" },
       { name: "description", content: "Rent a Honda CRF or Yamaha Ténéré 700 in Split, Croatia. Dual-sport and adventure bikes built for the Dalmatian dirt." },
+      { property: "og:title", content: "Motorcycle rental — Funmoto ADVentures" },
+      { property: "og:description", content: "Honda CRF 250L, 300L, 300 Rally and Yamaha Ténéré 700 rentals from our Split garage." },
+      { property: "og:url", content: "/rent" },
     ],
+    links: [{ rel: "canonical", href: "/rent" }],
   }),
   component: RentPage,
 });

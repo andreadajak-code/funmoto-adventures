@@ -72,14 +72,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Funmoto ADVentures — Croatia beyond the asphalt" },
-      { name: "description", content: "Boutique off-road motorcycle expeditions through Croatia's islands, mountains and forgotten roads. Guided from Split since day one." },
+      { title: "Funmoto ADVentures" },
+      { name: "description", content: "Boutique off-road motorcycle expeditions and adventure-bike rentals from Split, Croatia." },
       { name: "author", content: "Funmoto ADVentures" },
-      { property: "og:title", content: "Funmoto ADVentures — Croatia beyond the asphalt" },
-      { property: "og:description", content: "Off-road motorcycle expeditions through Croatia's islands, mountains and forgotten roads." },
+      { property: "og:site_name", content: "Funmoto ADVentures" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },

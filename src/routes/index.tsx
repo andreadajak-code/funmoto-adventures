@@ -18,7 +18,38 @@ export const Route = createFileRoute("/")({
       { title: "Funmoto ADVentures — Croatia beyond the asphalt" },
       { name: "description", content: "Off-road motorcycle expeditions through Croatia's islands, mountains and forgotten roads. Guided from Split." },
       { property: "og:title", content: "Funmoto ADVentures — Croatia beyond the asphalt" },
+      { property: "og:description", content: "Off-road motorcycle expeditions through Croatia's islands, mountains and forgotten roads. Guided from Split." },
+      { property: "og:url", content: "/" },
       { property: "og:image", content: heroImg },
+    ],
+    links: [{ rel: "canonical", href: "/" }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "Organization",
+              name: "Funmoto ADVentures",
+              url: "/",
+              email: "hello@funmoto-adventures.com",
+              address: {
+                "@type": "PostalAddress",
+                streetAddress: "Put Sv. Lovre 3",
+                postalCode: "21000",
+                addressLocality: "Split",
+                addressCountry: "HR",
+              },
+            },
+            {
+              "@type": "WebSite",
+              name: "Funmoto ADVentures",
+              url: "/",
+            },
+          ],
+        }),
+      },
     ],
   }),
   component: Index,

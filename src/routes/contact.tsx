@@ -8,6 +8,30 @@ export const Route = createFileRoute("/contact")({
     meta: [
       { title: "Contact — Funmoto ADVentures" },
       { name: "description", content: "Reach Andrea and the Funmoto crew. Custom expeditions, group bookings, questions." },
+      { property: "og:title", content: "Contact — Funmoto ADVentures" },
+      { property: "og:description", content: "Email Andrea to plan a custom Croatian motorcycle expedition or ask about group bookings." },
+      { property: "og:url", content: "/contact" },
+    ],
+    links: [{ rel: "canonical", href: "/contact" }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "LocalBusiness",
+          name: "Funmoto ADVentures",
+          email: "hello@funmoto-adventures.com",
+          address: {
+            "@type": "PostalAddress",
+            streetAddress: "Put Sv. Lovre 3",
+            postalCode: "21000",
+            addressLocality: "Split",
+            addressCountry: "HR",
+          },
+          areaServed: "Croatia",
+          url: "/contact",
+        }),
+      },
     ],
   }),
   component: Contact,
