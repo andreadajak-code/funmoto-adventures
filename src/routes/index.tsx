@@ -2,7 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { ExpeditionMap } from "@/components/site/ExpeditionMap";
-import { tours } from "@/lib/tours";
+import { listToursPublic } from "@/lib/public.functions";
+import { resolveAsset } from "@/lib/asset-map";
 import heroImg from "@/assets/hero-rider.jpg";
 import tunnelImg from "@/assets/tunnel.jpg";
 import andreaImg from "@/assets/andrea.jpg";
@@ -13,6 +14,7 @@ import mountainImg from "@/assets/mountain.jpg";
 import bracImg from "@/assets/brac.jpg";
 
 export const Route = createFileRoute("/")({
+  loader: () => listToursPublic(),
   head: () => ({
     meta: [
       { title: "Funmoto ADVentures — Croatia beyond the asphalt" },
