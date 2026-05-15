@@ -54,7 +54,7 @@ export const getTourBySlugPublic = createServerFn({ method: "GET" })
     if (error) throw new Error(error.message);
     if (!row) return null;
 
-    const [{ data: itinerary }, { data: incl }] = await Promise.all([
+    const [{ data: itinerary }, { data: incl }, { data: faqs }] = await Promise.all([
       supabaseAdmin
         .from("tour_itinerary_items")
         .select("day_label,title,body,position")
@@ -65,6 +65,11 @@ export const getTourBySlugPublic = createServerFn({ method: "GET" })
         .select("label,position,is_excluded")
         .eq("tour_id", row.id)
         .eq("is_excluded", false)
+        .order("position", { ascending: true }),
+      supabaseAdmin
+        .from("tour_faqs")
+        .select("question,answer,position")
+        .eq("tour_id", row.id)
         .order("position", { ascending: true }),
     ]);
 
@@ -77,6 +82,10 @@ export const getTourBySlugPublic = createServerFn({ method: "GET" })
         body: (i.body ?? "") as string,
       })),
       includes: (incl ?? []).map((i) => i.label as string),
+      faqs: (faqs ?? []).map((f) => ({
+        question: f.question as string,
+        answer: f.answer as string,
+      })),
     };
   });
 
