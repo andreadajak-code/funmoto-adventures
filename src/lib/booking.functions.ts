@@ -1,0 +1,386 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+/* =========================================================================
+ * Pricing + availability helpers
+ * =======================================================================*/
+
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+
+function dayCount(start: string, end: string) {
+  const a = new Date(start + "T00:00:00Z").getTime();
+  const b = new Date(end + "T00:00:00Z").getTime();
+  const days = Math.max(1, Math.round((b - a) / 86_400_000));
+  return days;
+}
+
+function eachDate(start: string, end: string): string[] {
+  const out: string[] = [];
+  const d = new Date(start + "T00:00:00Z");
+  const last = new Date(end + "T00:00:00Z");
+  while (d <= last) {
+    out.push(d.toISOString().slice(0, 10));
+    d.setUTCDate(d.getUTCDate() + 1);
+  }
+  return out;
+}
+
+/* =========================================================================
+ * Quote
+ * =======================================================================*/
+
+const QuoteInput = z.object({
+  type: z.enum(["tour", "rental", "tour_with_rental"]),
+  tourId: z.string().uuid().nullish(),
+  startDate: isoDate,
+  endDate: isoDate,
+  partySize: z.number().int().min(1).max(20),
+  bikes: z
+    .array(z.object({ bikeId: z.string().uuid(), units: z.number().int().min(1).max(10) }))
+    .max(10)
+    .default([]),
+  addons: z
+    .array(
+      z.object({
+        kind: z.enum(["tour", "bike"]),
+        addonId: z.string().uuid(),
+        qty: z.number().int().min(1).max(20),
+      }),
+    )
+    .max(20)
+    .default([]),
+});
+
+export type QuoteInputT = z.infer<typeof QuoteInput>;
+
+export const quoteBooking = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => QuoteInput.parse(d))
+  .handler(async ({ data }) => {
+    const days = dayCount(data.startDate, data.endDate);
+    const lines: { label: string; cents: number }[] = [];
+    let subtotal = 0;
+    let deposit = 0;
+    let currency = "EUR";
+
+    if (data.type === "tour" || data.type === "tour_with_rental") {
+      if (!data.tourId) throw new Error("tourId required for tour bookings");
+      const { data: tour, error } = await supabaseAdmin
+        .from("tours")
+        .select("id,title,price_cents,deposit_cents,currency,max_participants,min_age,published")
+        .eq("id", data.tourId)
+        .maybeSingle();
+      if (error || !tour) throw new Error("Tour not found");
+      if (!tour.published) throw new Error("Tour not available");
+      currency = tour.currency ?? "EUR";
+      if (tour.max_participants && data.partySize > tour.max_participants) {
+        throw new Error(`Party size exceeds maximum of ${tour.max_participants}`);
+      }
+      const tourLine = (tour.price_cents ?? 0) * data.partySize;
+      lines.push({ label: `${tour.title} × ${data.partySize}`, cents: tourLine });
+      subtotal += tourLine;
+      deposit += (tour.deposit_cents ?? Math.round(tourLine * 0.3));
+    }
+
+    if (data.type === "rental" || data.type === "tour_with_rental") {
+      if (!data.bikes.length) throw new Error("Select at least one bike");
+      const bikeIds = data.bikes.map((b) => b.bikeId);
+      const { data: bikes, error } = await supabaseAdmin
+        .from("bikes")
+        .select("id,name,daily_rate_cents,weekly_rate_cents,deposit_cents,currency,stock,status,published")
+        .in("id", bikeIds);
+      if (error) throw new Error(error.message);
+      const byId = new Map((bikes ?? []).map((b) => [b.id, b]));
+      for (const b of data.bikes) {
+        const bike = byId.get(b.bikeId);
+        if (!bike) throw new Error("Bike not found");
+        if (!bike.published || bike.status !== "active") throw new Error(`${bike.name} unavailable`);
+        if (b.units > (bike.stock ?? 0)) throw new Error(`${bike.name}: only ${bike.stock} in stock`);
+        currency = bike.currency ?? currency;
+        const useWeekly = bike.weekly_rate_cents && days >= 7;
+        const rate = useWeekly ? bike.weekly_rate_cents! : bike.daily_rate_cents ?? 0;
+        const units = b.units;
+        const periods = useWeekly ? Math.ceil(days / 7) : days;
+        const cents = rate * periods * units;
+        lines.push({
+          label: `${bike.name} × ${units} (${useWeekly ? `${periods}w` : `${periods}d`})`,
+          cents,
+        });
+        subtotal += cents;
+        deposit += (bike.deposit_cents ?? 0) * units;
+      }
+    }
+
+    let addonsCents = 0;
+    if (data.addons.length) {
+      const tourAddonIds = data.addons.filter((a) => a.kind === "tour").map((a) => a.addonId);
+      const bikeAddonIds = data.addons.filter((a) => a.kind === "bike").map((a) => a.addonId);
+      const [ta, ba] = await Promise.all([
+        tourAddonIds.length
+          ? supabaseAdmin.from("tour_addons").select("id,name,price_cents").in("id", tourAddonIds)
+          : Promise.resolve({ data: [] as any[], error: null }),
+        bikeAddonIds.length
+          ? supabaseAdmin.from("bike_addons").select("id,name,price_cents").in("id", bikeAddonIds)
+          : Promise.resolve({ data: [] as any[], error: null }),
+      ]);
+      const all = new Map<string, { name: string; price_cents: number }>();
+      (ta.data ?? []).forEach((r: any) => all.set(r.id, r));
+      (ba.data ?? []).forEach((r: any) => all.set(r.id, r));
+      for (const a of data.addons) {
+        const row = all.get(a.addonId);
+        if (!row) throw new Error("Add-on not found");
+        const cents = row.price_cents * a.qty;
+        addonsCents += cents;
+        lines.push({ label: `${row.name} × ${a.qty}`, cents });
+      }
+    }
+
+    const total = subtotal + addonsCents;
+    if (deposit === 0) deposit = Math.round(total * 0.3);
+    if (deposit > total) deposit = total;
+
+    return {
+      currency,
+      days,
+      lines,
+      subtotal_cents: subtotal,
+      addons_cents: addonsCents,
+      deposit_cents: deposit,
+      total_cents: total,
+    };
+  });
+
+/* =========================================================================
+ * Create booking intent (anonymous → pending booking + Stripe stub)
+ * =======================================================================*/
+
+const CustomerInput = z.object({
+  full_name: z.string().trim().min(1).max(120),
+  email: z.string().trim().email().max(255),
+  phone: z.string().trim().max(40).optional().or(z.literal("")),
+  country: z.string().trim().max(80).optional().or(z.literal("")),
+  license_class: z.string().trim().max(40).optional().or(z.literal("")),
+  riding_experience: z.string().trim().max(40).optional().or(z.literal("")),
+  emergency_contact_name: z.string().trim().max(120).optional().or(z.literal("")),
+  emergency_contact_phone: z.string().trim().max(40).optional().or(z.literal("")),
+  notes: z.string().trim().max(2000).optional().or(z.literal("")),
+});
+
+const CreateBookingInput = z.object({
+  quote: QuoteInput,
+  customer: CustomerInput,
+});
+
+function genCode() {
+  const r = Math.random().toString(36).slice(2, 8).toUpperCase();
+  return `FM-${r}`;
+}
+
+export const createBookingIntent = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => CreateBookingInput.parse(d))
+  .handler(async ({ data }) => {
+    // Re-quote on the server — never trust client totals
+    const q = await quoteBooking({ data: data.quote });
+
+    // Upsert customer by email (case-insensitive)
+    const email = data.customer.email.toLowerCase();
+    const { data: existing } = await supabaseAdmin
+      .from("customers")
+      .select("id")
+      .ilike("email", email)
+      .maybeSingle();
+
+    let customerId = existing?.id as string | undefined;
+    if (!customerId) {
+      const { data: ins, error } = await supabaseAdmin
+        .from("customers")
+        .insert({
+          full_name: data.customer.full_name,
+          email,
+          phone: data.customer.phone || null,
+          country: data.customer.country || null,
+          license_class: data.customer.license_class || null,
+          riding_experience: data.customer.riding_experience || null,
+          emergency_contact_name: data.customer.emergency_contact_name || null,
+          emergency_contact_phone: data.customer.emergency_contact_phone || null,
+          notes: data.customer.notes || null,
+        })
+        .select("id")
+        .single();
+      if (error) throw new Error(error.message);
+      customerId = ins.id;
+    }
+
+    const code = genCode();
+    const { data: booking, error: bErr } = await supabaseAdmin
+      .from("bookings")
+      .insert({
+        code,
+        customer_id: customerId,
+        type: data.quote.type,
+        tour_id: data.quote.tourId ?? null,
+        start_date: data.quote.startDate,
+        end_date: data.quote.endDate,
+        party_size: data.quote.partySize,
+        status: "pending",
+        currency: q.currency,
+        subtotal_cents: q.subtotal_cents,
+        addons_cents: q.addons_cents,
+        deposit_cents: q.deposit_cents,
+        total_cents: q.total_cents,
+      })
+      .select("id, code")
+      .single();
+    if (bErr) throw new Error(bErr.message);
+
+    if (data.quote.bikes.length) {
+      const { data: bikeRows } = await supabaseAdmin
+        .from("bikes")
+        .select("id,daily_rate_cents")
+        .in("id", data.quote.bikes.map((b) => b.bikeId));
+      const bikeRate = new Map((bikeRows ?? []).map((b) => [b.id, b.daily_rate_cents]));
+      await supabaseAdmin.from("booking_bikes").insert(
+        data.quote.bikes.map((b) => ({
+          booking_id: booking.id,
+          bike_id: b.bikeId,
+          units: b.units,
+          daily_rate_cents: bikeRate.get(b.bikeId) ?? 0,
+        })),
+      );
+    }
+
+    if (data.quote.addons.length) {
+      const tourAddonIds = data.quote.addons.filter((a) => a.kind === "tour").map((a) => a.addonId);
+      const bikeAddonIds = data.quote.addons.filter((a) => a.kind === "bike").map((a) => a.addonId);
+      const [ta, ba] = await Promise.all([
+        tourAddonIds.length
+          ? supabaseAdmin.from("tour_addons").select("id,name,price_cents").in("id", tourAddonIds)
+          : Promise.resolve({ data: [] as any[] }),
+        bikeAddonIds.length
+          ? supabaseAdmin.from("bike_addons").select("id,name,price_cents").in("id", bikeAddonIds)
+          : Promise.resolve({ data: [] as any[] }),
+      ]);
+      const meta = new Map<string, { name: string; price_cents: number }>();
+      (ta.data ?? []).forEach((r: any) => meta.set(r.id, r));
+      (ba.data ?? []).forEach((r: any) => meta.set(r.id, r));
+      await supabaseAdmin.from("booking_addons").insert(
+        data.quote.addons.map((a) => ({
+          booking_id: booking.id,
+          addon_kind: a.kind,
+          addon_id: a.addonId,
+          name: meta.get(a.addonId)?.name ?? "Add-on",
+          qty: a.qty,
+          price_cents: meta.get(a.addonId)?.price_cents ?? 0,
+        })),
+      );
+    }
+
+    // Stripe Checkout — only when key is configured. Otherwise return a
+    // pending-confirmation URL so the flow is testable end-to-end without keys.
+    let checkoutUrl: string | null = null;
+    const stripeKey = process.env.STRIPE_SECRET_KEY;
+    if (stripeKey) {
+      try {
+        const params = new URLSearchParams();
+        params.set("mode", "payment");
+        params.set("payment_method_types[]", "card");
+        params.set("line_items[0][price_data][currency]", q.currency.toLowerCase());
+        params.set("line_items[0][price_data][product_data][name]", `Booking ${booking.code} — deposit`);
+        params.set("line_items[0][price_data][unit_amount]", String(q.deposit_cents));
+        params.set("line_items[0][quantity]", "1");
+        params.set("success_url", `${process.env.PUBLIC_SITE_URL ?? ""}/book/confirmed/${booking.code}`);
+        params.set("cancel_url", `${process.env.PUBLIC_SITE_URL ?? ""}/book/cancelled/${booking.code}`);
+        params.set("client_reference_id", booking.code);
+        params.set("customer_email", email);
+        const res = await fetch("https://api.stripe.com/v1/checkout/sessions", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${stripeKey}`,
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+          body: params.toString(),
+        });
+        const json: any = await res.json();
+        if (res.ok && json.url) {
+          checkoutUrl = json.url;
+          await supabaseAdmin
+            .from("bookings")
+            .update({ stripe_session_id: json.id ?? null })
+            .eq("id", booking.id);
+        } else {
+          console.error("Stripe session error:", json);
+        }
+      } catch (e) {
+        console.error("Stripe call failed:", e);
+      }
+    }
+
+    return { code: booking.code, checkoutUrl };
+  });
+
+/* =========================================================================
+ * Public read by code (confirmation pages)
+ * =======================================================================*/
+
+export const getBookingByCode = createServerFn({ method: "GET" })
+  .inputValidator((d: { code: string }) => z.object({ code: z.string().min(3).max(20) }).parse(d))
+  .handler(async ({ data }) => {
+    const { data: row, error } = await supabaseAdmin
+      .from("bookings")
+      .select("code,type,start_date,end_date,party_size,status,currency,subtotal_cents,addons_cents,deposit_cents,total_cents,tour_id")
+      .eq("code", data.code)
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!row) return null;
+    return row;
+  });
+
+/* =========================================================================
+ * Admin
+ * =======================================================================*/
+
+export const listBookingsAdmin = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase
+      .from("bookings")
+      .select("id,code,type,status,start_date,end_date,party_size,total_cents,currency,created_at,customer_id")
+      .order("created_at", { ascending: false })
+      .limit(200);
+    if (error) throw error;
+    return data ?? [];
+  });
+
+export const getBookingAdmin = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { id: string }) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ context, data }) => {
+    const { supabase } = context;
+    const [{ data: b, error }, bikes, addons] = await Promise.all([
+      supabase.from("bookings").select("*, customers(*), tours(title,slug)").eq("id", data.id).maybeSingle(),
+      supabase.from("booking_bikes").select("*, bikes(name,slug)").eq("booking_id", data.id),
+      supabase.from("booking_addons").select("*").eq("booking_id", data.id),
+    ]);
+    if (error) throw error;
+    return { booking: b, bikes: bikes.data ?? [], addons: addons.data ?? [] };
+  });
+
+export const updateBookingStatus = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) =>
+    z
+      .object({
+        id: z.string().uuid(),
+        status: z.enum(["pending", "confirmed", "cancelled", "completed", "refunded"]),
+        notes: z.string().max(2000).optional(),
+      })
+      .parse(d),
+  )
+  .handler(async ({ context, data }) => {
+    const patch: Record<string, unknown> = { status: data.status };
+    if (data.notes !== undefined) patch.notes = data.notes;
+    const { error } = await context.supabase.from("bookings").update(patch).eq("id", data.id);
+    if (error) throw error;
+    return { ok: true };
+  });
