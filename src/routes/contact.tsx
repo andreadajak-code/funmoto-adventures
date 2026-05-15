@@ -2,8 +2,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { useState } from "react";
+import { getPageContentPublic } from "@/lib/public.functions";
 
 export const Route = createFileRoute("/contact")({
+  loader: () => getPageContentPublic({ data: { slug: "contact" } }),
   head: () => ({
     meta: [
       { title: "Contact — Funmoto ADVentures" },
@@ -39,31 +41,36 @@ export const Route = createFileRoute("/contact")({
 
 function Contact() {
   const [sent, setSent] = useState(false);
+  const { content } = Route.useLoaderData() as { content: Record<string, string> };
+  const c = (k: string, fallback: string) => content[k] || fallback;
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Header />
       <section className="pt-40 pb-24 mx-auto max-w-[1400px] px-6 md:px-10 grid lg:grid-cols-12 gap-12">
         <div className="lg:col-span-6">
-          <p className="label-eyebrow">Get in touch</p>
+          <p className="label-eyebrow">{c("hero_eyebrow", "Get in touch")}</p>
           <h1 className="font-serif text-[clamp(3rem,8vw,7rem)] leading-[0.9] mt-3">
-            Tell us when, <em className="not-italic text-rust">we'll find the road.</em>
+            {content.hero_title_top ? content.hero_title_top : "Tell us when,"}{" "}
+            <em className="not-italic text-rust">
+              {c("hero_title_bottom", "we'll find the road.")}
+            </em>
           </h1>
           <p className="mt-6 text-lg text-muted-foreground max-w-md">
-            Email is best. Andrea answers personally — usually within 24 hours, occasionally from a mountain pass with poor signal.
+            {c("hero_intro", "Email is best. Andrea answers personally — usually within 24 hours, occasionally from a mountain pass with poor signal.")}
           </p>
 
           <div className="mt-12 space-y-6 text-sm">
             <div>
               <p className="label-eyebrow">Email</p>
-              <a href="mailto:hello@funmoto-adventures.com" className="font-serif text-2xl mt-2 block hover:text-rust">hello@funmoto-adventures.com</a>
+              <a href={`mailto:${c("email", "hello@funmoto-adventures.com")}`} className="font-serif text-2xl mt-2 block hover:text-rust">{c("email", "hello@funmoto-adventures.com")}</a>
             </div>
             <div>
               <p className="label-eyebrow">Base</p>
-              <p className="font-serif text-2xl mt-2">Put Sv. Lovre 3, 21000 Split, Croatia</p>
+              <p className="font-serif text-2xl mt-2">{c("address", "Put Sv. Lovre 3, 21000 Split, Croatia")}</p>
             </div>
             <div>
               <p className="label-eyebrow">Season</p>
-              <p className="font-serif text-2xl mt-2">March → November</p>
+              <p className="font-serif text-2xl mt-2">{c("season", "March → November")}</p>
             </div>
           </div>
         </div>

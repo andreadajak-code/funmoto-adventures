@@ -1,7 +1,17 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { listToursAdmin } from "@/lib/admin.functions";
+import { useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { listToursAdmin, createTourAdmin, deleteTourAdmin } from "@/lib/admin.functions";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter,
+} from "@/components/ui/dialog";
+import { Plus, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/admin/tours")({
   component: ToursAdmin,
@@ -9,7 +19,34 @@ export const Route = createFileRoute("/_authenticated/admin/tours")({
 
 function ToursAdmin() {
   const fetchTours = useServerFn(listToursAdmin);
+  const createTour = useServerFn(createTourAdmin);
+  const deleteTour = useServerFn(deleteTourAdmin);
+  const qc = useQueryClient();
+  const navigate = useNavigate();
   const { data, isLoading } = useQuery({ queryKey: ["admin-tours"], queryFn: () => fetchTours() });
+  const [open, setOpen] = useState(false);
+  const [title, setTitle] = useState("");
+  const [slug, setSlug] = useState("");
+
+  const createMut = useMutation({
+    mutationFn: () => createTour({ data: { title, slug } }),
+    onSuccess: ({ id }) => {
+      toast.success("Tour created");
+      setOpen(false); setTitle(""); setSlug("");
+      qc.invalidateQueries({ queryKey: ["admin-tours"] });
+      navigate({ to: "/admin/tours/$id", params: { id } });
+    },
+    onError: (e: any) => toast.error(e?.message ?? "Failed to create"),
+  });
+
+  const deleteMut = useMutation({
+    mutationFn: (id: string) => deleteTour({ data: { id } }),
+    onSuccess: () => {
+      toast.success("Tour deleted");
+      qc.invalidateQueries({ queryKey: ["admin-tours"] });
+    },
+    onError: (e: any) => toast.error(e?.message ?? "Failed to delete"),
+  });
 
   return (
     <div className="max-w-6xl">
@@ -18,6 +55,35 @@ function ToursAdmin() {
           <h1 className="font-serif text-3xl">Tours</h1>
           <p className="text-muted-foreground text-sm">{data?.length ?? 0} tours in catalogue</p>
         </div>
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogTrigger asChild>
+            <Button><Plus className="size-4 mr-1" /> New tour</Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader><DialogTitle>New tour</DialogTitle></DialogHeader>
+            <div className="grid gap-4 py-2">
+              <div className="grid gap-1.5">
+                <Label>Title</Label>
+                <Input value={title} onChange={(e) => {
+                  const v = e.target.value;
+                  setTitle(v);
+                  if (!slug) setSlug(v.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""));
+                }} placeholder="Vis Island Expedition" />
+              </div>
+              <div className="grid gap-1.5">
+                <Label>Slug</Label>
+                <Input value={slug} onChange={(e) => setSlug(e.target.value)} placeholder="vis-island-expedition" />
+                <p className="text-xs text-muted-foreground">Lowercase letters, numbers, and dashes only. Becomes <span className="font-mono">/tours/{slug || "your-slug"}</span></p>
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
+              <Button disabled={!title || !slug || createMut.isPending} onClick={() => createMut.mutate()}>
+                {createMut.isPending ? "Creating…" : "Create draft"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
 
       <div className="border border-border bg-background overflow-x-auto">
@@ -30,11 +96,12 @@ function ToursAdmin() {
               <th className="px-4 py-3">Difficulty</th>
               <th className="px-4 py-3 text-right">Price</th>
               <th className="px-4 py-3">Status</th>
+              <th className="px-4 py-3"></th>
             </tr>
           </thead>
           <tbody>
             {isLoading && (
-              <tr><td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">Loading…</td></tr>
+              <tr><td colSpan={7} className="px-4 py-8 text-center text-muted-foreground">Loading…</td></tr>
             )}
             {data?.map((t) => (
               <tr key={t.id} className="border-t border-border hover:bg-muted/30">
@@ -52,6 +119,16 @@ function ToursAdmin() {
                   <span className={`inline-block px-2 py-0.5 text-xs ${t.published ? "bg-olive/15 text-olive" : "bg-muted text-muted-foreground"}`}>
                     {t.published ? "Published" : "Draft"}
                   </span>
+                </td>
+                <td className="px-4 py-3 text-right">
+                  <Button
+                    variant="ghost" size="sm"
+                    onClick={() => {
+                      if (confirm(`Delete "${t.title}"? This cannot be undone.`)) deleteMut.mutate(t.id);
+                    }}
+                  >
+                    <Trash2 className="size-4" />
+                  </Button>
                 </td>
               </tr>
             ))}

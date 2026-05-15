@@ -1,11 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { getPageContentPublic } from "@/lib/public.functions";
 import andrea from "@/assets/andrea.jpg";
 import still from "@/assets/stilllife.jpg";
 import mountain from "@/assets/mountain.jpg";
 
 export const Route = createFileRoute("/about")({
+  loader: () => getPageContentPublic({ data: { slug: "about" } }),
   head: () => ({
     meta: [
       { title: "The Crew — Funmoto ADVentures" },
@@ -20,20 +22,25 @@ export const Route = createFileRoute("/about")({
 });
 
 function About() {
+  const { content } = Route.useLoaderData() as { content: Record<string, string> };
+  const c = (k: string, fallback: string) => content[k] || fallback;
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Header />
 
       <section className="pt-40 pb-16 mx-auto max-w-[1400px] px-6 md:px-10 grid lg:grid-cols-12 gap-10">
         <div className="lg:col-span-7">
-          <p className="label-eyebrow">The crew</p>
+          <p className="label-eyebrow">{c("hero_eyebrow", "The crew")}</p>
           <h1 className="font-serif text-[clamp(3rem,8vw,8rem)] leading-[0.9] mt-3">
-            Founded in a <em className="not-italic text-rust">Split garage,</em> 2017.
+            {content.hero_title ? (
+              content.hero_title
+            ) : (
+              <>Founded in a <em className="not-italic text-rust">Split garage,</em> 2017.</>
+            )}
           </h1>
         </div>
         <p className="lg:col-span-5 lg:mt-auto text-lg text-muted-foreground max-w-md">
-          Funmoto is small on purpose. A founder, a couple of trusted guides, a workshop full of well-loved
-          dual-sport bikes, and a stack of paper maps marked in pencil.
+          {c("hero_intro", "Funmoto is small on purpose. A founder, a couple of trusted guides, a workshop full of well-loved dual-sport bikes, and a stack of paper maps marked in pencil.")}
         </p>
       </section>
 
@@ -42,21 +49,21 @@ function About() {
           <img src={andrea} alt="Andrea, founder of Funmoto ADVentures, in her Split workshop" loading="lazy" className="w-full aspect-[4/5] object-cover cinematic-img" />
         </div>
         <div className="lg:col-span-5 lg:sticky lg:top-28">
-          <p className="label-eyebrow">Andrea · founder & lead guide</p>
-          <h2 className="font-serif text-5xl mt-3 leading-tight">She rode the country before she mapped it.</h2>
+          <p className="label-eyebrow">{c("founder_name", "Andrea")} · {c("founder_role", "founder & lead guide")}</p>
+          <h2 className="font-serif text-5xl mt-3 leading-tight">{c("founder_headline", "She rode the country before she mapped it.")}</h2>
           <div className="mt-8 space-y-5 text-foreground/85 leading-relaxed">
-            <p>
-              Andrea grew up looking at the Adriatic from the wrong side of the cliff. She got her motorcycle license
-              the year she got her university degree. Funmoto came later — the inevitable result of a decade of
-              friends asking <em>"can you take us where you took us last time?"</em>
-            </p>
-            <p>
-              She is, depending on the day: a guide, a mechanic, a translator, a historian of half-forgotten
-              Yugoslav-era roads, and the woman who decides when it's time to stop and have lunch.
-            </p>
-            <p className="font-serif italic text-xl text-foreground">
-              "I don't want to be the biggest tour company in Croatia. I want to be the one you tell your friends
-              about, quietly."
+            {content.founder_bio ? (
+              content.founder_bio.split(/\n{2,}/).map((p, i) => (
+                <p key={i} className="whitespace-pre-line">{p}</p>
+              ))
+            ) : (
+              <>
+                <p>Andrea grew up looking at the Adriatic from the wrong side of the cliff. She got her motorcycle license the year she got her university degree. Funmoto came later — the inevitable result of a decade of friends asking <em>"can you take us where you took us last time?"</em></p>
+                <p>She is, depending on the day: a guide, a mechanic, a translator, a historian of half-forgotten Yugoslav-era roads, and the woman who decides when it's time to stop and have lunch.</p>
+              </>
+            )}
+            <p className="font-serif italic text-xl text-foreground whitespace-pre-line">
+              {c("founder_quote", '"I don\'t want to be the biggest tour company in Croatia. I want to be the one you tell your friends about, quietly."')}
             </p>
           </div>
         </div>
