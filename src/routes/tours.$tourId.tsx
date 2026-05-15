@@ -17,6 +17,30 @@ export const Route = createFileRoute("/tours/$tourId")({
           { property: "og:title", content: `${loaderData.tour.title} — Funmoto ADVentures` },
           { property: "og:description", content: loaderData.tour.tagline },
           { property: "og:image", content: loaderData.tour.image },
+          { property: "og:url", content: `/tours/${loaderData.tour.slug}` },
+          { property: "og:type", content: "product" },
+        ]
+      : [],
+    links: loaderData ? [{ rel: "canonical", href: `/tours/${loaderData.tour.slug}` }] : [],
+    scripts: loaderData
+      ? [
+          {
+            type: "application/ld+json",
+            children: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Product",
+              name: loaderData.tour.title,
+              image: loaderData.tour.image,
+              description: loaderData.tour.tagline,
+              brand: { "@type": "Brand", name: "Funmoto ADVentures" },
+              offers: {
+                "@type": "Offer",
+                price: String(loaderData.tour.price ?? "").replace(/[^0-9.]/g, "") || undefined,
+                priceCurrency: "EUR",
+                availability: "https://schema.org/InStock",
+              },
+            }),
+          },
         ]
       : [],
   }),

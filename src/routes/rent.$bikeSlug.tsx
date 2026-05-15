@@ -17,22 +17,48 @@ export const Route = createFileRoute("/rent/$bikeSlug")({
       meta: [
         { title: b ? `${b.name} rental — Funmoto ADVentures` : "Bike rental" },
         { name: "description", content: b ? `Rent the ${b.name} in Split, Croatia. ${b.tagline}` : "" },
+        { property: "og:title", content: b ? `${b.name} rental — Funmoto ADVentures` : "Bike rental" },
+        { property: "og:description", content: b ? `Rent the ${b.name} in Split, Croatia. ${b.tagline}` : "" },
+        { property: "og:url", content: b ? `/rent/${b.slug}` : "/rent" },
+        { property: "og:type", content: "product" },
         { property: "og:image", content: b?.image },
       ],
+      links: b ? [{ rel: "canonical", href: `/rent/${b.slug}` }] : [],
+      scripts: b
+        ? [
+            {
+              type: "application/ld+json",
+              children: JSON.stringify({
+                "@context": "https://schema.org",
+                "@type": "Product",
+                name: b.name,
+                image: b.image,
+                description: b.tagline,
+                brand: { "@type": "Brand", name: b.brand },
+                offers: {
+                  "@type": "Offer",
+                  price: b.pricePerDay,
+                  priceCurrency: "EUR",
+                  availability: "https://schema.org/InStock",
+                },
+              }),
+            },
+          ]
+        : [],
     };
   },
   component: BikeDetail,
   notFoundComponent: () => (
     <div className="min-h-screen flex items-center justify-center bg-background">
       <div className="text-center">
-        <p className="font-serif text-3xl">Bike not in the garage.</p>
+        <h1 className="font-serif text-3xl">Bike not in the garage.</h1>
         <Link to="/rent" className="mt-4 inline-block text-rust">← back to the escadrille</Link>
       </div>
     </div>
   ),
   errorComponent: ({ error }) => (
     <div className="min-h-screen flex items-center justify-center bg-background">
-      <p className="text-muted-foreground">{error.message}</p>
+      <h1 className="text-muted-foreground font-serif text-2xl">{error.message}</h1>
     </div>
   ),
 });
@@ -185,7 +211,7 @@ function BikeDetail() {
 
         <aside className="lg:col-span-5 lg:sticky lg:top-28">
           <div className="border border-border bg-card p-6 md:p-8">
-            <p className="label-eyebrow">Reserve this bike</p>
+            <h2 className="label-eyebrow">Reserve this bike</h2>
             <div className="mt-3 flex items-baseline gap-2">
               <span className="font-serif text-5xl text-rust">€{bike.pricePerDay}</span>
               <span className="text-sm text-muted-foreground">/ day</span>
@@ -325,7 +351,7 @@ function BikeDetail() {
       </section>
 
       <section className="mx-auto max-w-[1400px] px-6 md:px-10 mt-32 mb-32">
-        <p className="label-eyebrow">Also in the garage</p>
+        <h2 className="label-eyebrow">Also in the garage</h2>
         <div className="mt-6 grid md:grid-cols-3 gap-6">
           {otherBikes.map((b) => (
             <Link key={b.slug} to="/rent/$bikeSlug" params={{ bikeSlug: b.slug }} className="group block">
