@@ -47,6 +47,18 @@ export const Route = createFileRoute("/rent/$bikeSlug")({
                 },
               }),
             },
+            {
+              type: "application/ld+json",
+              children: JSON.stringify({
+                "@context": "https://schema.org",
+                "@type": "BreadcrumbList",
+                itemListElement: [
+                  { "@type": "ListItem", position: 1, name: "Home", item: "/" },
+                  { "@type": "ListItem", position: 2, name: "Rentals", item: "/rent" },
+                  { "@type": "ListItem", position: 3, name: b.name, item: `/rent/${b.slug}` },
+                ],
+              }),
+            },
           ]
         : [],
     };

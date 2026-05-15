@@ -45,6 +45,18 @@ export const Route = createFileRoute("/tours/$tourId")({
               },
             }),
           },
+          {
+            type: "application/ld+json",
+            children: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                { "@type": "ListItem", position: 1, name: "Home", item: "/" },
+                { "@type": "ListItem", position: 2, name: "Expeditions", item: "/tours" },
+                { "@type": "ListItem", position: 3, name: loaderData.tour.title, item: `/tours/${loaderData.tour.slug}` },
+              ],
+            }),
+          },
         ]
       : [],
   }),
