@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { listBikesAdmin } from "@/lib/admin.functions";
@@ -37,8 +37,11 @@ function BikesAdmin() {
               <tr><td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">Loading…</td></tr>
             )}
             {data?.map((b) => (
-              <tr key={b.id} className="border-t border-border">
-                <td className="px-4 py-3 font-medium">{b.name}<div className="text-xs text-muted-foreground">{b.brand ?? ""} · /{b.slug}</div></td>
+              <tr key={b.id} className="border-t border-border hover:bg-muted/30">
+                <td className="px-4 py-3 font-medium">
+                  <Link to="/admin/bikes/$id" params={{ id: b.id }} className="hover:underline">{b.name}</Link>
+                  <div className="text-xs text-muted-foreground">{b.brand ?? ""} · /{b.slug}</div>
+                </td>
                 <td className="px-4 py-3">{b.category ?? "—"}</td>
                 <td className="px-4 py-3 text-right">{b.currency} {(b.daily_rate_cents / 100).toFixed(0)}</td>
                 <td className="px-4 py-3 text-right">{b.stock}</td>
@@ -53,7 +56,6 @@ function BikesAdmin() {
           </tbody>
         </table>
       </div>
-      <p className="mt-4 text-xs text-muted-foreground">Edit screens (specs, gallery, blackouts, pricing) ship in the next pass.</p>
     </div>
   );
 }
