@@ -33,8 +33,22 @@ export const Route = createFileRoute("/book")({
 const fmt = (cents: number, ccy = "EUR") =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: ccy, maximumFractionDigits: 0 }).format(cents / 100);
 
+type Inv = {
+  tours: { id: string; slug: string; title: string; price_cents: number; currency: string }[];
+  bikes: { id: string; slug: string; name: string; brand: string | null; daily_rate_cents: number; currency: string; stock: number; status: string }[];
+};
+type Quote = {
+  currency: string;
+  days: number;
+  lines: { label: string; cents: number }[];
+  subtotal_cents: number;
+  addons_cents: number;
+  deposit_cents: number;
+  total_cents: number;
+};
+
 function BookPage() {
-  const inv = Route.useLoaderData();
+  const inv = Route.useLoaderData() as unknown as Inv;
   const sp = Route.useSearch();
   const navigate = useNavigate();
 
@@ -95,10 +109,10 @@ function BookPage() {
     (type === "tour" || bikes.length > 0);
 
   const fetchQuote = useServerFn(quoteBooking);
-  const { data: quote, error: quoteErr, isFetching } = useQuery({
+  const { data: quote, error: quoteErr, isFetching } = useQuery<Quote>({
     queryKey: ["quote", quoteInput],
-    queryFn: () => fetchQuote({ data: quoteInput }),
-    enabled: canQuote,
+    queryFn: () => fetchQuote({ data: quoteInput }) as Promise<Quote>,
+    enabled: Boolean(canQuote),
     retry: false,
   });
 
