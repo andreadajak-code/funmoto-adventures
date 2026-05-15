@@ -87,14 +87,14 @@ const BookIndexRoute = BookIndexRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const ToursTourIdRoute = ToursTourIdRouteImport.update({
-  id: '/$tourId',
-  path: '/$tourId',
-  getParentRoute: () => ToursRoute,
+  id: '/tours/$tourId',
+  path: '/tours/$tourId',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const RentBikeSlugRoute = RentBikeSlugRouteImport.update({
-  id: '/$bikeSlug',
-  path: '/$bikeSlug',
-  getParentRoute: () => RentRoute,
+  id: '/rent/$bikeSlug',
+  path: '/rent/$bikeSlug',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   id: '/admin',
@@ -107,14 +107,14 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
 const BookPendingCodeRoute = BookPendingCodeRouteImport.update({
-  id: '/pending/$code',
-  path: '/pending/$code',
-  getParentRoute: () => BookRoute,
+  id: '/book/pending/$code',
+  path: '/book/pending/$code',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const BookConfirmedCodeRoute = BookConfirmedCodeRouteImport.update({
-  id: '/confirmed/$code',
-  path: '/confirmed/$code',
-  getParentRoute: () => BookRoute,
+  id: '/book/confirmed/$code',
+  path: '/book/confirmed/$code',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminSettingsRoute =
   AuthenticatedAdminSettingsRouteImport.update({
@@ -361,9 +361,13 @@ export interface RootRouteChildren {
   JournalRoute: typeof JournalRoute
   LoginRoute: typeof LoginRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  RentBikeSlugRoute: typeof RentBikeSlugRoute
+  ToursTourIdRoute: typeof ToursTourIdRoute
   BookIndexRoute: typeof BookIndexRoute
   RentIndexRoute: typeof RentIndexRoute
   ToursIndexRoute: typeof ToursIndexRoute
+  BookConfirmedCodeRoute: typeof BookConfirmedCodeRoute
+  BookPendingCodeRoute: typeof BookPendingCodeRoute
   ApiPublicWebhooksStripeRoute: typeof ApiPublicWebhooksStripeRoute
 }
 
@@ -441,17 +445,17 @@ declare module '@tanstack/react-router' {
     }
     '/tours/$tourId': {
       id: '/tours/$tourId'
-      path: '/$tourId'
+      path: '/tours/$tourId'
       fullPath: '/tours/$tourId'
       preLoaderRoute: typeof ToursTourIdRouteImport
-      parentRoute: typeof ToursRoute
+      parentRoute: typeof rootRouteImport
     }
     '/rent/$bikeSlug': {
       id: '/rent/$bikeSlug'
-      path: '/$bikeSlug'
+      path: '/rent/$bikeSlug'
       fullPath: '/rent/$bikeSlug'
       preLoaderRoute: typeof RentBikeSlugRouteImport
-      parentRoute: typeof RentRoute
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin': {
       id: '/_authenticated/admin'
@@ -469,17 +473,17 @@ declare module '@tanstack/react-router' {
     }
     '/book/pending/$code': {
       id: '/book/pending/$code'
-      path: '/pending/$code'
+      path: '/book/pending/$code'
       fullPath: '/book/pending/$code'
       preLoaderRoute: typeof BookPendingCodeRouteImport
-      parentRoute: typeof BookRoute
+      parentRoute: typeof rootRouteImport
     }
     '/book/confirmed/$code': {
       id: '/book/confirmed/$code'
-      path: '/confirmed/$code'
+      path: '/book/confirmed/$code'
       fullPath: '/book/confirmed/$code'
       preLoaderRoute: typeof BookConfirmedCodeRouteImport
-      parentRoute: typeof BookRoute
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin/settings': {
       id: '/_authenticated/admin/settings'
@@ -612,9 +616,13 @@ const rootRouteChildren: RootRouteChildren = {
   JournalRoute: JournalRoute,
   LoginRoute: LoginRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  RentBikeSlugRoute: RentBikeSlugRoute,
+  ToursTourIdRoute: ToursTourIdRoute,
   BookIndexRoute: BookIndexRoute,
   RentIndexRoute: RentIndexRoute,
   ToursIndexRoute: ToursIndexRoute,
+  BookConfirmedCodeRoute: BookConfirmedCodeRoute,
+  BookPendingCodeRoute: BookPendingCodeRoute,
   ApiPublicWebhooksStripeRoute: ApiPublicWebhooksStripeRoute,
 }
 export const routeTree = rootRouteImport
