@@ -1,11 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { getPageContentPublic } from "@/lib/public.functions";
 import andrea from "@/assets/andrea.jpg";
 import still from "@/assets/stilllife.jpg";
 import mountain from "@/assets/mountain.jpg";
 
 export const Route = createFileRoute("/about")({
+  loader: () => getPageContentPublic({ data: { slug: "about" } }),
   head: () => ({
     meta: [
       { title: "The Crew — Funmoto ADVentures" },
