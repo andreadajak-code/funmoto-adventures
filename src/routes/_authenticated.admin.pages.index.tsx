@@ -6,7 +6,7 @@ import { listPagesAdmin } from "@/lib/admin.functions";
 import { Button } from "@/components/ui/button";
 import { Pencil } from "lucide-react";
 
-export const Route = createFileRoute("/_authenticated/admin/pages")({
+export const Route = createFileRoute("/_authenticated/admin/pages/")({
   component: PagesAdmin,
 });
 
