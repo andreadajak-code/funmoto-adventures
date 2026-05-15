@@ -23,6 +23,7 @@ import { Route as RentBikeSlugRouteImport } from './routes/rent.$bikeSlug'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated.admin'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated.admin.index'
 import { Route as AuthenticatedAdminToursRouteImport } from './routes/_authenticated.admin.tours'
+import { Route as AuthenticatedAdminBookingsRouteImport } from './routes/_authenticated.admin.bookings'
 import { Route as AuthenticatedAdminBikesRouteImport } from './routes/_authenticated.admin.bikes'
 
 const ToursRoute = ToursRouteImport.update({
@@ -94,6 +95,12 @@ const AuthenticatedAdminToursRoute = AuthenticatedAdminToursRouteImport.update({
   path: '/tours',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
+const AuthenticatedAdminBookingsRoute =
+  AuthenticatedAdminBookingsRouteImport.update({
+    id: '/bookings',
+    path: '/bookings',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminBikesRoute = AuthenticatedAdminBikesRouteImport.update({
   id: '/bikes',
   path: '/bikes',
@@ -113,6 +120,7 @@ export interface FileRoutesByFullPath {
   '/rent/$bikeSlug': typeof RentBikeSlugRoute
   '/tours/$tourId': typeof ToursTourIdRoute
   '/admin/bikes': typeof AuthenticatedAdminBikesRoute
+  '/admin/bookings': typeof AuthenticatedAdminBookingsRoute
   '/admin/tours': typeof AuthenticatedAdminToursRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
 }
@@ -128,6 +136,7 @@ export interface FileRoutesByTo {
   '/rent/$bikeSlug': typeof RentBikeSlugRoute
   '/tours/$tourId': typeof ToursTourIdRoute
   '/admin/bikes': typeof AuthenticatedAdminBikesRoute
+  '/admin/bookings': typeof AuthenticatedAdminBookingsRoute
   '/admin/tours': typeof AuthenticatedAdminToursRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
 }
@@ -146,6 +155,7 @@ export interface FileRoutesById {
   '/rent/$bikeSlug': typeof RentBikeSlugRoute
   '/tours/$tourId': typeof ToursTourIdRoute
   '/_authenticated/admin/bikes': typeof AuthenticatedAdminBikesRoute
+  '/_authenticated/admin/bookings': typeof AuthenticatedAdminBookingsRoute
   '/_authenticated/admin/tours': typeof AuthenticatedAdminToursRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
 }
@@ -164,6 +174,7 @@ export interface FileRouteTypes {
     | '/rent/$bikeSlug'
     | '/tours/$tourId'
     | '/admin/bikes'
+    | '/admin/bookings'
     | '/admin/tours'
     | '/admin/'
   fileRoutesByTo: FileRoutesByTo
@@ -179,6 +190,7 @@ export interface FileRouteTypes {
     | '/rent/$bikeSlug'
     | '/tours/$tourId'
     | '/admin/bikes'
+    | '/admin/bookings'
     | '/admin/tours'
     | '/admin'
   id:
@@ -196,6 +208,7 @@ export interface FileRouteTypes {
     | '/rent/$bikeSlug'
     | '/tours/$tourId'
     | '/_authenticated/admin/bikes'
+    | '/_authenticated/admin/bookings'
     | '/_authenticated/admin/tours'
     | '/_authenticated/admin/'
   fileRoutesById: FileRoutesById
@@ -312,6 +325,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminToursRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/bookings': {
+      id: '/_authenticated/admin/bookings'
+      path: '/bookings'
+      fullPath: '/admin/bookings'
+      preLoaderRoute: typeof AuthenticatedAdminBookingsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/bikes': {
       id: '/_authenticated/admin/bikes'
       path: '/bikes'
@@ -324,12 +344,14 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminBikesRoute: typeof AuthenticatedAdminBikesRoute
+  AuthenticatedAdminBookingsRoute: typeof AuthenticatedAdminBookingsRoute
   AuthenticatedAdminToursRoute: typeof AuthenticatedAdminToursRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
 }
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminBikesRoute: AuthenticatedAdminBikesRoute,
+  AuthenticatedAdminBookingsRoute: AuthenticatedAdminBookingsRoute,
   AuthenticatedAdminToursRoute: AuthenticatedAdminToursRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
 }
@@ -383,3 +405,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
