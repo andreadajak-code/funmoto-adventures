@@ -1,9 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
-import { tours } from "@/lib/tours";
+import { listToursPublic } from "@/lib/public.functions";
+import { resolveAsset } from "@/lib/asset-map";
 
 export const Route = createFileRoute("/tours")({
+  loader: () => listToursPublic(),
   head: () => ({
     meta: [
       { title: "Expeditions — Funmoto ADVentures" },
@@ -18,6 +20,7 @@ export const Route = createFileRoute("/tours")({
 });
 
 function ToursPage() {
+  const tours = Route.useLoaderData();
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Header />
@@ -44,7 +47,7 @@ function ToursPage() {
               className={`group block ${i % 2 === 1 ? "md:mt-24" : ""}`}
             >
               <div className="relative overflow-hidden aspect-[4/5] bg-card">
-                <img src={t.image} alt={t.title} loading="lazy" className="absolute inset-0 w-full h-full object-cover cinematic-img transition-transform duration-[1200ms] group-hover:scale-[1.05]" />
+                <img src={resolveAsset(t.image)} alt={t.title} loading="lazy" className="absolute inset-0 w-full h-full object-cover cinematic-img transition-transform duration-[1200ms] group-hover:scale-[1.05]" />
                 <div className="absolute inset-0 bg-gradient-to-t from-charcoal/80 via-transparent to-transparent" />
                 <div className="absolute top-4 left-4 right-4 flex justify-between font-mono text-[11px] uppercase tracking-widest text-bone/80">
                   <span>№ {t.no}</span>
