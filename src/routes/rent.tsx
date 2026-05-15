@@ -1,9 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
-import { bikes } from "@/lib/bikes";
+import { listBikesPublic } from "@/lib/public.functions";
+import { resolveAsset } from "@/lib/asset-map";
 
 export const Route = createFileRoute("/rent")({
+  loader: () => listBikesPublic(),
   head: () => ({
     meta: [
       { title: "Motorcycle rental — Funmoto ADVentures" },
@@ -18,6 +20,10 @@ export const Route = createFileRoute("/rent")({
 });
 
 function RentPage() {
+  const bikes = Route.useLoaderData() as Array<{
+    slug: string; no: string; name: string; category: string;
+    pricePerDay: number; image: string; tagline: string;
+  }>;
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Header />
@@ -43,7 +49,7 @@ function RentPage() {
           >
             <div className="relative aspect-[4/3] overflow-hidden bg-card">
               <img
-                src={b.image}
+                src={resolveAsset(b.image)}
                 alt={b.name}
                 loading="lazy"
                 className="absolute inset-0 w-full h-full object-cover cinematic-img transition-transform duration-1000 group-hover:scale-105"

@@ -1,0 +1,146 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
+
+const difficultyLabel: Record<string, "Beginner-friendly" | "Intermediate" | "Advanced"> = {
+  beginner: "Beginner-friendly",
+  intermediate: "Intermediate",
+  advanced: "Advanced",
+};
+
+const fmtPriceCents = (cents: number, currency = "EUR") => {
+  const sym = currency === "EUR" ? "€" : `${currency} `;
+  const n = Math.round(cents / 100);
+  return `${sym}${n.toLocaleString("en-US").replace(/,/g, " ")}`;
+};
+
+const padNo = (n: number) => String(n).padStart(2, "0");
+
+function mapTourCard(t: any) {
+  return {
+    slug: t.slug as string,
+    no: padNo(t.position ?? 0),
+    title: t.title as string,
+    region: (t.region ?? "") as string,
+    duration: (t.duration_label ?? (t.duration_days ? `${t.duration_days} days` : "")) as string,
+    distance: t.distance_km ? `≈ ${t.distance_km} km` : "",
+    difficulty: difficultyLabel[t.difficulty] ?? "Intermediate",
+    surface: (t.surface ?? "") as string,
+    price: fmtPriceCents(t.price_cents ?? 0, t.currency ?? "EUR"),
+    tagline: (t.tagline ?? "") as string,
+    image: (t.hero_image_url ?? "") as string,
+  };
+}
+
+export const listToursPublic = createServerFn({ method: "GET" }).handler(async () => {
+  const { data, error } = await supabaseAdmin
+    .from("tours")
+    .select("slug,title,region,duration_label,duration_days,distance_km,difficulty,surface,price_cents,currency,tagline,hero_image_url,position")
+    .eq("published", true)
+    .order("position", { ascending: true });
+  if (error) throw new Error(error.message);
+  return (data ?? []).map(mapTourCard);
+});
+
+export const getTourBySlugPublic = createServerFn({ method: "GET" })
+  .inputValidator((d: { slug: string }) => z.object({ slug: z.string().min(1).max(120) }).parse(d))
+  .handler(async ({ data }) => {
+    const { data: row, error } = await supabaseAdmin
+      .from("tours")
+      .select("id,slug,title,region,duration_label,duration_days,distance_km,difficulty,surface,price_cents,currency,tagline,story,hero_image_url,position")
+      .eq("slug", data.slug)
+      .eq("published", true)
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!row) return null;
+
+    const [{ data: itinerary }, { data: incl }] = await Promise.all([
+      supabaseAdmin
+        .from("tour_itinerary_items")
+        .select("day_label,title,body,position")
+        .eq("tour_id", row.id)
+        .order("position", { ascending: true }),
+      supabaseAdmin
+        .from("tour_inclusions")
+        .select("label,position,is_excluded")
+        .eq("tour_id", row.id)
+        .eq("is_excluded", false)
+        .order("position", { ascending: true }),
+    ]);
+
+    return {
+      ...mapTourCard(row),
+      story: (row.story ?? "") as string,
+      itinerary: (itinerary ?? []).map((i) => ({
+        day: i.day_label as string,
+        title: i.title as string,
+        body: (i.body ?? "") as string,
+      })),
+      includes: (incl ?? []).map((i) => i.label as string),
+    };
+  });
+
+function mapBikeCard(b: any) {
+  return {
+    slug: b.slug as string,
+    no: padNo(b.position ?? 0),
+    name: b.name as string,
+    brand: (b.brand ?? "") as string,
+    category: (b.category ?? "Dual-sport") as "Dual-sport" | "Adventure" | "Rally",
+    pricePerDay: Math.round((b.daily_rate_cents ?? 0) / 100),
+    stock: (b.stock ?? 1) as number,
+    image: (b.hero_image_url ?? "") as string,
+    tagline: (b.tagline ?? "") as string,
+  };
+}
+
+export const listBikesPublic = createServerFn({ method: "GET" }).handler(async () => {
+  const { data, error } = await supabaseAdmin
+    .from("bikes")
+    .select("slug,name,brand,category,daily_rate_cents,stock,hero_image_url,tagline,position")
+    .eq("published", true)
+    .order("position", { ascending: true });
+  if (error) throw new Error(error.message);
+  return (data ?? []).map(mapBikeCard);
+});
+
+export const getBikeBySlugPublic = createServerFn({ method: "GET" })
+  .inputValidator((d: { slug: string }) => z.object({ slug: z.string().min(1).max(120) }).parse(d))
+  .handler(async ({ data }) => {
+    const { data: row, error } = await supabaseAdmin
+      .from("bikes")
+      .select("id,slug,name,brand,category,daily_rate_cents,stock,hero_image_url,tagline,description,position")
+      .eq("slug", data.slug)
+      .eq("published", true)
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!row) return null;
+
+    const { data: specs } = await supabaseAdmin
+      .from("bike_specs")
+      .select("label,value,position")
+      .eq("bike_id", row.id)
+      .order("position", { ascending: true });
+
+    const blurb = (row.description ?? "")
+      .split(/\n{2,}/)
+      .map((p) => p.trim())
+      .filter(Boolean);
+
+    return {
+      ...mapBikeCard(row),
+      blurb,
+      specs: (specs ?? []).map((s) => ({ label: s.label as string, value: s.value as string })),
+    };
+  });
+
+export const listAllSlugsPublic = createServerFn({ method: "GET" }).handler(async () => {
+  const [{ data: t }, { data: b }] = await Promise.all([
+    supabaseAdmin.from("tours").select("slug").eq("published", true),
+    supabaseAdmin.from("bikes").select("slug").eq("published", true),
+  ]);
+  return {
+    tours: (t ?? []).map((r) => r.slug as string),
+    bikes: (b ?? []).map((r) => r.slug as string),
+  };
+});

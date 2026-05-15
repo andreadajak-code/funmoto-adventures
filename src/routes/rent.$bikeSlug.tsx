@@ -3,13 +3,17 @@ import { useMemo, useState } from "react";
 import { z } from "zod";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
-import { findBike, bikes } from "@/lib/bikes";
+import { getBikeBySlugPublic, listBikesPublic } from "@/lib/public.functions";
+import { resolveAsset } from "@/lib/asset-map";
 
 export const Route = createFileRoute("/rent/$bikeSlug")({
-  loader: ({ params }) => {
-    const bike = findBike(params.bikeSlug);
+  loader: async ({ params }) => {
+    const [bike, all] = await Promise.all([
+      getBikeBySlugPublic({ data: { slug: params.bikeSlug } }),
+      listBikesPublic(),
+    ]);
     if (!bike) throw notFound();
-    return { bike };
+    return { bike, all };
   },
   head: ({ loaderData }) => {
     const b = loaderData?.bike;
@@ -95,7 +99,10 @@ type BookingState = {
 };
 
 function BikeDetail() {
-  const { bike } = Route.useLoaderData();
+  const { bike, all } = Route.useLoaderData() as {
+    bike: any;
+    all: Array<{ slug: string; name: string; image: string; pricePerDay: number }>;
+  };
   const today = new Date().toISOString().slice(0, 10);
 
   const [form, setForm] = useState<BookingState>({
@@ -167,7 +174,7 @@ function BikeDetail() {
     setConfirmed({ ref, total, days });
   };
 
-  const otherBikes = bikes.filter((b) => b.slug !== bike.slug);
+  const otherBikes = all.filter((b) => b.slug !== bike.slug);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -182,7 +189,7 @@ function BikeDetail() {
       <section className="mx-auto max-w-[1400px] px-6 md:px-10 mt-8 grid lg:grid-cols-12 gap-10 lg:gap-16 items-start">
         <div className="lg:col-span-7">
           <div className="relative aspect-[4/3] overflow-hidden bg-card">
-            <img src={bike.image} alt={bike.name} className="absolute inset-0 w-full h-full object-cover cinematic-img" />
+            <img src={resolveAsset(bike.image)} alt={bike.name} className="absolute inset-0 w-full h-full object-cover cinematic-img" />
             <div className="absolute top-4 left-4 font-mono text-[10px] uppercase tracking-widest text-bone bg-charcoal/70 px-2 py-1 backdrop-blur-sm">
               {bike.no} · {bike.category}
             </div>
@@ -356,7 +363,7 @@ function BikeDetail() {
           {otherBikes.map((b) => (
             <Link key={b.slug} to="/rent/$bikeSlug" params={{ bikeSlug: b.slug }} className="group block">
               <div className="relative aspect-[4/3] overflow-hidden bg-card">
-                <img src={b.image} alt={b.name} loading="lazy" className="absolute inset-0 w-full h-full object-cover cinematic-img transition-transform duration-700 group-hover:scale-105" />
+                <img src={resolveAsset(b.image)} alt={b.name} loading="lazy" className="absolute inset-0 w-full h-full object-cover cinematic-img transition-transform duration-700 group-hover:scale-105" />
               </div>
               <p className="font-serif text-xl mt-3 group-hover:text-rust transition-colors">{b.name}</p>
               <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-1">€{b.pricePerDay} / day</p>
