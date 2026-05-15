@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { z } from "zod";
 
 export const getMyRoles = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -51,4 +52,295 @@ export const getAdminStats = createServerFn({ method: "GET" })
       bikes: bikes.count ?? 0,
       submissions: submissions.count ?? 0,
     };
+  });
+
+/* ============================================================
+ * Helper: ensure caller can edit content (owner|staff)
+ * ============================================================ */
+async function assertCanEdit(supabase: any, userId: string) {
+  const { data, error } = await supabase
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", userId);
+  if (error) throw error;
+  const roles = (data ?? []).map((r: any) => r.role);
+  if (!roles.some((r: string) => r === "owner" || r === "staff")) {
+    throw new Error("Forbidden: editor role required");
+  }
+}
+
+/* ============================================================
+ * TOURS — full record fetch + save
+ * ============================================================ */
+
+export const getTourAdmin = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { id: string }) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabase } = context;
+    const [tour, itinerary, inclusions, faqs, addons, gallery] = await Promise.all([
+      supabase.from("tours").select("*").eq("id", data.id).single(),
+      supabase.from("tour_itinerary_items").select("*").eq("tour_id", data.id).order("position"),
+      supabase.from("tour_inclusions").select("*").eq("tour_id", data.id).order("position"),
+      supabase.from("tour_faqs").select("*").eq("tour_id", data.id).order("position"),
+      supabase.from("tour_addons").select("*").eq("tour_id", data.id).order("position"),
+      supabase.from("tour_gallery").select("id, position, media_id, media:media_id(url, alt)").eq("tour_id", data.id).order("position"),
+    ]);
+    if (tour.error) throw tour.error;
+    return {
+      tour: tour.data,
+      itinerary: itinerary.data ?? [],
+      inclusions: inclusions.data ?? [],
+      faqs: faqs.data ?? [],
+      addons: addons.data ?? [],
+      gallery: gallery.data ?? [],
+    };
+  });
+
+const TourSaveSchema = z.object({
+  id: z.string().uuid(),
+  title: z.string().min(1).max(200),
+  slug: z.string().min(1).max(120).regex(/^[a-z0-9-]+$/),
+  region: z.string().max(120).nullable().optional(),
+  tagline: z.string().max(280).nullable().optional(),
+  story: z.string().max(8000).nullable().optional(),
+  duration_label: z.string().max(120).nullable().optional(),
+  duration_days: z.number().int().min(0).max(60).nullable().optional(),
+  distance_km: z.number().int().min(0).max(20000).nullable().optional(),
+  difficulty: z.enum(["beginner", "intermediate", "advanced", "expert"]),
+  surface: z.string().max(200).nullable().optional(),
+  price_cents: z.number().int().min(0),
+  deposit_cents: z.number().int().min(0),
+  currency: z.string().length(3),
+  max_participants: z.number().int().min(1).max(100).nullable().optional(),
+  min_age: z.number().int().min(0).max(100).nullable().optional(),
+  hero_image_url: z.string().max(2048).nullable().optional(),
+  seo_title: z.string().max(200).nullable().optional(),
+  seo_description: z.string().max(400).nullable().optional(),
+  og_image_url: z.string().max(2048).nullable().optional(),
+  position: z.number().int().min(0),
+  published: z.boolean(),
+  itinerary: z.array(z.object({
+    day_label: z.string().min(1).max(60),
+    title: z.string().min(1).max(200),
+    body: z.string().max(4000).nullable().optional(),
+  })).max(40),
+  inclusions: z.array(z.object({
+    label: z.string().min(1).max(200),
+    is_excluded: z.boolean().default(false),
+  })).max(60),
+  faqs: z.array(z.object({
+    question: z.string().min(1).max(300),
+    answer: z.string().min(1).max(4000),
+  })).max(40),
+  addons: z.array(z.object({
+    name: z.string().min(1).max(160),
+    description: z.string().max(600).nullable().optional(),
+    price_cents: z.number().int().min(0),
+    optional: z.boolean().default(true),
+  })).max(40),
+});
+
+export const saveTourAdmin = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => TourSaveSchema.parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    await assertCanEdit(supabase, userId);
+
+    const { itinerary, inclusions, faqs, addons, ...tourFields } = data;
+    const { error: tErr } = await supabase
+      .from("tours")
+      .update({ ...tourFields, updated_at: new Date().toISOString() })
+      .eq("id", data.id);
+    if (tErr) throw tErr;
+
+    // Replace child collections (simple, predictable)
+    await supabase.from("tour_itinerary_items").delete().eq("tour_id", data.id);
+    if (itinerary.length) {
+      const rows = itinerary.map((it, i) => ({ ...it, tour_id: data.id, position: i }));
+      const { error } = await supabase.from("tour_itinerary_items").insert(rows);
+      if (error) throw error;
+    }
+
+    await supabase.from("tour_inclusions").delete().eq("tour_id", data.id);
+    if (inclusions.length) {
+      const rows = inclusions.map((it, i) => ({ ...it, tour_id: data.id, position: i }));
+      const { error } = await supabase.from("tour_inclusions").insert(rows);
+      if (error) throw error;
+    }
+
+    await supabase.from("tour_faqs").delete().eq("tour_id", data.id);
+    if (faqs.length) {
+      const rows = faqs.map((it, i) => ({ ...it, tour_id: data.id, position: i }));
+      const { error } = await supabase.from("tour_faqs").insert(rows);
+      if (error) throw error;
+    }
+
+    await supabase.from("tour_addons").delete().eq("tour_id", data.id);
+    if (addons.length) {
+      const rows = addons.map((it, i) => ({ ...it, tour_id: data.id, position: i }));
+      const { error } = await supabase.from("tour_addons").insert(rows);
+      if (error) throw error;
+    }
+    return { ok: true };
+  });
+
+/* ============================================================
+ * BIKES
+ * ============================================================ */
+
+export const getBikeAdmin = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { id: string }) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabase } = context;
+    const [bike, specs, addons] = await Promise.all([
+      supabase.from("bikes").select("*").eq("id", data.id).single(),
+      supabase.from("bike_specs").select("*").eq("bike_id", data.id).order("position"),
+      supabase.from("bike_addons").select("*").eq("bike_id", data.id).order("position"),
+    ]);
+    if (bike.error) throw bike.error;
+    return { bike: bike.data, specs: specs.data ?? [], addons: addons.data ?? [] };
+  });
+
+const BikeSaveSchema = z.object({
+  id: z.string().uuid(),
+  name: z.string().min(1).max(160),
+  slug: z.string().min(1).max(120).regex(/^[a-z0-9-]+$/),
+  brand: z.string().max(80).nullable().optional(),
+  model: z.string().max(120).nullable().optional(),
+  year: z.number().int().min(1900).max(2100).nullable().optional(),
+  engine_cc: z.number().int().min(0).max(5000).nullable().optional(),
+  category: z.string().max(80).nullable().optional(),
+  transmission: z.string().max(80).nullable().optional(),
+  fuel: z.string().max(80).nullable().optional(),
+  seat_height_mm: z.number().int().min(0).max(2000).nullable().optional(),
+  weight_kg: z.number().int().min(0).max(1000).nullable().optional(),
+  tagline: z.string().max(280).nullable().optional(),
+  description: z.string().max(8000).nullable().optional(),
+  conditions: z.string().max(8000).nullable().optional(),
+  daily_rate_cents: z.number().int().min(0),
+  weekly_rate_cents: z.number().int().min(0).nullable().optional(),
+  deposit_cents: z.number().int().min(0),
+  currency: z.string().length(3),
+  stock: z.number().int().min(0).max(1000),
+  status: z.enum(["active", "maintenance", "retired"]),
+  hero_image_url: z.string().max(2048).nullable().optional(),
+  position: z.number().int().min(0),
+  published: z.boolean(),
+  specs: z.array(z.object({
+    label: z.string().min(1).max(80),
+    value: z.string().min(1).max(200),
+  })).max(40),
+  addons: z.array(z.object({
+    name: z.string().min(1).max(160),
+    description: z.string().max(600).nullable().optional(),
+    price_cents: z.number().int().min(0),
+    optional: z.boolean().default(true),
+  })).max(40),
+});
+
+export const saveBikeAdmin = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => BikeSaveSchema.parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    await assertCanEdit(supabase, userId);
+    const { specs, addons, ...bikeFields } = data;
+    const { error: bErr } = await supabase
+      .from("bikes")
+      .update({ ...bikeFields, updated_at: new Date().toISOString() })
+      .eq("id", data.id);
+    if (bErr) throw bErr;
+
+    await supabase.from("bike_specs").delete().eq("bike_id", data.id);
+    if (specs.length) {
+      const rows = specs.map((it, i) => ({ ...it, bike_id: data.id, position: i }));
+      const { error } = await supabase.from("bike_specs").insert(rows);
+      if (error) throw error;
+    }
+
+    await supabase.from("bike_addons").delete().eq("bike_id", data.id);
+    if (addons.length) {
+      const rows = addons.map((it, i) => ({ ...it, bike_id: data.id, position: i }));
+      const { error } = await supabase.from("bike_addons").insert(rows);
+      if (error) throw error;
+    }
+    return { ok: true };
+  });
+
+/* ============================================================
+ * Site settings, pages, submissions, media (light reads/saves)
+ * ============================================================ */
+
+export const getSiteSettings = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data } = await context.supabase.from("site_settings").select("*").eq("id", 1).maybeSingle();
+    return data;
+  });
+
+const SettingsSchema = z.object({
+  brand_name: z.string().min(1).max(120),
+  contact_email: z.string().email().max(200).nullable().optional(),
+  contact_phone: z.string().max(60).nullable().optional(),
+  contact_whatsapp: z.string().max(60).nullable().optional(),
+  address: z.string().max(400).nullable().optional(),
+  city: z.string().max(120).nullable().optional(),
+  country: z.string().max(120).nullable().optional(),
+  instagram_url: z.string().url().max(400).nullable().optional().or(z.literal("")),
+  facebook_url: z.string().url().max(400).nullable().optional().or(z.literal("")),
+  youtube_url: z.string().url().max(400).nullable().optional().or(z.literal("")),
+  default_seo_title: z.string().max(200).nullable().optional(),
+  default_seo_description: z.string().max(400).nullable().optional(),
+  default_og_image_url: z.string().max(2048).nullable().optional(),
+});
+
+export const saveSiteSettings = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => SettingsSchema.parse(d))
+  .handler(async ({ data, context }) => {
+    await assertCanEdit(context.supabase, context.userId);
+    const { error } = await context.supabase
+      .from("site_settings")
+      .update({ ...data, updated_at: new Date().toISOString() })
+      .eq("id", 1);
+    if (error) throw error;
+    return { ok: true };
+  });
+
+export const listPagesAdmin = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase
+      .from("pages")
+      .select("id, slug, title, seo_title, updated_at")
+      .order("slug");
+    if (error) throw error;
+    return data ?? [];
+  });
+
+export const listSubmissionsAdmin = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase
+      .from("form_submissions")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(200);
+    if (error) throw error;
+    return data ?? [];
+  });
+
+export const listMediaAdmin = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase
+      .from("media")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(500);
+    if (error) throw error;
+    return data ?? [];
   });
