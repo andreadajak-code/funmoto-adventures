@@ -9,41 +9,133 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ChevronLeft, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { PAGE_DEFAULTS } from "@/lib/page-defaults";
 
 export const Route = createFileRoute("/_authenticated/admin/pages/$slug")({
   component: PageEditor,
 });
 
-/* Suggested keys per page so editors see the right fields up front. */
-const PRESETS: Record<string, { key: string; label: string; long?: boolean }[]> = {
+/* Suggested keys per page so editors see the right fields up front.
+ * Grouped into sections that mirror the public layout. */
+type Preset = { key: string; label: string; long?: boolean };
+type Group = { title: string; items: Preset[] };
+
+const GROUPS: Record<string, Group[]> = {
   home: [
-    { key: "hero_eyebrow", label: "Hero eyebrow line" },
-    { key: "hero_title_top", label: "Hero title — top line" },
-    { key: "hero_title_bottom", label: "Hero title — bottom line (italic)" },
-    { key: "hero_intro", label: "Hero paragraph", long: true },
-    { key: "manifesto_title", label: "Manifesto title" },
-    { key: "manifesto_body", label: "Manifesto body", long: true },
-    { key: "cta_title", label: "Closing CTA title" },
-    { key: "cta_body", label: "Closing CTA body", long: true },
+    {
+      title: "Hero",
+      items: [
+        { key: "hero_kicker", label: "Kicker line" },
+        { key: "hero_title_top", label: "Title — top line" },
+        { key: "hero_title_bottom", label: "Title — bottom line (italic)" },
+        { key: "hero_intro", label: "Intro paragraph", long: true },
+        { key: "hero_cta_primary", label: "Primary CTA label" },
+        { key: "hero_cta_secondary", label: "Secondary CTA label" },
+        { key: "hero_scroll", label: "Scroll hint (bottom)" },
+      ],
+    },
+    {
+      title: "Manifesto",
+      items: [
+        { key: "manifesto_eyebrow", label: "Eyebrow" },
+        { key: "manifesto_title_top", label: "Title — top line" },
+        { key: "manifesto_title_bottom", label: "Title — bottom line (italic)" },
+        { key: "manifesto_body", label: "Body paragraph", long: true },
+      ],
+    },
+    {
+      title: "Signature expeditions",
+      items: [
+        { key: "signature_eyebrow", label: "Eyebrow" },
+        { key: "signature_title_top", label: "Title — top line" },
+        { key: "signature_title_mid", label: "Title — middle phrase (italic)" },
+        { key: "signature_title_end", label: "Title — closing words" },
+        { key: "signature_cta", label: "All-expeditions link label" },
+      ],
+    },
+    {
+      title: "Founder section",
+      items: [
+        { key: "founder_eyebrow", label: "Eyebrow" },
+        { key: "founder_title_l1", label: "Title — line 1" },
+        { key: "founder_title_l2", label: "Title — line 2 (italic)" },
+        { key: "founder_title_l3", label: "Title — line 3" },
+        { key: "founder_body", label: "Body paragraph", long: true },
+        { key: "founder_quote", label: "Pull quote", long: true },
+        { key: "founder_cta", label: "CTA link label" },
+      ],
+    },
+    {
+      title: "The feeling",
+      items: [
+        { key: "feeling_eyebrow", label: "Eyebrow" },
+        { key: "feeling_title_l1", label: "Title — line 1" },
+        { key: "feeling_title_l2", label: "Title — line 2 (italic)" },
+        { key: "feeling_title_l3", label: "Title — line 3" },
+        { key: "feeling_body", label: "Body paragraph", long: true },
+      ],
+    },
+    {
+      title: "Closing CTA",
+      items: [
+        { key: "cta_eyebrow", label: "Eyebrow" },
+        { key: "cta_title_top", label: "Title — top line" },
+        { key: "cta_title_bottom", label: "Title — bottom line (italic)" },
+        { key: "cta_primary_label", label: "Primary button label" },
+        { key: "cta_secondary_label", label: "Secondary button label" },
+      ],
+    },
   ],
   about: [
-    { key: "hero_eyebrow", label: "Hero eyebrow" },
-    { key: "hero_title", label: "Hero title" },
-    { key: "hero_intro", label: "Hero paragraph", long: true },
-    { key: "founder_name", label: "Founder name" },
-    { key: "founder_role", label: "Founder role" },
-    { key: "founder_headline", label: "Founder headline" },
-    { key: "founder_bio", label: "Founder bio", long: true },
-    { key: "founder_quote", label: "Founder pull-quote", long: true },
+    {
+      title: "Hero",
+      items: [
+        { key: "hero_eyebrow", label: "Eyebrow" },
+        { key: "hero_title_top", label: "Title — top line" },
+        { key: "hero_title_mid", label: "Title — middle phrase (italic)" },
+        { key: "hero_title_end", label: "Title — closing word" },
+        { key: "hero_intro", label: "Intro paragraph", long: true },
+      ],
+    },
+    {
+      title: "Founder",
+      items: [
+        { key: "founder_name", label: "Name" },
+        { key: "founder_role", label: "Role" },
+        { key: "founder_headline", label: "Headline" },
+        { key: "founder_bio", label: "Bio (paragraphs separated by blank line)", long: true },
+        { key: "founder_quote", label: "Pull quote", long: true },
+      ],
+    },
+    {
+      title: "Closing CTA",
+      items: [
+        { key: "cta_eyebrow", label: "Eyebrow" },
+        { key: "cta_title_top", label: "Title — top line" },
+        { key: "cta_title_mid", label: "Title — middle phrase (italic)" },
+        { key: "cta_title_end", label: "Title — closing line" },
+        { key: "cta_label", label: "Button label" },
+      ],
+    },
   ],
   contact: [
-    { key: "hero_eyebrow", label: "Hero eyebrow" },
-    { key: "hero_title_top", label: "Hero title — top line" },
-    { key: "hero_title_bottom", label: "Hero title — bottom line (italic)" },
-    { key: "hero_intro", label: "Hero paragraph", long: true },
-    { key: "email", label: "Email address" },
-    { key: "address", label: "Base address" },
-    { key: "season", label: "Season" },
+    {
+      title: "Hero",
+      items: [
+        { key: "hero_eyebrow", label: "Eyebrow" },
+        { key: "hero_title_top", label: "Title — top line" },
+        { key: "hero_title_bottom", label: "Title — bottom line (italic)" },
+        { key: "hero_intro", label: "Intro paragraph", long: true },
+      ],
+    },
+    {
+      title: "Contact details",
+      items: [
+        { key: "email", label: "Email address" },
+        { key: "address", label: "Base address" },
+        { key: "season", label: "Season" },
+      ],
+    },
   ],
 };
 
@@ -64,26 +156,37 @@ function PageEditor() {
   const [saving, setSaving] = useState(false);
   const [newKey, setNewKey] = useState("");
 
+  const defaults = PAGE_DEFAULTS[slug] ?? {};
+
   useEffect(() => {
     if (data) {
       setTitle(data.title ?? slug);
       setSeoTitle(data.seo_title ?? "");
       setSeoDesc(data.seo_description ?? "");
       setOgImage(data.og_image_url ?? "");
-      setContent((data.content as Record<string, string>) ?? {});
+      // Pre-populate every preset key with the live-site default so editors
+      // see exactly what's on the page today and can tweak it.
+      const stored = (data.content as Record<string, string>) ?? {};
+      const seeded: Record<string, string> = { ...defaults, ...stored };
+      setContent(seeded);
     } else if (data === null) {
       setTitle(slug);
+      setContent({ ...defaults });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, slug]);
 
   if (isLoading) return <p className="text-muted-foreground">Loading…</p>;
 
-  const presets = PRESETS[slug] ?? [];
-  const presetKeys = new Set(presets.map((p) => p.key));
+  const groups = GROUPS[slug] ?? [];
+  const presetKeys = new Set(groups.flatMap((g) => g.items.map((p) => p.key)));
   const customKeys = Object.keys(content).filter((k) => !presetKeys.has(k));
 
   function setVal(key: string, value: string) {
     setContent((prev) => ({ ...prev, [key]: value }));
+  }
+  function resetToDefault(key: string) {
+    setContent((prev) => ({ ...prev, [key]: defaults[key] ?? "" }));
   }
   function removeKey(key: string) {
     setContent((prev) => {
@@ -109,10 +212,14 @@ function PageEditor() {
   async function handleSave() {
     setSaving(true);
     try {
-      // Drop empty preset values so fallbacks kick back in
+      // Drop empty values, AND drop preset values that exactly match the
+      // default — keeps the stored content lean and means editing the file
+      // default later will flow through to live for un-overridden fields.
       const cleaned: Record<string, string> = {};
       Object.entries(content).forEach(([k, v]) => {
-        if (typeof v === "string" && v.length > 0) cleaned[k] = v;
+        if (typeof v !== "string" || v.length === 0) return;
+        if (defaults[k] !== undefined && defaults[k] === v) return;
+        cleaned[k] = v;
       });
       await savePage({
         data: {
@@ -157,24 +264,55 @@ function PageEditor() {
           <Field label="OG image URL"><Input value={ogImage} onChange={(e) => setOgImage(e.target.value)} /></Field>
         </section>
 
-        <section className="bg-background border border-border p-6 space-y-5">
-          <h2 className="font-serif text-xl">Content blocks</h2>
-          <p className="text-xs text-muted-foreground">
-            Leave a field blank to fall back to the in-code default.
-          </p>
-          {presets.map((p) => (
-            <Field key={p.key} label={`${p.label}  ·  ${p.key}`}>
-              {p.long ? (
-                <Textarea rows={4} value={content[p.key] ?? ""} onChange={(e) => setVal(p.key, e.target.value)} />
-              ) : (
-                <Input value={content[p.key] ?? ""} onChange={(e) => setVal(p.key, e.target.value)} />
-              )}
-            </Field>
-          ))}
+        {groups.map((group) => (
+          <section key={group.title} className="bg-background border border-border p-6 space-y-5">
+            <h2 className="font-serif text-xl">{group.title}</h2>
+            {group.items.map((p) => {
+              const value = content[p.key] ?? "";
+              const isDefault = defaults[p.key] !== undefined && value === defaults[p.key];
+              const isOverride = !isDefault && defaults[p.key] !== undefined && value.length > 0;
+              return (
+                <div key={p.key} className="grid gap-1.5">
+                  <div className="flex items-center justify-between gap-3">
+                    <Label className="text-xs uppercase tracking-widest text-muted-foreground">
+                      {p.label}{" "}
+                      <span className="font-mono text-[10px] normal-case tracking-normal text-muted-foreground/60">
+                        · {p.key}
+                      </span>
+                    </Label>
+                    <div className="flex items-center gap-2">
+                      {isOverride && (
+                        <span className="text-[10px] font-mono uppercase tracking-widest text-rust">edited</span>
+                      )}
+                      {defaults[p.key] !== undefined && !isDefault && (
+                        <button
+                          type="button"
+                          onClick={() => resetToDefault(p.key)}
+                          className="text-[10px] uppercase tracking-widest text-muted-foreground hover:text-foreground"
+                        >
+                          Reset
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  {p.long ? (
+                    <Textarea rows={4} value={value} onChange={(e) => setVal(p.key, e.target.value)} />
+                  ) : (
+                    <Input value={value} onChange={(e) => setVal(p.key, e.target.value)} />
+                  )}
+                </div>
+              );
+            })}
+          </section>
+        ))}
 
+        <section className="bg-background border border-border p-6 space-y-5">
+          <h2 className="font-serif text-xl">Custom blocks</h2>
+          <p className="text-xs text-muted-foreground">
+            Extra named blocks not part of the page presets above. Useful for ad-hoc content the front-end reads by key.
+          </p>
           {customKeys.length > 0 && (
-            <div className="pt-4 border-t border-border space-y-4">
-              <h3 className="text-xs uppercase tracking-widest text-muted-foreground">Custom keys</h3>
+            <div className="space-y-4">
               {customKeys.map((k) => (
                 <div key={k} className="grid gap-1.5">
                   <div className="flex items-center justify-between">
@@ -189,7 +327,7 @@ function PageEditor() {
             </div>
           )}
 
-          <div className="pt-4 border-t border-border">
+          <div className={customKeys.length > 0 ? "pt-4 border-t border-border" : ""}>
             <Label className="text-xs uppercase tracking-widest text-muted-foreground">Add custom block</Label>
             <div className="mt-2 flex gap-2">
               <Input

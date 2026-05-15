@@ -2,8 +2,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { ExpeditionMap } from "@/components/site/ExpeditionMap";
-import { listToursPublic } from "@/lib/public.functions";
+import { listToursPublic, getPageContentPublic } from "@/lib/public.functions";
 import { resolveAsset } from "@/lib/asset-map";
+import { PAGE_DEFAULTS } from "@/lib/page-defaults";
 import heroImg from "@/assets/hero-rider.jpg";
 import tunnelImg from "@/assets/tunnel.jpg";
 import andreaImg from "@/assets/andrea.jpg";
@@ -14,7 +15,13 @@ import mountainImg from "@/assets/mountain.jpg";
 import bracImg from "@/assets/brac.jpg";
 
 export const Route = createFileRoute("/")({
-  loader: () => listToursPublic(),
+  loader: async () => {
+    const [tours, page] = await Promise.all([
+      listToursPublic(),
+      getPageContentPublic({ data: { slug: "home" } }),
+    ]);
+    return { tours, content: page.content };
+  },
   head: () => ({
     meta: [
       { title: "Funmoto ADVentures — Croatia beyond the asphalt" },
@@ -58,29 +65,35 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const tours = Route.useLoaderData() as Array<{
-    slug: string; no: string; title: string; region: string; tagline: string;
-    duration: string; price: string; image: string;
-  }>;
+  const { tours, content } = Route.useLoaderData() as {
+    tours: Array<{
+      slug: string; no: string; title: string; region: string; tagline: string;
+      duration: string; price: string; image: string;
+    }>;
+    content: Record<string, string>;
+  };
   return (
     <div className="min-h-screen bg-background text-foreground overflow-x-hidden">
       <Header />
-      <Hero />
+      <Hero content={content} />
       <Marquee />
       <section className="relative mx-auto max-w-[1400px] px-6 md:px-10 py-28 md:py-40">
         <ExpeditionMap />
       </section>
-      <NotTourism />
-      <SignatureTours tours={tours} />
-      <Founder />
-      <Feeling />
-      <CTA />
+      <NotTourism content={content} />
+      <SignatureTours tours={tours} content={content} />
+      <Founder content={content} />
+      <Feeling content={content} />
+      <CTA content={content} />
       <Footer />
     </div>
   );
 }
 
-function Hero() {
+const D = PAGE_DEFAULTS.home;
+const c = (content: Record<string, string>, k: string) => content[k] || D[k] || "";
+
+function Hero({ content }: { content: Record<string, string> }) {
   return (
     <section className="relative h-[100svh] min-h-[640px] w-full overflow-hidden">
       <img
@@ -99,32 +112,31 @@ function Hero() {
           <div className="flex items-center gap-4 text-bone/80 mb-6">
             <span className="block w-10 h-px bg-bone/60" />
             <span className="font-mono text-[11px] uppercase tracking-[0.32em]">
-              Expedition № 047 · Split → Vis · 02 days
+              {c(content, "hero_kicker")}
             </span>
           </div>
           <h1 className="font-serif text-bone text-[clamp(3.2rem,9vw,9.5rem)] leading-[0.86] tracking-[-0.03em] reveal">
-            Croatia beyond
+            {c(content, "hero_title_top")}
             <br />
-            <span className="italic font-light">the&nbsp;asphalt.</span>
+            <span className="italic font-light">{c(content, "hero_title_bottom")}</span>
           </h1>
           <div className="mt-10 grid md:grid-cols-12 gap-8 items-end">
             <p className="md:col-span-5 text-bone/85 text-lg max-w-md reveal" style={{ animationDelay: "0.15s" }}>
-              We don't run tours. We run expeditions — small, dirty, slow on purpose. Off-road motorcycles,
-              forgotten roads, the islands the brochures skip.
+              {c(content, "hero_intro")}
             </p>
             <div className="md:col-span-4 md:col-start-9 flex flex-col gap-3 reveal" style={{ animationDelay: "0.3s" }}>
               <Link
                 to="/tours"
                 className="group inline-flex items-center justify-between border border-bone/70 text-bone px-5 py-4 hover:bg-bone hover:text-charcoal transition-colors"
               >
-                <span className="text-xs uppercase tracking-[0.25em]">See the expeditions</span>
+                <span className="text-xs uppercase tracking-[0.25em]">{c(content, "hero_cta_primary")}</span>
                 <span className="font-serif text-2xl group-hover:translate-x-1 transition-transform">→</span>
               </Link>
               <Link
                 to="/about"
                 className="text-bone/70 hover:text-rust text-sm underline underline-offset-4 decoration-bone/30 self-start"
               >
-                Meet Andrea & the crew →
+                {c(content, "hero_cta_secondary")}
               </Link>
             </div>
           </div>
@@ -132,7 +144,7 @@ function Hero() {
       </div>
 
       <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 text-bone/60 font-mono text-[10px] uppercase tracking-[0.3em]">
-        Scroll · the road keeps going
+        {c(content, "hero_scroll")}
       </div>
     </section>
   );
@@ -155,20 +167,18 @@ function Marquee() {
   );
 }
 
-function NotTourism() {
+function NotTourism({ content }: { content: Record<string, string> }) {
   return (
     <section className="relative bg-card">
       <div className="mx-auto max-w-[1400px] px-6 md:px-10 py-28 md:py-40 grid lg:grid-cols-12 gap-10 lg:gap-16">
         <div className="lg:col-span-5 lg:sticky lg:top-28 self-start">
-          <p className="label-eyebrow">03 · Manifesto</p>
+          <p className="label-eyebrow">{c(content, "manifesto_eyebrow")}</p>
           <h2 className="font-serif text-5xl md:text-7xl mt-4 leading-[0.95]">
-            This isn't<br/>
-            <em className="not-italic text-rust">tourism.</em>
+            {c(content, "manifesto_title_top")}<br/>
+            <em className="not-italic text-rust">{c(content, "manifesto_title_bottom")}</em>
           </h2>
           <p className="mt-6 text-muted-foreground max-w-md">
-            We have nothing against beach umbrellas. We just don't ride to them.
-            Funmoto exists because Croatia has a second country hidden inside the first one —
-            and it can only be reached on two wheels and a bit of dirt.
+            {c(content, "manifesto_body")}
           </p>
         </div>
 
@@ -211,23 +221,23 @@ function NotTourism() {
   );
 }
 
-function SignatureTours({ tours }: { tours: Array<{
+function SignatureTours({ tours, content }: { tours: Array<{
   slug: string; no: string; title: string; region: string; tagline: string;
   duration: string; price: string; image: string;
-}> }) {
+}>; content: Record<string, string> }) {
   return (
     <section className="relative bg-background py-28 md:py-40">
       <div className="mx-auto max-w-[1400px] px-6 md:px-10">
         <div className="flex flex-wrap items-end justify-between gap-6 mb-12 md:mb-20">
           <div>
-            <p className="label-eyebrow">04 · Signature expeditions</p>
+            <p className="label-eyebrow">{c(content, "signature_eyebrow")}</p>
             <h2 className="font-serif text-5xl md:text-7xl mt-3 leading-[0.95] max-w-2xl">
-              Six routes.<br/>
-              <em className="not-italic text-rust">One country</em> you've never seen.
+              {c(content, "signature_title_top")}<br/>
+              <em className="not-italic text-rust">{c(content, "signature_title_mid")}</em> {c(content, "signature_title_end")}
             </h2>
           </div>
           <Link to="/tours" className="text-sm uppercase tracking-[0.22em] border-b border-foreground pb-1 hover:text-rust hover:border-rust">
-            All expeditions →
+            {c(content, "signature_cta")}
           </Link>
         </div>
 
@@ -272,7 +282,7 @@ function SignatureTours({ tours }: { tours: Array<{
   );
 }
 
-function Founder() {
+function Founder({ content }: { content: Record<string, string> }) {
   return (
     <section className="relative bg-charcoal text-bone overflow-hidden">
       <div className="absolute inset-0 topo-bg" />
@@ -294,22 +304,20 @@ function Founder() {
         </div>
 
         <div className="lg:col-span-6">
-          <p className="label-eyebrow text-bone/60">05 · The crew</p>
+          <p className="label-eyebrow text-bone/60">{c(content, "founder_eyebrow")}</p>
           <h2 className="font-serif text-5xl md:text-7xl mt-3 leading-[0.95]">
-            One woman,<br/>
-            <em className="not-italic text-rust">a few good bikes,</em><br/>
-            and a stubborn idea.
+            {c(content, "founder_title_l1")}<br/>
+            <em className="not-italic text-rust">{c(content, "founder_title_l2")}</em><br/>
+            {c(content, "founder_title_l3")}
           </h2>
           <p className="mt-8 text-bone/80 max-w-xl text-lg leading-relaxed">
-            Funmoto started in a garage in Split with three motorcycles and a notebook full of routes.
-            Today it's still small on purpose. Andrea leads most expeditions herself — historian,
-            mechanic, translator of villages, occasional cook.
+            {c(content, "founder_body")}
           </p>
           <p className="mt-6 text-bone/65 max-w-xl">
-            "I want people to leave Croatia having met it, not photographed it."
+            {c(content, "founder_quote")}
           </p>
           <Link to="/about" className="inline-flex items-center gap-3 mt-10 border-b border-bone/40 pb-1 hover:text-rust hover:border-rust">
-            Read the founder's story →
+            {c(content, "founder_cta")}
           </Link>
         </div>
       </div>
@@ -317,7 +325,7 @@ function Founder() {
   );
 }
 
-function Feeling() {
+function Feeling({ content }: { content: Record<string, string> }) {
   const tiles = [
     { src: stillImg, label: "Helmet, map, espresso", span: "md:col-span-5 md:row-span-2 aspect-[4/5]" },
     { src: bracImg, label: "Brač · stone walls", span: "md:col-span-7 aspect-[16/9]" },
@@ -332,17 +340,15 @@ function Feeling() {
       <div className="mx-auto max-w-[1400px] px-6 md:px-10">
         <div className="grid md:grid-cols-12 gap-6 items-end mb-14">
           <div className="md:col-span-6">
-            <p className="label-eyebrow">06 · The feeling</p>
+            <p className="label-eyebrow">{c(content, "feeling_eyebrow")}</p>
             <h2 className="font-serif text-5xl md:text-7xl mt-3 leading-[0.95]">
-              Some things<br/>
-              <em className="not-italic text-rust">don't translate</em><br/>
-              into a brochure.
+              {c(content, "feeling_title_l1")}<br/>
+              <em className="not-italic text-rust">{c(content, "feeling_title_l2")}</em><br/>
+              {c(content, "feeling_title_l3")}
             </h2>
           </div>
           <p className="md:col-span-5 md:col-start-8 text-muted-foreground">
-            Dust on the visor. Wine in a thick glass. Diesel on the ferry deck.
-            The feeling of an island slowly getting closer. We can show you the photos —
-            but you'll have to come for the rest.
+            {c(content, "feeling_body")}
           </p>
         </div>
 
@@ -361,30 +367,30 @@ function Feeling() {
   );
 }
 
-function CTA() {
+function CTA({ content }: { content: Record<string, string> }) {
   return (
     <section className="relative h-[80vh] min-h-[520px] overflow-hidden">
       <img src={ferryImg} alt="" className="absolute inset-0 w-full h-full object-cover cinematic-img" loading="lazy" />
       <div className="absolute inset-0 bg-charcoal/65" />
       <div className="absolute inset-0 grain" />
       <div className="relative h-full mx-auto max-w-[1400px] px-6 md:px-10 flex flex-col justify-center text-bone">
-        <p className="label-eyebrow text-bone/60">07 · Enlist</p>
+        <p className="label-eyebrow text-bone/60">{c(content, "cta_eyebrow")}</p>
         <h2 className="font-serif text-[clamp(3rem,8vw,8rem)] leading-[0.9] mt-4 max-w-5xl">
-          Don't book a tour.<br/>
-          <em className="not-italic text-rust">Join the expedition.</em>
+          {c(content, "cta_title_top")}<br/>
+          <em className="not-italic text-rust">{c(content, "cta_title_bottom")}</em>
         </h2>
         <div className="mt-10 flex flex-wrap gap-4">
           <Link
             to="/tours"
             className="inline-flex items-center gap-3 bg-bone text-charcoal px-7 py-4 text-sm uppercase tracking-[0.22em] hover:bg-rust hover:text-bone transition-colors"
           >
-            Pick your route →
+            {c(content, "cta_primary_label")}
           </Link>
           <Link
             to="/contact"
             className="inline-flex items-center gap-3 border border-bone/60 text-bone px-7 py-4 text-sm uppercase tracking-[0.22em] hover:bg-bone hover:text-charcoal transition-colors"
           >
-            Build me a custom one
+            {c(content, "cta_secondary_label")}
           </Link>
         </div>
       </div>

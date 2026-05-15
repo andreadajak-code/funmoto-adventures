@@ -1,165 +1,45 @@
+## Problems
 
-# Funmoto ADVentures — Full Platform Rebuild
+1. **"Edit page" does nothing** — the editor route exists and the link works, but when an editor opens `/admin/pages/home` (or about/contact) the form is blank. Reason: the rows in `pages` were seeded with empty `content` JSON, so every preset field shows empty placeholder text. The user expects to see the copy that's currently on the live site already populated and ready to tweak.
 
-Stack stays as-is: TanStack Start + Lovable Cloud (Supabase + Storage + Auth) on Cloudflare Workers. Stripe for real payments via Lovable's seamless integration. RBAC with three roles: `owner`, `guide`, `staff`.
+2. **Home page isn't wired to the CMS at all** — `src/routes/index.tsx` has no loader for page content; every string (hero, manifesto, signature tours heading, founder, feeling, CTA) is hardcoded. Even after saving from the editor, nothing on `/` would change. About and Contact are wired; Home is not.
 
-The brief is ~5–6 weeks of work. I've split it into 4 phases you approve one at a time. Each phase is shippable on its own.
+3. **Tours/Bikes editing already exists but is invisible** — `getTourAdmin/saveTourAdmin` and the `/admin/tours/$id` editor are fully built (Basics, Itinerary, Includes, Add‑ons & FAQs, SEO tabs). Same for bikes. But the lists only show a trash icon — the only way into the editor today is by clicking the title text, which doesn't read as a button. The user concluded edit isn't there.
 
----
+## Plan
 
-## Phase 1 — Foundation: data model, content migration, admin shell
+### A) Add visible Edit buttons on Tours and Bikes lists
 
-Goal: every piece of content from the live site lives in the database and is editable through a working admin UI. No booking engine yet; the existing public pages keep rendering, but read from DB instead of `src/lib/tours.ts` / `src/lib/bikes.ts`.
+In `src/routes/_authenticated.admin.tours.tsx` and `_authenticated.admin.bikes.tsx`, add a pencil-icon **Edit** button in the right‑hand actions column next to Delete, identical in style to the Pages list. Title link stays as a secondary affordance.
 
-### 1.1 Auth & RBAC
-- Enable email/password + Google sign-in.
-- Tables: `profiles` (id → auth.users), `user_roles` (user_id, role), enum `app_role` = `owner | guide | staff`.
-- Security-definer `has_role(uid, role)` to avoid recursive RLS.
-- `_authenticated/_admin` layout route gates everything under `/admin/*` via `has_role`.
+### B) Wire the Home page to the Pages CMS
 
-### 1.2 Schema (Supabase)
-Core tables (RLS on all; public read where noted):
-- `tours` — slug, title, hero_media, region, duration_days, distance_km, difficulty, surface, price_cents, deposit_cents, max_participants, min_age, season_start, season_end, story, seo_title, seo_description, og_image, published. Public read where `published`.
-- `tour_itinerary_items` (tour_id, position, day_label, title, body)
-- `tour_inclusions` / `tour_exclusions` (tour_id, label, position)
-- `tour_gallery` (tour_id, media_id, position)
-- `tour_faqs` (tour_id, position, question, answer)
-- `tour_addons` (tour_id, name, price_cents, optional)
-- `tour_compatible_bikes` (tour_id, bike_id)
-- `tour_seasonal_pricing` (tour_id, start, end, price_cents)
-- `tour_blackout_dates` (tour_id, date)
+- Update `src/routes/index.tsx` to add `loader: () => getPageContentPublic({ data: { slug: "home" } })`.
+- Read `{ content }` from loader, and apply the same `c(key, fallback)` pattern already used in About/Contact to every editable string in `Hero`, `NotTourism` (manifesto), `SignatureTours` heading, `Founder`, `Feeling`, `CTA`. Image sources stay hardcoded for now (image picker is a separate feature).
 
-- `bikes` — slug, name, brand, model, year, engine_cc, transmission, fuel, seat_height_mm, weight_kg, category, daily_rate_cents, weekly_rate_cents, deposit_cents, included_equipment[], conditions, status (`active|maintenance|retired`), published.
-- `bike_gallery`, `bike_addons`, `bike_blackouts`, `bike_seasonal_pricing` — same shape as tours.
+### C) Pre-populate the editor with current site copy
 
-- `media` — storage path, mime, width, height, alt, credit. Files in a `media` storage bucket.
-- `faqs` (global), `testimonials`, `pages` (about/home/contact JSON content blocks), `nav_items`, `site_settings` (singleton: contact email, phone, addresses, social, default SEO).
-- `forms_submissions` (contact + general).
+- Create a single source of truth `src/lib/page-defaults.ts` exporting `PAGE_DEFAULTS: Record<slug, Record<key, string>>` containing every fallback string used in `index.tsx`, `about.tsx`, and `contact.tsx`.
+- Refactor the public pages so their `c(k, fallback)` calls pull the fallback from `PAGE_DEFAULTS[slug][k]` — single source.
+- Update `src/routes/_authenticated.admin.pages.$slug.tsx`:
+  - Import `PAGE_DEFAULTS`.
+  - Expand the `PRESETS` map for `home` to cover all the new editable keys (hero eyebrow/title parts/intro/scroll line; manifesto eyebrow/title/body; signature eyebrow/title/cta link label; founder eyebrow/title/body/quote/cta; feeling eyebrow/title/body; cta eyebrow/title/cta_label).
+  - For each preset key, when the saved `content[key]` is undefined, **seed the input with `PAGE_DEFAULTS[slug][key]`** on first load so editors see the live copy and can edit it. (Keep the "blank to fall back to default" hint — saving a preset that matches the default is fine; saving an empty value means "revert".)
+- Same defaults treatment for About and Contact preset keys.
 
-### 1.3 Content scrape
-- Scrape funmoto-adventures.com via Firecrawl (`map` + `scrape`) — every tour, bike, FAQ, policy, about, crew, contact.
-- Normalize into seed JSON, then load via a server function gated to `owner` role (one-shot import).
-- Re-upload media to Supabase Storage; we already have most images locally from the previous pass.
+### D) Light editor UX polish
 
-### 1.4 Admin shell (`/admin`)
-- Sidebar layout (mobile-first, touch-friendly, collapses to icon strip).
-- Modules wired with placeholder list/edit pages: Dashboard, Tours, Bikes, Bookings, Customers, Media, FAQs, Pages (Home/About/Contact), Navigation, SEO, Settings, Users.
-- Tours & Bikes get full CRUD in this phase: list, create, edit (with itinerary builder, gallery uploader, seasonal pricing, blackouts, SEO tab), duplicate, archive.
-- Media library: upload, alt-text, search, delete.
+- In Pages list, when the row's `content` object is empty, show a small "Not customised — using site defaults" badge so editors know what state they're in.
+- Add a "Reset to default" link next to each preset field that clears the override.
 
-### 1.5 Public pages re-pointed
-- Existing `/tours`, `/tours/$slug`, `/rent`, `/rent/$slug`, `/about`, `/contact` swap their `lib/*.ts` imports for server functions reading from the DB. No visual change yet.
-- Existing booking form still emails; we leave it intact until Phase 2 replaces it.
+## Files
 
-**Phase 1 deliverables:** working admin, full content in DB, public site visually unchanged, RBAC enforced.
+- `src/lib/page-defaults.ts` — new
+- `src/routes/index.tsx` — add loader + `c(k, fallback)` rewiring for editable copy
+- `src/routes/about.tsx`, `src/routes/contact.tsx` — switch fallbacks to `PAGE_DEFAULTS`
+- `src/routes/_authenticated.admin.pages.$slug.tsx` — expanded presets, pre-populate from defaults, reset link
+- `src/routes/_authenticated.admin.pages.tsx` — "using defaults" badge
+- `src/routes/_authenticated.admin.tours.tsx` — add Edit button
+- `src/routes/_authenticated.admin.bikes.tsx` — add Edit button
 
----
-
-## Phase 2 — Booking engine + Stripe payments
-
-### 2.1 Booking domain model
-- `bookings` — id, code (FM-XXXX), customer_id, type (`tour | rental | tour_with_rental`), tour_id?, start_date, end_date, party_size, status (`pending | confirmed | cancelled | completed | refunded`), subtotal_cents, addons_cents, deposit_cents, total_cents, currency, stripe_session_id, stripe_payment_intent, notes, created_at.
-- `booking_bikes` — booking_id, bike_id, units (handles "2× CRF300L for 5 days").
-- `booking_addons` — booking_id, addon_id, qty, price_cents.
-- `customers` — name, email, phone, country, license_class, riding_experience, emergency_contact.
-- `availability_holds` — short-lived (15 min) row to reserve inventory while user is in checkout.
-
-### 2.2 Availability + pricing engine (server functions)
-- `getAvailability({ type, tourId?, bikeIds[], startDate, endDate })` — checks `max_participants`, existing confirmed bookings, blackouts, seasonal windows, maintenance status. Returns per-day available units.
-- `quoteBooking(...)` — applies seasonal pricing, multi-day discounts, deposit %, addons, currency. Single source of truth used by both client preview and Stripe session creation.
-- All write paths re-validate server-side (never trust client price).
-
-### 2.3 Stripe (seamless)
-- Enable via `payments--enable_stripe_payments` after eligibility check.
-- Products mirror tours and bikes; prices created via batch tooling.
-- Checkout flow:
-  1. Client submits booking intent → server creates `availability_hold` + Stripe Checkout session for the deposit.
-  2. Redirect to Stripe.
-  3. Webhook `/api/public/webhooks/stripe` (HMAC-verified) confirms booking, releases hold, sends confirmation email.
-- Refund + cancellation handled from admin Bookings page.
-
-### 2.4 Customer-facing booking UX (functional, not yet redesigned)
-- Multi-step flow: dates → party size → bike(s) → add-ons → contact → review → pay deposit.
-- Real-time price + availability via TanStack Query.
-- Mobile-first, accessible, keyboard-navigable.
-- Confirmation page with booking code, itinerary PDF link, "add to calendar".
-
-### 2.5 Admin bookings module
-- Calendar + list views, filters by status/type/date.
-- Manual booking creation (phone customers).
-- Status transitions, refund button, resend confirmation.
-- Customer drawer with full history.
-
-**Phase 2 deliverables:** end-to-end paid booking on web + mobile, admin can manage bookings, Stripe live.
-
----
-
-## Phase 3 — Cinematic frontend redesign
-
-Goal: replace the current (already-good) editorial layout with the premium adventure-brand experience the brief describes. Logic from Phase 2 is untouched — this is presentation only.
-
-### 3.1 Design system
-- Refine tokens in `src/styles.css`: dust/stone/rust palette deeper, fluid type scale (clamp), serif display + grotesk body, asymmetric grid, generous whitespace.
-- Motion library: GSAP + ScrollTrigger (already permitted by Lovable; lightweight on Workers since it ships to client only). Lenis for smooth scroll.
-- Component primitives: scroll-pinned chapters, parallax media, marquee, split-text reveals, magnetic buttons, cursor-followed media on desktop.
-
-### 3.2 Page passes (one PR per page)
-- **Home** — full-bleed reel hero → manifesto → "the routes" pinned map → fleet teaser → journal preview → CTA to book.
-- **Tours index** — magazine grid, hover cinematic preview, filter by duration/difficulty/region.
-- **Tour detail** — chapter-style storytelling, sticky booking widget, gallery lightbox, itinerary as scroll narrative, FAQ accordion, related tours.
-- **Rentals index + detail** — garage aesthetic, spec sheet table, 360 / gallery, sticky availability picker.
-- **Booking flow redesign** — same engine, new visuals: full-screen step transitions, large date picker, animated price summary.
-- **About / Crew / Journal / Contact** — editorial layouts, real photography.
-
-### 3.3 Performance budget
-- LCP < 2.0s on 4G, CLS < 0.05, JS < 180KB gz on landing.
-- Responsive images via Supabase image transforms, AVIF + lazy loading, video poster + intersection-loaded mp4.
-- Route-level code splitting already on by default.
-
-**Phase 3 deliverables:** cinematic site across breakpoints, motion polished, perf budget met.
-
----
-
-## Phase 4 — Polish, SEO, launch
-
-- JSON-LD: `Organization`, `Product`+`Offer` per tour/bike, `FAQPage`, `BreadcrumbList`.
-- Per-route OG/twitter images derived from hero media.
-- `sitemap.xml` driven by DB; `robots.txt`; canonical tags everywhere.
-- Accessibility audit: focus traps in modals, prefers-reduced-motion, color contrast, axe pass.
-- Analytics (Plausible or GA4) + booking funnel events.
-- Backups + Postgres point-in-time recovery doc.
-- Seed/demo data script for staging.
-- README: env vars, deploy, admin onboarding.
-
----
-
-## Technical notes (for the technical reviewer)
-
-```text
-Routes
-├── src/routes/
-│   ├── (public pages — redesigned in phase 3)
-│   ├── book.* (multi-step flow)
-│   ├── api/public/webhooks/stripe.ts
-│   └── _authenticated/_admin/
-│       ├── index.tsx
-│       ├── tours.* / bikes.* / bookings.* / customers.*
-│       ├── media.tsx / faqs.tsx / pages.* / nav.tsx
-│       └── settings.* / users.tsx
-Server fns (src/lib/*.functions.ts)
-├── tours.functions / bikes.functions / media.functions
-├── booking.functions (quote, hold, confirm, cancel, refund)
-├── availability.functions
-└── admin.functions (RBAC-guarded mutations)
-```
-
-- All admin mutations use `requireSupabaseAuth` + an inline `has_role(..., 'owner'|'staff')` check.
-- Public reads use `supabaseAdmin` scoped by `where published = true` to avoid SSR-401s on prerender.
-- Stripe webhook lives under `/api/public/*` with HMAC verification.
-- Inputs validated with Zod on every server fn and route.
-
----
-
-## What I'd ship first
-
-Approve this plan and I'll start **Phase 1** (schema migrations + content scrape + admin shell with full Tours & Bikes CRUD). Phases 2–4 each get their own implementation plan when you're ready.
+No DB migrations or new server functions needed — `getPageAdmin/savePageAdmin/getTourAdmin/saveTourAdmin/getBikeAdmin/saveBikeAdmin` already cover everything.

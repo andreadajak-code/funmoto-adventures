@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter,
 } from "@/components/ui/dialog";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, Pencil } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/admin/bikes")({
@@ -118,14 +118,21 @@ function BikesAdmin() {
                   </span>
                 </td>
                 <td className="px-4 py-3 text-right">
-                  <Button
-                    variant="ghost" size="sm"
-                    onClick={() => {
-                      if (confirm(`Delete "${b.name}"? This cannot be undone.`)) deleteMut.mutate(b.id);
-                    }}
-                  >
-                    <Trash2 className="size-4" />
-                  </Button>
+                  <div className="flex items-center justify-end gap-1">
+                    <Button asChild size="sm" variant="outline">
+                      <Link to="/admin/bikes/$id" params={{ id: b.id }}>
+                        <Pencil className="size-3 mr-1" /> Edit
+                      </Link>
+                    </Button>
+                    <Button
+                      variant="ghost" size="sm"
+                      onClick={() => {
+                        if (confirm(`Delete "${b.name}"? This cannot be undone.`)) deleteMut.mutate(b.id);
+                      }}
+                    >
+                      <Trash2 className="size-4" />
+                    </Button>
+                  </div>
                 </td>
               </tr>
             ))}
