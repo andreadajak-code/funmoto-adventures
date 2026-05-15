@@ -1,13 +1,17 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
-import { findTour, tours } from "@/lib/tours";
+import { getTourBySlugPublic, listToursPublic } from "@/lib/public.functions";
+import { resolveAsset } from "@/lib/asset-map";
 
 export const Route = createFileRoute("/tours/$tourId")({
-  loader: ({ params }) => {
-    const tour = findTour(params.tourId);
+  loader: async ({ params }) => {
+    const [tour, all] = await Promise.all([
+      getTourBySlugPublic({ data: { slug: params.tourId } }),
+      listToursPublic(),
+    ]);
     if (!tour) throw notFound();
-    return { tour };
+    return { tour, all };
   },
   head: ({ loaderData }) => ({
     meta: loaderData
@@ -66,8 +70,11 @@ export const Route = createFileRoute("/tours/$tourId")({
 });
 
 function TourPage() {
-  const { tour } = Route.useLoaderData();
-  const others = tours.filter((t) => t.slug !== tour.slug).slice(0, 3);
+  const { tour, all } = Route.useLoaderData() as {
+    tour: any;
+    all: Array<{ slug: string; no: string; title: string; image: string; price: string; duration: string }>;
+  };
+  const others = all.filter((t) => t.slug !== tour.slug).slice(0, 3);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -75,7 +82,7 @@ function TourPage() {
 
       {/* Cinematic header */}
       <section className="relative h-[85svh] min-h-[560px] overflow-hidden">
-        <img src={tour.image} alt={tour.title} className="absolute inset-0 w-full h-full object-cover cinematic-img" />
+        <img src={resolveAsset(tour.image)} alt={tour.title} className="absolute inset-0 w-full h-full object-cover cinematic-img" />
         <div className="absolute inset-0 bg-gradient-to-b from-charcoal/40 via-charcoal/10 to-charcoal/85" />
         <div className="absolute inset-0 grain" />
         <div className="relative h-full mx-auto max-w-[1400px] px-6 md:px-10 flex flex-col justify-end pb-16 text-bone">
@@ -177,7 +184,7 @@ function TourPage() {
             {others.map((o) => (
               <Link key={o.slug} to="/tours/$tourId" params={{ tourId: o.slug }} className="group block">
                 <div className="relative aspect-[4/5] overflow-hidden bg-stone-warm">
-                  <img src={o.image} alt={o.title} loading="lazy" className="absolute inset-0 w-full h-full object-cover cinematic-img transition-transform duration-1000 group-hover:scale-105"/>
+                  <img src={resolveAsset(o.image)} alt={o.title} loading="lazy" className="absolute inset-0 w-full h-full object-cover cinematic-img transition-transform duration-1000 group-hover:scale-105"/>
                 </div>
                 <div className="mt-4 flex items-start justify-between gap-4">
                   <div>
