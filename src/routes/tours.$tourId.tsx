@@ -57,6 +57,22 @@ export const Route = createFileRoute("/tours/$tourId")({
               ],
             }),
           },
+          ...((loaderData.tour as any).faqs?.length
+            ? [
+                {
+                  type: "application/ld+json",
+                  children: JSON.stringify({
+                    "@context": "https://schema.org",
+                    "@type": "FAQPage",
+                    mainEntity: (loaderData.tour as any).faqs.map((f: { question: string; answer: string }) => ({
+                      "@type": "Question",
+                      name: f.question,
+                      acceptedAnswer: { "@type": "Answer", text: f.answer },
+                    })),
+                  }),
+                },
+              ]
+            : []),
         ]
       : [],
   }),
