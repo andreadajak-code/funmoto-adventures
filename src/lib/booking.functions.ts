@@ -378,8 +378,7 @@ export const updateBookingStatus = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ context, data }) => {
-    const patch: Record<string, unknown> = { status: data.status };
-    if (data.notes !== undefined) patch.notes = data.notes;
+    const patch = { status: data.status, ...(data.notes !== undefined ? { notes: data.notes } : {}) };
     const { error } = await context.supabase.from("bookings").update(patch).eq("id", data.id);
     if (error) throw error;
     return { ok: true };
