@@ -53,6 +53,10 @@ export const PAGE_DEFAULTS: Record<string, Record<string, string>> = {
 
     // Closing CTA
     cta_eyebrow: "07 · Enlist",
+    cta_title_top: "Don't book a tour.",
+    cta_title_bottom: "Join the expedition.",
+    cta_primary_label: "Pick your route →",
+    cta_secondary_label: "Build me a custom one",
   },
 
   about: {
