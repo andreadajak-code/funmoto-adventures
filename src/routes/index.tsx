@@ -376,21 +376,21 @@ function CTA({ content }: { content: Record<string, string> }) {
       <div className="relative h-full mx-auto max-w-[1400px] px-6 md:px-10 flex flex-col justify-center text-bone">
         <p className="label-eyebrow text-bone/60">{c(content, "cta_eyebrow")}</p>
         <h2 className="font-serif text-[clamp(3rem,8vw,8rem)] leading-[0.9] mt-4 max-w-5xl">
-          Don't book a tour.<br/>
-          <em className="not-italic text-rust">Join the expedition.</em>
+          {c(content, "cta_title_top")}<br/>
+          <em className="not-italic text-rust">{c(content, "cta_title_bottom")}</em>
         </h2>
         <div className="mt-10 flex flex-wrap gap-4">
           <Link
             to="/tours"
             className="inline-flex items-center gap-3 bg-bone text-charcoal px-7 py-4 text-sm uppercase tracking-[0.22em] hover:bg-rust hover:text-bone transition-colors"
           >
-            Pick your route →
+            {c(content, "cta_primary_label")}
           </Link>
           <Link
             to="/contact"
             className="inline-flex items-center gap-3 border border-bone/60 text-bone px-7 py-4 text-sm uppercase tracking-[0.22em] hover:bg-bone hover:text-charcoal transition-colors"
           >
-            Build me a custom one
+            {c(content, "cta_secondary_label")}
           </Link>
         </div>
       </div>
