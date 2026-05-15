@@ -58,6 +58,10 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
+  const tours = Route.useLoaderData() as Array<{
+    slug: string; no: string; title: string; region: string; tagline: string;
+    duration: string; price: string; image: string;
+  }>;
   return (
     <div className="min-h-screen bg-background text-foreground overflow-x-hidden">
       <Header />
@@ -67,7 +71,7 @@ function Index() {
         <ExpeditionMap />
       </section>
       <NotTourism />
-      <SignatureTours />
+      <SignatureTours tours={tours} />
       <Founder />
       <Feeling />
       <CTA />
@@ -207,7 +211,10 @@ function NotTourism() {
   );
 }
 
-function SignatureTours() {
+function SignatureTours({ tours }: { tours: Array<{
+  slug: string; no: string; title: string; region: string; tagline: string;
+  duration: string; price: string; image: string;
+}> }) {
   return (
     <section className="relative bg-background py-28 md:py-40">
       <div className="mx-auto max-w-[1400px] px-6 md:px-10">
@@ -254,7 +261,7 @@ function SignatureTours() {
 
                 {/* hover image preview */}
                 <div className="col-span-12 hidden lg:block overflow-hidden h-0 group-hover:h-72 transition-[height] duration-500">
-                  <img src={t.image} alt="" className="w-full h-72 object-cover cinematic-img" loading="lazy" />
+                  <img src={resolveAsset(t.image)} alt="" className="w-full h-72 object-cover cinematic-img" loading="lazy" />
                 </div>
               </Link>
             </li>
