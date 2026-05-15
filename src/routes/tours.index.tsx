@@ -4,7 +4,7 @@ import { Footer } from "@/components/site/Footer";
 import { listToursPublic } from "@/lib/public.functions";
 import { resolveAsset } from "@/lib/asset-map";
 
-export const Route = createFileRoute("/tours")({
+export const Route = createFileRoute("/tours/")({
   loader: () => listToursPublic(),
   head: () => ({
     meta: [

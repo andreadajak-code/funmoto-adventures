@@ -17,7 +17,7 @@ const search = z.object({
   bike: z.string().optional(),
 });
 
-export const Route = createFileRoute("/book")({
+export const Route = createFileRoute("/book/")({
   validateSearch: (s) => search.parse(s),
   loader: () => listBookableInventoryPublic(),
   component: BookPage,
