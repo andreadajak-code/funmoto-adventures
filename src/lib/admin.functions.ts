@@ -107,7 +107,7 @@ const TourSaveSchema = z.object({
   duration_label: z.string().max(120).nullable().optional(),
   duration_days: z.number().int().min(0).max(60).nullable().optional(),
   distance_km: z.number().int().min(0).max(20000).nullable().optional(),
-  difficulty: z.enum(["beginner", "intermediate", "advanced", "expert"]),
+  difficulty: z.enum(["beginner", "intermediate", "advanced"]),
   surface: z.string().max(200).nullable().optional(),
   price_cents: z.number().int().min(0),
   deposit_cents: z.number().int().min(0),
