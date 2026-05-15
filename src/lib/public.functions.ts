@@ -144,3 +144,23 @@ export const listAllSlugsPublic = createServerFn({ method: "GET" }).handler(asyn
     bikes: (b ?? []).map((r) => r.slug as string),
   };
 });
+
+export const listBookableInventoryPublic = createServerFn({ method: "GET" }).handler(async () => {
+  const [{ data: tours }, { data: bikes }] = await Promise.all([
+    supabaseAdmin
+      .from("tours")
+      .select("id,slug,title,price_cents,deposit_cents,currency,duration_days,duration_label,max_participants")
+      .eq("published", true)
+      .order("position", { ascending: true }),
+    supabaseAdmin
+      .from("bikes")
+      .select("id,slug,name,brand,daily_rate_cents,deposit_cents,currency,stock,status,hero_image_url")
+      .eq("published", true)
+      .eq("status", "active")
+      .order("position", { ascending: true }),
+  ]);
+  return {
+    tours: tours ?? [],
+    bikes: bikes ?? [],
+  };
+});

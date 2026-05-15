@@ -14,6 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      availability_holds: {
+        Row: {
+          bike_id: string | null
+          created_at: string
+          end_date: string
+          expires_at: string
+          id: string
+          session_token: string | null
+          start_date: string
+          tour_id: string | null
+          type: Database["public"]["Enums"]["booking_type"]
+          units: number
+        }
+        Insert: {
+          bike_id?: string | null
+          created_at?: string
+          end_date: string
+          expires_at?: string
+          id?: string
+          session_token?: string | null
+          start_date: string
+          tour_id?: string | null
+          type: Database["public"]["Enums"]["booking_type"]
+          units?: number
+        }
+        Update: {
+          bike_id?: string | null
+          created_at?: string
+          end_date?: string
+          expires_at?: string
+          id?: string
+          session_token?: string | null
+          start_date?: string
+          tour_id?: string | null
+          type?: Database["public"]["Enums"]["booking_type"]
+          units?: number
+        }
+        Relationships: []
+      }
       bike_addons: {
         Row: {
           bike_id: string
@@ -265,6 +304,212 @@ export type Database = {
           weekly_rate_cents?: number | null
           weight_kg?: number | null
           year?: number | null
+        }
+        Relationships: []
+      }
+      booking_addons: {
+        Row: {
+          addon_id: string | null
+          addon_kind: string
+          booking_id: string
+          id: string
+          name: string
+          price_cents: number
+          qty: number
+        }
+        Insert: {
+          addon_id?: string | null
+          addon_kind: string
+          booking_id: string
+          id?: string
+          name: string
+          price_cents?: number
+          qty?: number
+        }
+        Update: {
+          addon_id?: string | null
+          addon_kind?: string
+          booking_id?: string
+          id?: string
+          name?: string
+          price_cents?: number
+          qty?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_addons_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      booking_bikes: {
+        Row: {
+          bike_id: string
+          booking_id: string
+          daily_rate_cents: number
+          id: string
+          units: number
+        }
+        Insert: {
+          bike_id: string
+          booking_id: string
+          daily_rate_cents?: number
+          id?: string
+          units?: number
+        }
+        Update: {
+          bike_id?: string
+          booking_id?: string
+          daily_rate_cents?: number
+          id?: string
+          units?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_bikes_bike_id_fkey"
+            columns: ["bike_id"]
+            isOneToOne: false
+            referencedRelation: "bikes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "booking_bikes_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bookings: {
+        Row: {
+          addons_cents: number
+          code: string
+          created_at: string
+          currency: string
+          customer_id: string | null
+          deposit_cents: number
+          end_date: string
+          id: string
+          notes: string | null
+          party_size: number
+          start_date: string
+          status: Database["public"]["Enums"]["booking_status"]
+          stripe_payment_intent: string | null
+          stripe_session_id: string | null
+          subtotal_cents: number
+          total_cents: number
+          tour_id: string | null
+          type: Database["public"]["Enums"]["booking_type"]
+          updated_at: string
+        }
+        Insert: {
+          addons_cents?: number
+          code: string
+          created_at?: string
+          currency?: string
+          customer_id?: string | null
+          deposit_cents?: number
+          end_date: string
+          id?: string
+          notes?: string | null
+          party_size?: number
+          start_date: string
+          status?: Database["public"]["Enums"]["booking_status"]
+          stripe_payment_intent?: string | null
+          stripe_session_id?: string | null
+          subtotal_cents?: number
+          total_cents?: number
+          tour_id?: string | null
+          type: Database["public"]["Enums"]["booking_type"]
+          updated_at?: string
+        }
+        Update: {
+          addons_cents?: number
+          code?: string
+          created_at?: string
+          currency?: string
+          customer_id?: string | null
+          deposit_cents?: number
+          end_date?: string
+          id?: string
+          notes?: string | null
+          party_size?: number
+          start_date?: string
+          status?: Database["public"]["Enums"]["booking_status"]
+          stripe_payment_intent?: string | null
+          stripe_session_id?: string | null
+          subtotal_cents?: number
+          total_cents?: number
+          tour_id?: string | null
+          type?: Database["public"]["Enums"]["booking_type"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bookings_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bookings_tour_id_fkey"
+            columns: ["tour_id"]
+            isOneToOne: false
+            referencedRelation: "tours"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      customers: {
+        Row: {
+          country: string | null
+          created_at: string
+          email: string
+          emergency_contact_name: string | null
+          emergency_contact_phone: string | null
+          full_name: string
+          id: string
+          license_class: string | null
+          notes: string | null
+          phone: string | null
+          riding_experience: string | null
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          country?: string | null
+          created_at?: string
+          email: string
+          emergency_contact_name?: string | null
+          emergency_contact_phone?: string | null
+          full_name: string
+          id?: string
+          license_class?: string | null
+          notes?: string | null
+          phone?: string | null
+          riding_experience?: string | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          country?: string | null
+          created_at?: string
+          email?: string
+          emergency_contact_name?: string | null
+          emergency_contact_phone?: string | null
+          full_name?: string
+          id?: string
+          license_class?: string | null
+          notes?: string | null
+          phone?: string | null
+          riding_experience?: string | null
+          updated_at?: string
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -913,6 +1158,7 @@ export type Database = {
     }
     Functions: {
       can_edit_content: { Args: { _user_id: string }; Returns: boolean }
+      generate_booking_code: { Args: never; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -925,6 +1171,13 @@ export type Database = {
     Enums: {
       app_role: "owner" | "guide" | "staff"
       bike_status: "active" | "maintenance" | "retired"
+      booking_status:
+        | "pending"
+        | "confirmed"
+        | "cancelled"
+        | "completed"
+        | "refunded"
+      booking_type: "tour" | "rental" | "tour_with_rental"
       tour_difficulty: "beginner" | "intermediate" | "advanced"
     }
     CompositeTypes: {
@@ -1055,6 +1308,14 @@ export const Constants = {
     Enums: {
       app_role: ["owner", "guide", "staff"],
       bike_status: ["active", "maintenance", "retired"],
+      booking_status: [
+        "pending",
+        "confirmed",
+        "cancelled",
+        "completed",
+        "refunded",
+      ],
+      booking_type: ["tour", "rental", "tour_with_rental"],
       tour_difficulty: ["beginner", "intermediate", "advanced"],
     },
   },
