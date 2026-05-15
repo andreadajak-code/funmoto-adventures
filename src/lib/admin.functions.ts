@@ -344,3 +344,141 @@ export const listMediaAdmin = createServerFn({ method: "GET" })
     if (error) throw error;
     return data ?? [];
   });
+
+/* ============================================================
+ * CREATE / DELETE for tours and bikes
+ * ============================================================ */
+
+const slugRe = /^[a-z0-9-]+$/;
+
+export const createTourAdmin = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) =>
+    z
+      .object({
+        title: z.string().min(1).max(200),
+        slug: z.string().min(1).max(120).regex(slugRe),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    await assertCanEdit(context.supabase, context.userId);
+    const { data: row, error } = await context.supabase
+      .from("tours")
+      .insert({ title: data.title, slug: data.slug, published: false, difficulty: "intermediate" })
+      .select("id")
+      .single();
+    if (error) throw new Error(error.message);
+    return { id: row.id as string };
+  });
+
+export const deleteTourAdmin = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    await assertCanEdit(context.supabase, context.userId);
+    // wipe child rows first (no FK cascades configured)
+    await Promise.all([
+      context.supabase.from("tour_itinerary_items").delete().eq("tour_id", data.id),
+      context.supabase.from("tour_inclusions").delete().eq("tour_id", data.id),
+      context.supabase.from("tour_faqs").delete().eq("tour_id", data.id),
+      context.supabase.from("tour_addons").delete().eq("tour_id", data.id),
+      context.supabase.from("tour_gallery").delete().eq("tour_id", data.id),
+      context.supabase.from("tour_blackout_dates").delete().eq("tour_id", data.id),
+      context.supabase.from("tour_seasonal_pricing").delete().eq("tour_id", data.id),
+      context.supabase.from("tour_compatible_bikes").delete().eq("tour_id", data.id),
+    ]);
+    const { error } = await context.supabase.from("tours").delete().eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const createBikeAdmin = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) =>
+    z
+      .object({
+        name: z.string().min(1).max(160),
+        slug: z.string().min(1).max(120).regex(slugRe),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    await assertCanEdit(context.supabase, context.userId);
+    const { data: row, error } = await context.supabase
+      .from("bikes")
+      .insert({ name: data.name, slug: data.slug, published: false, status: "active" })
+      .select("id")
+      .single();
+    if (error) throw new Error(error.message);
+    return { id: row.id as string };
+  });
+
+export const deleteBikeAdmin = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    await assertCanEdit(context.supabase, context.userId);
+    await Promise.all([
+      context.supabase.from("bike_specs").delete().eq("bike_id", data.id),
+      context.supabase.from("bike_addons").delete().eq("bike_id", data.id),
+      context.supabase.from("bike_gallery").delete().eq("bike_id", data.id),
+      context.supabase.from("bike_blackout_dates").delete().eq("bike_id", data.id),
+      context.supabase.from("bike_seasonal_pricing").delete().eq("bike_id", data.id),
+    ]);
+    const { error } = await context.supabase.from("bikes").delete().eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+/* ============================================================
+ * PAGES CMS — get + save freeform key/value content blocks
+ * ============================================================ */
+
+export const getPageAdmin = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { slug: string }) =>
+    z.object({ slug: z.string().min(1).max(80) }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    const { data: row, error } = await context.supabase
+      .from("pages")
+      .select("*")
+      .eq("slug", data.slug)
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    return row;
+  });
+
+const PageSaveSchema = z.object({
+  slug: z.string().min(1).max(80),
+  title: z.string().min(1).max(200),
+  seo_title: z.string().max(200).nullable().optional(),
+  seo_description: z.string().max(400).nullable().optional(),
+  og_image_url: z.string().max(2048).nullable().optional(),
+  // Freeform content map of string keys → string values
+  content: z.record(z.string().min(1).max(80).regex(/^[a-zA-Z0-9_]+$/), z.string().max(8000)),
+});
+
+export const savePageAdmin = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => PageSaveSchema.parse(d))
+  .handler(async ({ data, context }) => {
+    await assertCanEdit(context.supabase, context.userId);
+    const { error } = await context.supabase
+      .from("pages")
+      .upsert(
+        {
+          slug: data.slug,
+          title: data.title,
+          seo_title: data.seo_title ?? null,
+          seo_description: data.seo_description ?? null,
+          og_image_url: data.og_image_url ?? null,
+          content: data.content,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "slug" },
+      );
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
