@@ -2,8 +2,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { useState } from "react";
+import { getPageContentPublic } from "@/lib/public.functions";
 
 export const Route = createFileRoute("/contact")({
+  loader: () => getPageContentPublic({ data: { slug: "contact" } }),
   head: () => ({
     meta: [
       { title: "Contact — Funmoto ADVentures" },
