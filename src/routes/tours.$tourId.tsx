@@ -106,6 +106,11 @@ function TourPage() {
   };
   const others = all.filter((t) => t.slug !== tour.slug).slice(0, 3);
 
+  const heroImages: Array<{ url: string; alt?: string }> =
+    tour.gallery && tour.gallery.length > 0
+      ? tour.gallery
+      : [{ url: tour.image, alt: tour.title }];
+
   const stats: Array<[typeof Clock, string, string]> = [
     [Clock, "Duration", tour.duration],
     [RouteIcon, "Distance", tour.distance],
@@ -118,22 +123,15 @@ function TourPage() {
     <div className="min-h-screen bg-background text-foreground">
       <Header overlay />
 
-      {/* Cinematic header */}
-      <section className="relative h-[85svh] min-h-[560px] overflow-hidden">
-        <img src={resolveAsset(tour.image)} alt={tour.title} className="absolute inset-0 h-full w-full object-cover cinematic-img" />
-        <div className="absolute inset-0 bg-gradient-to-b from-charcoal/50 via-charcoal/20 to-charcoal/90" />
-        <div className="container-x relative flex h-full flex-col justify-end pb-16 text-bone">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="chip chip-red">№ {tour.no}</span>
-            <span className="chip chip-glass">{tour.region}</span>
-            {tour.difficulty && <span className="chip chip-glass">{tour.difficulty}</span>}
-          </div>
-          <h1 className="mt-5 max-w-5xl font-display text-[clamp(2.6rem,8vw,6.5rem)] font-extrabold leading-[0.92] tracking-tight text-balance">
-            {tour.title}
-          </h1>
-          <p className="mt-5 max-w-2xl font-serif text-xl italic text-bone/85 md:text-2xl">"{tour.tagline}"</p>
-        </div>
-      </section>
+      {/* Cinematic header gallery */}
+      <HeroGallery
+        images={heroImages}
+        no={tour.no}
+        region={tour.region}
+        difficulty={tour.difficulty}
+        title={tour.title}
+        tagline={tour.tagline}
+      />
 
       {/* Field stats */}
       <section className="border-b border-border bg-card">
