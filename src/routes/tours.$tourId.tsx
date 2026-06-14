@@ -106,6 +106,7 @@ function TourPage() {
     all: Array<{ slug: string; no: string; title: string; image: string; price: string; duration: string }>;
   };
   const others = all.filter((t) => t.slug !== tour.slug).slice(0, 3);
+  const [enlistOpen, setEnlistOpen] = useState(false);
 
   const heroImages: Array<{ url: string; alt?: string }> =
     tour.gallery && tour.gallery.length > 0
@@ -147,6 +148,20 @@ function TourPage() {
         difficulty={tour.difficulty}
         title={tour.title}
         tagline={tour.tagline}
+        price={tour.price}
+        duration={tour.duration}
+        onEnlist={() => setEnlistOpen(true)}
+      />
+
+      <EnlistDialog
+        open={enlistOpen}
+        onOpenChange={setEnlistOpen}
+        tour={{
+          id: tour.id,
+          title: tour.title,
+          durationDays: tour.durationDays,
+          maxParticipants: tour.maxParticipants,
+        }}
       />
 
       {/* Field stats */}
