@@ -1,5 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { EnlistDialog } from "@/components/site/EnlistDialog";
@@ -165,19 +165,7 @@ function TourPage() {
       />
 
       {/* Field stats */}
-      <section className="border-b border-border bg-card">
-        <div className="container-x grid grid-cols-2 gap-px md:grid-cols-5">
-          {stats.map(([Icon, k, v]) => (
-            <div key={k} className="py-6 md:py-7">
-              <div className="flex items-center gap-2 text-brand">
-                <Icon className="h-4 w-4" />
-                <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">{k}</span>
-              </div>
-              <p className="mt-2 font-display text-lg font-bold leading-snug md:text-xl">{v || "—"}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+      <FieldStats stats={stats} />
 
       {/* Sticky section nav */}
       {navSections.length > 1 && <SectionNav sections={navSections} />}
@@ -330,6 +318,55 @@ function TourPage() {
 
       <Footer />
     </div>
+  );
+}
+
+function FieldStats({ stats }: { stats: Array<[typeof Clock, string, string]> }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShown(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.2 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <section className="border-b border-border bg-card">
+      <div
+        ref={ref}
+        className="container-x grid grid-cols-2 divide-x divide-y divide-border/60 sm:grid-cols-3 md:grid-cols-5 md:divide-y-0"
+      >
+        {stats.map(([Icon, k, v], i) => (
+          <div
+            key={k}
+            className={`group relative px-5 py-7 transition-all duration-700 ease-out md:px-6 md:py-8 ${
+              shown ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
+            }`}
+            style={{ transitionDelay: shown ? `${i * 90}ms` : "0ms" }}
+          >
+            <span className="absolute inset-x-0 bottom-0 h-px scale-x-0 bg-brand transition-transform duration-300 group-hover:scale-x-100" />
+            <div className="flex items-center gap-2 text-muted-foreground">
+              <span className="grid h-7 w-7 flex-none place-items-center rounded-full bg-brand/10 text-brand transition-colors duration-300 group-hover:bg-brand group-hover:text-bone">
+                <Icon className="h-3.5 w-3.5" />
+              </span>
+              <span className="font-mono text-[11px] uppercase tracking-[0.18em]">{k}</span>
+            </div>
+            <p className="mt-3 font-display text-lg font-bold leading-snug md:text-xl">{v || "—"}</p>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }
 
