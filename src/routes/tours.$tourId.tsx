@@ -1,10 +1,10 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { useState } from "react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { getTourBySlugPublic, listToursPublic } from "@/lib/public.functions";
 import { resolveAsset } from "@/lib/asset-map";
-import { PhotoGallery } from "@/components/PhotoGallery";
-import { ArrowRight, Check, X, Plus, Clock, Route as RouteIcon, Gauge, Mountain, Tag, MapPin, Users, ShieldCheck } from "lucide-react";
+import { ArrowRight, Check, X, Plus, Clock, Route as RouteIcon, Gauge, Mountain, Tag, MapPin, Users, ShieldCheck, ChevronLeft, ChevronRight } from "lucide-react";
 
 export const Route = createFileRoute("/tours/$tourId")({
   loader: async ({ params }) => {
@@ -106,6 +106,11 @@ function TourPage() {
   };
   const others = all.filter((t) => t.slug !== tour.slug).slice(0, 3);
 
+  const heroImages: Array<{ url: string; alt?: string }> =
+    tour.gallery && tour.gallery.length > 0
+      ? tour.gallery
+      : [{ url: tour.image, alt: tour.title }];
+
   const stats: Array<[typeof Clock, string, string]> = [
     [Clock, "Duration", tour.duration],
     [RouteIcon, "Distance", tour.distance],
@@ -118,22 +123,15 @@ function TourPage() {
     <div className="min-h-screen bg-background text-foreground">
       <Header overlay />
 
-      {/* Cinematic header */}
-      <section className="relative h-[85svh] min-h-[560px] overflow-hidden">
-        <img src={resolveAsset(tour.image)} alt={tour.title} className="absolute inset-0 h-full w-full object-cover cinematic-img" />
-        <div className="absolute inset-0 bg-gradient-to-b from-charcoal/50 via-charcoal/20 to-charcoal/90" />
-        <div className="container-x relative flex h-full flex-col justify-end pb-16 text-bone">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="chip chip-red">№ {tour.no}</span>
-            <span className="chip chip-glass">{tour.region}</span>
-            {tour.difficulty && <span className="chip chip-glass">{tour.difficulty}</span>}
-          </div>
-          <h1 className="mt-5 max-w-5xl font-display text-[clamp(2.6rem,8vw,6.5rem)] font-extrabold leading-[0.92] tracking-tight text-balance">
-            {tour.title}
-          </h1>
-          <p className="mt-5 max-w-2xl font-serif text-xl italic text-bone/85 md:text-2xl">"{tour.tagline}"</p>
-        </div>
-      </section>
+      {/* Cinematic header gallery */}
+      <HeroGallery
+        images={heroImages}
+        no={tour.no}
+        region={tour.region}
+        difficulty={tour.difficulty}
+        title={tour.title}
+        tagline={tour.tagline}
+      />
 
       {/* Field stats */}
       <section className="border-b border-border bg-card">
@@ -226,42 +224,9 @@ function TourPage() {
 
         <div className="lg:col-span-7">
           <p className="eyebrow">Field itinerary</p>
-          <ol className="mt-6 space-y-4">
-            {tour.itinerary.map((s: { day: string; title: string; body: string }, i: number) => (
-              <li key={i} className="relative rounded-2xl border border-border bg-card p-6 transition-colors hover:border-brand/40">
-                <div className="flex items-center gap-3">
-                  <span className="grid h-9 min-w-9 place-items-center rounded-lg bg-brand px-2 font-mono text-xs font-semibold uppercase tracking-wider text-white">
-                    {s.day}
-                  </span>
-                  <h3 className="font-display text-xl font-bold leading-tight">{s.title}</h3>
-                </div>
-                <p className="mt-3 text-muted-foreground">{s.body}</p>
-              </li>
-            ))}
-          </ol>
-
-          {/* Enlist box */}
-          <div className="relative mt-10 overflow-hidden rounded-3xl bg-charcoal p-8 text-bone md:p-10">
-            <div className="absolute inset-0 topo-bg" />
-            <div className="relative">
-              <p className="eyebrow eyebrow-plain !text-brand">Enlist</p>
-              <h3 className="mt-2 font-display text-3xl font-extrabold">Ready to ride this one?</h3>
-              <p className="mt-3 max-w-md text-bone/75">
-                Drop us a note with your dates. We answer within 24h, usually with a counter-suggestion or two.
-              </p>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <Link to="/contact" className="btn btn-primary">Request dates<ArrowRight /></Link>
-                <Link to="/tours" className="btn btn-ghost-light">Compare expeditions</Link>
-              </div>
-            </div>
-          </div>
+          <Timeline items={tour.itinerary} />
         </div>
       </section>
-
-      {/* Field photos */}
-      {tour.gallery && tour.gallery.length > 0 && (
-        <PhotoGallery images={tour.gallery} title={tour.title} />
-      )}
 
       {/* FAQ + other expeditions */}
       <section className="border-t border-border bg-card py-20 md:py-28">
@@ -317,5 +282,166 @@ function TourPage() {
 
       <Footer />
     </div>
+  );
+}
+
+function HeroGallery({
+  images,
+  no,
+  region,
+  difficulty,
+  title,
+  tagline,
+}: {
+  images: Array<{ url: string; alt?: string }>;
+  no: string;
+  region: string;
+  difficulty?: string;
+  title: string;
+  tagline: string;
+}) {
+  const [active, setActive] = useState(0);
+  const count = images.length;
+  const go = (i: number) => setActive((i + count) % count);
+
+  return (
+    <section className="relative h-[90svh] min-h-[600px] overflow-hidden">
+      {/* Slides */}
+      {images.map((img, i) => (
+        <img
+          key={i}
+          src={resolveAsset(img.url)}
+          alt={img.alt || `${title} — photo ${i + 1}`}
+          loading={i === 0 ? "eager" : "lazy"}
+          className={`absolute inset-0 h-full w-full object-cover cinematic-img transition-opacity duration-700 ${
+            i === active ? "opacity-100" : "opacity-0"
+          }`}
+        />
+      ))}
+      <div className="absolute inset-0 bg-gradient-to-b from-charcoal/55 via-charcoal/25 to-charcoal/95" />
+
+      {/* Arrows */}
+      {count > 1 && (
+        <>
+          <button
+            type="button"
+            onClick={() => go(active - 1)}
+            aria-label="Previous photo"
+            className="absolute left-4 top-1/2 z-10 grid h-12 w-12 -translate-y-1/2 place-items-center border border-bone/30 bg-charcoal/30 text-bone backdrop-blur transition-colors hover:bg-brand md:left-8"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => go(active + 1)}
+            aria-label="Next photo"
+            className="absolute right-4 top-1/2 z-10 grid h-12 w-12 -translate-y-1/2 place-items-center border border-bone/30 bg-charcoal/30 text-bone backdrop-blur transition-colors hover:bg-brand md:right-8"
+          >
+            <ChevronRight className="h-5 w-5" />
+          </button>
+        </>
+      )}
+
+      <div className="container-x relative flex h-full flex-col justify-end pb-10 text-bone">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="chip chip-red">№ {no}</span>
+          <span className="chip chip-glass">{region}</span>
+          {difficulty && <span className="chip chip-glass">{difficulty}</span>}
+        </div>
+        <h1 className="mt-5 max-w-5xl font-display text-[clamp(2.6rem,8vw,6.5rem)] font-extrabold leading-[0.92] tracking-tight text-balance">
+          {title}
+        </h1>
+        <p className="mt-5 max-w-2xl font-serif text-xl italic text-bone/85 md:text-2xl">"{tagline}"</p>
+
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Link to="/contact" className="btn btn-primary btn-lg">Enlist for this expedition<ArrowRight /></Link>
+          <Link to="/tours" className="btn btn-ghost-light btn-lg">Compare expeditions</Link>
+        </div>
+
+        {/* Thumbnail navigation */}
+        {count > 1 && (
+          <div className="mt-8 flex items-center gap-3">
+            <span className="hidden font-mono text-xs text-bone/70 sm:inline">
+              {String(active + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
+            </span>
+            <div className="flex gap-2 overflow-x-auto pb-1">
+              {images.map((img, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => go(i)}
+                  aria-label={`View photo ${i + 1}`}
+                  className={`relative h-12 w-20 flex-none overflow-hidden border-2 transition-all ${
+                    i === active ? "border-brand opacity-100" : "border-transparent opacity-60 hover:opacity-100"
+                  }`}
+                >
+                  <img
+                    src={resolveAsset(img.url)}
+                    alt=""
+                    loading="lazy"
+                    className="h-full w-full object-cover"
+                  />
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function Timeline({ items }: { items: Array<{ day: string; title: string; body: string }> }) {
+  const [open, setOpen] = useState(0);
+
+  return (
+    <ol className="mt-8 relative">
+      <span className="absolute left-[15px] top-2 bottom-2 w-px bg-border" aria-hidden="true" />
+      {items.map((s, i) => {
+        const isOpen = open === i;
+        return (
+          <li key={i} className="relative pl-12 pb-4 last:pb-0">
+            <button
+              type="button"
+              onClick={() => setOpen(isOpen ? -1 : i)}
+              className="group w-full text-left"
+              aria-expanded={isOpen}
+            >
+              <span
+                className={`absolute left-0 top-0 z-10 grid h-8 w-8 place-items-center font-mono text-xs font-bold transition-colors ${
+                  isOpen ? "bg-brand text-white" : "bg-card text-brand ring-1 ring-border group-hover:ring-brand/50"
+                }`}
+              >
+                {i + 1}
+              </span>
+              <div
+                className={`border bg-card p-5 transition-colors ${
+                  isOpen ? "border-brand/50" : "border-border group-hover:border-brand/40"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-brand">
+                      {s.day}
+                    </span>
+                    <h3 className="font-display text-lg font-bold leading-tight md:text-xl">{s.title}</h3>
+                  </div>
+                  <Plus
+                    className={`h-4 w-4 flex-none text-brand transition-transform ${isOpen ? "rotate-45" : ""}`}
+                  />
+                </div>
+                <div
+                  className={`grid transition-all duration-300 ${
+                    isOpen ? "mt-3 grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                  }`}
+                >
+                  <p className="overflow-hidden text-muted-foreground">{s.body}</p>
+                </div>
+              </div>
+            </button>
+          </li>
+        );
+      })}
+    </ol>
   );
 }
