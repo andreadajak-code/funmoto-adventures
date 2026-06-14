@@ -224,42 +224,9 @@ function TourPage() {
 
         <div className="lg:col-span-7">
           <p className="eyebrow">Field itinerary</p>
-          <ol className="mt-6 space-y-4">
-            {tour.itinerary.map((s: { day: string; title: string; body: string }, i: number) => (
-              <li key={i} className="relative rounded-2xl border border-border bg-card p-6 transition-colors hover:border-brand/40">
-                <div className="flex items-center gap-3">
-                  <span className="grid h-9 min-w-9 place-items-center rounded-lg bg-brand px-2 font-mono text-xs font-semibold uppercase tracking-wider text-white">
-                    {s.day}
-                  </span>
-                  <h3 className="font-display text-xl font-bold leading-tight">{s.title}</h3>
-                </div>
-                <p className="mt-3 text-muted-foreground">{s.body}</p>
-              </li>
-            ))}
-          </ol>
-
-          {/* Enlist box */}
-          <div className="relative mt-10 overflow-hidden rounded-3xl bg-charcoal p-8 text-bone md:p-10">
-            <div className="absolute inset-0 topo-bg" />
-            <div className="relative">
-              <p className="eyebrow eyebrow-plain !text-brand">Enlist</p>
-              <h3 className="mt-2 font-display text-3xl font-extrabold">Ready to ride this one?</h3>
-              <p className="mt-3 max-w-md text-bone/75">
-                Drop us a note with your dates. We answer within 24h, usually with a counter-suggestion or two.
-              </p>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <Link to="/contact" className="btn btn-primary">Request dates<ArrowRight /></Link>
-                <Link to="/tours" className="btn btn-ghost-light">Compare expeditions</Link>
-              </div>
-            </div>
-          </div>
+          <Timeline items={tour.itinerary} />
         </div>
       </section>
-
-      {/* Field photos */}
-      {tour.gallery && tour.gallery.length > 0 && (
-        <PhotoGallery images={tour.gallery} title={tour.title} />
-      )}
 
       {/* FAQ + other expeditions */}
       <section className="border-t border-border bg-card py-20 md:py-28">
