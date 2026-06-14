@@ -86,6 +86,8 @@ export const getTourBySlugPublic = createServerFn({ method: "GET" })
 
     return {
       ...mapTourCard(row),
+      id: row.id as string,
+      durationDays: (row.duration_days ?? null) as number | null,
       story: (row.story ?? "") as string,
       meetingTime: (row.meeting_time ?? "") as string,
       meetingPoint: (row.meeting_point ?? "") as string,
