@@ -317,6 +317,55 @@ function TourPage() {
   );
 }
 
+function SectionNav({ sections }: { sections: Array<{ id: string; label: string }> }) {
+  const [active, setActive] = useState(sections[0]?.id ?? "");
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible[0]) setActive(visible[0].target.id);
+      },
+      { rootMargin: "-30% 0px -60% 0px", threshold: 0 }
+    );
+    sections.forEach((s) => {
+      const el = document.getElementById(s.id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, [sections]);
+
+  const go = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  return (
+    <nav className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur">
+      <div className="container-x flex gap-1 overflow-x-auto">
+        {sections.map((s) => (
+          <button
+            key={s.id}
+            type="button"
+            onClick={() => go(s.id)}
+            className={`relative whitespace-nowrap px-3 py-4 font-mono text-[11px] uppercase tracking-[0.18em] transition-colors md:px-4 ${
+              active === s.id ? "text-brand" : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {s.label}
+            <span
+              className={`absolute inset-x-2 bottom-0 h-0.5 bg-brand transition-opacity ${
+                active === s.id ? "opacity-100" : "opacity-0"
+              }`}
+            />
+          </button>
+        ))}
+      </div>
+    </nav>
+  );
+}
+
 function HeroGallery({
   images,
   no,
@@ -332,7 +381,6 @@ function HeroGallery({
   title: string;
   tagline: string;
 }) {
-
   const [active, setActive] = useState(0);
   const count = images.length;
   const go = (i: number) => setActive((i + count) % count);
