@@ -148,6 +148,10 @@ function TourEditor() {
           </Row>
           <Field label="Surface"><Input value={t.surface ?? ""} onChange={(e) => update("surface", e.target.value)} /></Field>
           <Row>
+            <Field label="Meeting time"><Input value={t.meeting_time ?? ""} onChange={(e) => update("meeting_time", e.target.value)} /></Field>
+            <Field label="Meeting point"><Input value={t.meeting_point ?? ""} onChange={(e) => update("meeting_point", e.target.value)} /></Field>
+          </Row>
+          <Row>
             <Field label="Price (cents)"><Input type="number" value={t.price_cents} onChange={(e) => update("price_cents", e.target.value)} /></Field>
             <Field label="Deposit (cents)"><Input type="number" value={t.deposit_cents} onChange={(e) => update("deposit_cents", e.target.value)} /></Field>
             <Field label="Currency"><Input value={t.currency} onChange={(e) => update("currency", e.target.value.toUpperCase())} maxLength={3} /></Field>
