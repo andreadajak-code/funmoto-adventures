@@ -75,6 +75,8 @@ function TourEditor() {
           currency: t.currency || "EUR",
           max_participants: t.max_participants ? Number(t.max_participants) : null,
           min_age: t.min_age ? Number(t.min_age) : null,
+          meeting_time: t.meeting_time || null,
+          meeting_point: t.meeting_point || null,
           hero_image_url: t.hero_image_url || null,
           seo_title: t.seo_title || null,
           seo_description: t.seo_description || null,
