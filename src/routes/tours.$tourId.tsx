@@ -178,6 +178,14 @@ function TourPage() {
             <p className="mt-6 text-lg leading-relaxed text-foreground/85">{tour.story}</p>
           </section>
 
+          {/* Itinerary */}
+          {tour.itinerary?.length > 0 && (
+            <section id="itinerary" className="scroll-mt-28">
+              <p className="eyebrow">Field itinerary</p>
+              <Timeline items={tour.itinerary} />
+            </section>
+          )}
+
           {/* Included / not included / good to know */}
           {hasDetails && (
             <section id="details" className="scroll-mt-28 space-y-6">
@@ -245,14 +253,6 @@ function TourPage() {
                   </ul>
                 </div>
               )}
-            </section>
-          )}
-
-          {/* Itinerary */}
-          {tour.itinerary?.length > 0 && (
-            <section id="itinerary" className="scroll-mt-28">
-              <p className="eyebrow">Field itinerary</p>
-              <Timeline items={tour.itinerary} />
             </section>
           )}
 
@@ -342,7 +342,7 @@ function SectionNav({ sections }: { sections: Array<{ id: string; label: string 
   };
 
   return (
-    <nav className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur">
+    <nav className="sticky top-16 md:top-20 z-30 border-b border-border bg-background/90 backdrop-blur">
       <div className="container-x flex gap-1 overflow-x-auto">
         {sections.map((s) => (
           <button
