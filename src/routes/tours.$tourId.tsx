@@ -129,8 +129,8 @@ function TourPage() {
 
   const navSections = [
     { id: "story", label: "The story" },
-    ...(hasDetails ? [{ id: "details", label: "Included" }] : []),
     ...(tour.itinerary?.length ? [{ id: "itinerary", label: "Itinerary" }] : []),
+    ...(hasDetails ? [{ id: "details", label: "Included" }] : []),
     ...(tour.faqs?.length ? [{ id: "faq", label: "FAQ" }] : []),
   ];
 
