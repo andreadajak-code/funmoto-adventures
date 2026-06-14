@@ -110,6 +110,9 @@
 
 @layer base {
   * { border-color: var(--color-border); }
+  /* Square corners everywhere — overrides Tailwind's built-in rounded-full
+     and any component primitives (avatars, switches, sliders, etc.) */
+  *, *::before, *::after { border-radius: 0 !important; }
   html { -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
   body {
     background-color: var(--color-background);
