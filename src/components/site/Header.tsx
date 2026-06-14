@@ -1,53 +1,123 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { Menu, X, ArrowRight, Mountain } from "lucide-react";
 
-export function Header() {
+const NAV = [
+  { to: "/tours", label: "Expeditions" },
+  { to: "/rent", label: "Rent a bike" },
+  { to: "/about", label: "The Crew" },
+  { to: "/journal", label: "Journal" },
+  { to: "/contact", label: "Contact" },
+] as const;
+
+/**
+ * `overlay` = the page beneath starts with a dark, full-bleed hero, so the
+ * header floats transparent with light text until the rider scrolls.
+ */
+export function Header({ overlay = false }: { overlay?: boolean }) {
   const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
+    const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // Light text only while floating over a dark hero and not yet scrolled.
+  const onDark = overlay && !scrolled;
+  const solid = !onDark;
+
   return (
     <header
-      className={`fixed top-0 inset-x-0 z-50 transition-colors duration-500 ${
-        scrolled
-          ? "bg-background/85 backdrop-blur-md border-b border-border"
+      className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
+        solid
+          ? "bg-white/90 backdrop-blur-md border-b border-border shadow-[0_1px_20px_-12px_rgba(15,23,42,0.4)]"
           : "bg-transparent"
       }`}
     >
-      <div className="mx-auto max-w-[1400px] px-6 md:px-10 h-16 md:h-20 flex items-center justify-between">
-        <Link to="/" className="flex items-baseline gap-2 group">
-          <span className="font-serif text-xl md:text-2xl tracking-tight text-foreground">Funmoto</span>
-          <span className="label-eyebrow hidden sm:inline">ADVentures · Split, HR</span>
+      <div className="container-x flex h-16 md:h-20 items-center justify-between">
+        {/* Wordmark */}
+        <Link to="/" className="group flex items-center gap-2.5" onClick={() => setOpen(false)}>
+          <span className="grid h-9 w-9 place-items-center rounded-lg bg-brand text-white shadow-sm transition-transform group-hover:scale-105">
+            <Mountain className="h-5 w-5" strokeWidth={2.4} />
+          </span>
+          <span className="leading-none">
+            <span
+              className={`block font-display text-lg font-extrabold tracking-tight ${
+                onDark ? "text-white" : "text-foreground"
+              }`}
+            >
+              FUNMOTO
+            </span>
+            <span
+              className={`block font-mono text-[10px] uppercase tracking-[0.25em] ${
+                onDark ? "text-white/70" : "text-muted-foreground"
+              }`}
+            >
+              ADVentures · Split
+            </span>
+          </span>
         </Link>
-        <nav className="hidden md:flex items-center gap-8 text-sm">
-          <Link to="/tours" className="hover:text-accent transition-colors" activeProps={{ className: "text-accent" }}>
-            Expeditions
-          </Link>
-          <Link to="/rent" className="hover:text-accent transition-colors" activeProps={{ className: "text-accent" }}>
-            Rent a bike
-          </Link>
-          <Link to="/about" className="hover:text-accent transition-colors" activeProps={{ className: "text-accent" }}>
-            The Crew
-          </Link>
-          <Link to="/journal" className="hover:text-accent transition-colors" activeProps={{ className: "text-accent" }}>
-            Journal
-          </Link>
-          <Link to="/contact" className="hover:text-accent transition-colors" activeProps={{ className: "text-accent" }}>
-            Contact
-          </Link>
+
+        {/* Desktop nav */}
+        <nav className="hidden items-center gap-7 lg:flex">
+          {NAV.map((n) => (
+            <Link
+              key={n.to}
+              to={n.to}
+              className={`text-sm font-medium transition-colors hover:text-brand ${
+                onDark ? "text-white/85" : "text-foreground/80"
+              }`}
+              activeProps={{ className: "text-brand" }}
+            >
+              {n.label}
+            </Link>
+          ))}
         </nav>
-        <Link
-          to="/tours"
-          className="hidden sm:inline-flex items-center gap-2 border border-foreground px-4 py-2 text-xs uppercase tracking-[0.2em] font-medium hover:bg-foreground hover:text-background transition-colors"
-        >
-          Book a ride
-          <span aria-hidden>→</span>
-        </Link>
+
+        <div className="flex items-center gap-2">
+          <Link to="/tours" className="btn btn-primary hidden sm:inline-flex !px-5 !py-2.5 text-sm">
+            Book a ride
+            <ArrowRight />
+          </Link>
+          {/* Mobile toggle */}
+          <button
+            type="button"
+            aria-label={open ? "Close menu" : "Open menu"}
+            onClick={() => setOpen((v) => !v)}
+            className={`grid h-10 w-10 place-items-center rounded-lg transition-colors lg:hidden ${
+              onDark ? "text-white hover:bg-white/10" : "text-foreground hover:bg-muted"
+            }`}
+          >
+            {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
+        </div>
       </div>
+
+      {/* Mobile panel */}
+      {open && (
+        <div className="lg:hidden border-t border-border bg-white">
+          <nav className="container-x flex flex-col py-4">
+            {NAV.map((n) => (
+              <Link
+                key={n.to}
+                to={n.to}
+                onClick={() => setOpen(false)}
+                className="py-3 text-base font-medium text-foreground/85 hover:text-brand border-b border-border last:border-0"
+                activeProps={{ className: "text-brand" }}
+              >
+                {n.label}
+              </Link>
+            ))}
+            <Link to="/tours" onClick={() => setOpen(false)} className="btn btn-primary mt-4 w-full">
+              Book a ride
+              <ArrowRight />
+            </Link>
+          </nav>
+        </div>
+      )}
     </header>
   );
 }

@@ -5,6 +5,7 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { getBikeBySlugPublic, listBikesPublic } from "@/lib/public.functions";
 import { resolveAsset } from "@/lib/asset-map";
+import { ArrowRight, ArrowLeft, CheckCircle2, ShieldCheck } from "lucide-react";
 
 export const Route = createFileRoute("/rent/$bikeSlug")({
   loader: async ({ params }) => {
@@ -65,16 +66,16 @@ export const Route = createFileRoute("/rent/$bikeSlug")({
   },
   component: BikeDetail,
   notFoundComponent: () => (
-    <div className="min-h-screen flex items-center justify-center bg-background">
+    <div className="flex min-h-screen items-center justify-center bg-background">
       <div className="text-center">
-        <h1 className="font-serif text-3xl">Bike not in the garage.</h1>
-        <Link to="/rent" className="mt-4 inline-block text-rust">← back to the escadrille</Link>
+        <h1 className="font-display text-3xl font-extrabold">Bike not in the garage.</h1>
+        <Link to="/rent" className="btn btn-outline mt-6"><ArrowLeft />Back to the escadrille</Link>
       </div>
     </div>
   ),
   errorComponent: ({ error }) => (
-    <div className="min-h-screen flex items-center justify-center bg-background">
-      <h1 className="text-muted-foreground font-serif text-2xl">{error.message}</h1>
+    <div className="flex min-h-screen items-center justify-center bg-background">
+      <h1 className="font-display text-2xl font-bold text-muted-foreground">{error.message}</h1>
     </div>
   ),
 });
@@ -192,67 +193,68 @@ function BikeDetail() {
     <div className="min-h-screen bg-background text-foreground">
       <Header />
 
-      <section className="pt-32 mx-auto max-w-[1400px] px-6 md:px-10">
-        <Link to="/rent" className="label-eyebrow hover:text-rust transition-colors">
-          ← The escadrille
+      <section className="container-x pt-28 md:pt-32">
+        <Link to="/rent" className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-brand">
+          <ArrowLeft className="h-4 w-4" /> The escadrille
         </Link>
       </section>
 
-      <section className="mx-auto max-w-[1400px] px-6 md:px-10 mt-8 grid lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+      <section className="container-x mt-6 grid items-start gap-10 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-7">
-          <div className="relative aspect-[4/3] overflow-hidden bg-card">
-            <img src={resolveAsset(bike.image)} alt={bike.name} className="absolute inset-0 w-full h-full object-cover cinematic-img" />
-            <div className="absolute top-4 left-4 font-mono text-[10px] uppercase tracking-widest text-bone bg-charcoal/70 px-2 py-1 backdrop-blur-sm">
-              {bike.no} · {bike.category}
-            </div>
+          <div className="card-media aspect-[4/3] overflow-hidden rounded-3xl border border-border">
+            <img src={resolveAsset(bike.image)} alt={bike.name} className="h-full w-full object-cover cinematic-img" />
+            <span className="absolute left-4 top-4 chip chip-glass">{bike.no} · {bike.category}</span>
           </div>
 
-          <h1 className="font-serif text-5xl md:text-6xl mt-8 leading-[0.95]">
+          <h1 className="mt-8 font-display text-4xl font-extrabold leading-[0.95] tracking-tight md:text-5xl">
             {bike.name}
           </h1>
-          <p className="mt-4 italic text-lg text-muted-foreground max-w-xl">{bike.tagline}</p>
+          <p className="mt-4 max-w-xl text-lg italic text-muted-foreground">{bike.tagline}</p>
 
-          <div className="mt-10 space-y-5 max-w-xl">
+          <div className="mt-8 max-w-xl space-y-5">
             {bike.blurb.map((p: string, i: number) => (
-              <p key={i} className="text-foreground/85 leading-relaxed">{p}</p>
+              <p key={i} className="leading-relaxed text-foreground/85">{p}</p>
             ))}
           </div>
 
-          <dl className="mt-12 grid grid-cols-2 sm:grid-cols-4 gap-y-6 border-t border-border pt-8">
-            {bike.specs.map((s: { label: string; value: string }) => (
-              <div key={s.label}>
-                <dt className="label-eyebrow">{s.label}</dt>
-                <dd className="font-serif text-xl mt-1">{s.value}</dd>
-              </div>
-            ))}
-          </dl>
+          {bike.specs?.length > 0 && (
+            <dl className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-4">
+              {bike.specs.map((s: { label: string; value: string }) => (
+                <div key={s.label} className="rounded-xl border border-border bg-card p-4">
+                  <dt className="font-mono text-[11px] uppercase tracking-[0.15em] text-muted-foreground">{s.label}</dt>
+                  <dd className="mt-1 font-display text-lg font-bold">{s.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </div>
 
         <aside className="lg:col-span-5 lg:sticky lg:top-28">
-          <div className="border border-border bg-card p-6 md:p-8">
-            <h2 className="label-eyebrow">Reserve this bike</h2>
-            <div className="mt-3 flex items-baseline gap-2">
-              <span className="font-serif text-5xl text-rust">€{bike.pricePerDay}</span>
+          <div className="rounded-3xl border border-border bg-white p-6 shadow-[0_20px_50px_-30px_rgba(15,23,42,0.4)] md:p-8">
+            <p className="eyebrow eyebrow-plain">Reserve this bike</p>
+            <div className="mt-2 flex items-baseline gap-2">
+              <span className="font-display text-5xl font-extrabold text-brand">€{bike.pricePerDay}</span>
               <span className="text-sm text-muted-foreground">/ day</span>
             </div>
 
             {confirmed ? (
               <div className="mt-8">
-                <p className="font-serif text-3xl leading-tight">
-                  Request <em className="not-italic text-rust">received.</em>
-                </p>
+                <div className="flex items-center gap-2 text-success">
+                  <CheckCircle2 className="h-6 w-6" />
+                  <p className="font-display text-2xl font-extrabold text-foreground">Request received.</p>
+                </div>
                 <p className="mt-4 text-sm text-muted-foreground">
                   Your email client just opened with the booking summary. Hit send and we'll come
                   back within 24 hours to confirm dates and bike availability.
                 </p>
-                <div className="mt-6 border-t border-border pt-4 font-mono text-xs uppercase tracking-widest space-y-1 text-foreground/70">
+                <div className="mt-6 space-y-1 border-t border-border pt-4 font-mono text-xs uppercase tracking-widest text-foreground/70">
                   <p>Ref · {confirmed.ref}</p>
                   <p>{confirmed.days} day{confirmed.days === 1 ? "" : "s"} · €{confirmed.total}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setConfirmed(null)}
-                  className="mt-6 text-xs uppercase tracking-[0.2em] text-rust hover:underline"
+                  className="mt-6 text-xs font-semibold uppercase tracking-[0.2em] text-brand hover:underline"
                 >
                   Edit booking
                 </button>
@@ -260,44 +262,18 @@ function BikeDetail() {
             ) : (
               <form onSubmit={onSubmit} className="mt-6 space-y-5" noValidate>
                 <Field label="Pick-up from" error={errors.pickup}>
-                  <input
-                    type="text"
-                    value={form.pickup}
-                    onChange={(e) => update("pickup", e.target.value)}
-                    maxLength={80}
-                    placeholder="Split"
-                    className="form-input"
-                  />
+                  <input type="text" value={form.pickup} onChange={(e) => update("pickup", e.target.value)} maxLength={80} placeholder="Split" className="form-input" />
                 </Field>
                 <Field label="Drop-off to" error={errors.dropoff}>
-                  <input
-                    type="text"
-                    value={form.dropoff}
-                    onChange={(e) => update("dropoff", e.target.value)}
-                    maxLength={80}
-                    placeholder="Split"
-                    className="form-input"
-                  />
+                  <input type="text" value={form.dropoff} onChange={(e) => update("dropoff", e.target.value)} maxLength={80} placeholder="Split" className="form-input" />
                 </Field>
 
                 <div className="grid grid-cols-2 gap-4">
                   <Field label="Start" error={errors.startDate}>
-                    <input
-                      type="date"
-                      value={form.startDate}
-                      min={today}
-                      onChange={(e) => update("startDate", e.target.value)}
-                      className="form-input"
-                    />
+                    <input type="date" value={form.startDate} min={today} onChange={(e) => update("startDate", e.target.value)} className="form-input" />
                   </Field>
                   <Field label="End" error={errors.endDate}>
-                    <input
-                      type="date"
-                      value={form.endDate}
-                      min={form.startDate || today}
-                      onChange={(e) => update("endDate", e.target.value)}
-                      className="form-input"
-                    />
+                    <input type="date" value={form.endDate} min={form.startDate || today} onChange={(e) => update("endDate", e.target.value)} className="form-input" />
                   </Field>
                 </div>
 
@@ -307,31 +283,17 @@ function BikeDetail() {
                     min={1}
                     max={bike.stock}
                     value={form.quantity}
-                    onChange={(e) =>
-                      update("quantity", Math.max(1, Math.min(bike.stock, Number(e.target.value) || 1)))
-                    }
+                    onChange={(e) => update("quantity", Math.max(1, Math.min(bike.stock, Number(e.target.value) || 1)))}
                     className="form-input w-24"
                   />
                 </Field>
 
-                <div className="border-t border-border pt-4 grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 gap-4 border-t border-border pt-4">
                   <Field label="Your name" error={errors.name}>
-                    <input
-                      type="text"
-                      value={form.name}
-                      onChange={(e) => update("name", e.target.value)}
-                      maxLength={80}
-                      className="form-input"
-                    />
+                    <input type="text" value={form.name} onChange={(e) => update("name", e.target.value)} maxLength={80} className="form-input" />
                   </Field>
                   <Field label="Email" error={errors.email}>
-                    <input
-                      type="email"
-                      value={form.email}
-                      onChange={(e) => update("email", e.target.value)}
-                      maxLength={200}
-                      className="form-input"
-                    />
+                    <input type="email" value={form.email} onChange={(e) => update("email", e.target.value)} maxLength={200} className="form-input" />
                   </Field>
                 </div>
 
@@ -346,22 +308,20 @@ function BikeDetail() {
                   />
                 </Field>
 
-                <div className="border-t border-border pt-4 space-y-1 text-sm font-mono">
+                <div className="space-y-1 rounded-xl bg-card p-4 font-mono text-sm">
                   <Row label="Per day" value={`€${bike.pricePerDay}`} />
                   <Row label="Days" value={days || "—"} />
                   <Row label="Quantity" value={form.quantity} />
                   <Row label="Total" value={total ? `€${total}` : "—"} bold />
                 </div>
 
-                <button
-                  type="submit"
-                  className="w-full bg-foreground text-background py-4 text-xs uppercase tracking-[0.25em] font-medium hover:bg-rust transition-colors"
-                >
-                  Book Now →
+                <button type="submit" className="btn btn-primary w-full">
+                  Book now
+                  <ArrowRight />
                 </button>
-                <p className="text-[11px] text-muted-foreground leading-relaxed">
-                  Sends a request to our base in Split. We confirm by email within 24 h —
-                  no charge until the bike is yours for the dates.
+                <p className="flex items-start gap-2 text-[11px] leading-relaxed text-muted-foreground">
+                  <ShieldCheck className="mt-0.5 h-4 w-4 flex-none text-success" />
+                  Sends a request to our base in Split. We confirm by email within 24 h — no charge until the bike is yours for the dates.
                 </p>
               </form>
             )}
@@ -369,16 +329,18 @@ function BikeDetail() {
         </aside>
       </section>
 
-      <section className="mx-auto max-w-[1400px] px-6 md:px-10 mt-32 mb-32">
-        <h2 className="label-eyebrow">Also in the garage</h2>
-        <div className="mt-6 grid md:grid-cols-3 gap-6">
+      <section className="container-x mb-28 mt-24">
+        <p className="eyebrow">Also in the garage</p>
+        <div className="mt-6 grid gap-6 md:grid-cols-3">
           {otherBikes.map((b) => (
-            <Link key={b.slug} to="/rent/$bikeSlug" params={{ bikeSlug: b.slug }} className="group block">
-              <div className="relative aspect-[4/3] overflow-hidden bg-card">
-                <img src={resolveAsset(b.image)} alt={b.name} loading="lazy" className="absolute inset-0 w-full h-full object-cover cinematic-img transition-transform duration-700 group-hover:scale-105" />
+            <Link key={b.slug} to="/rent/$bikeSlug" params={{ bikeSlug: b.slug }} className="group card-surface">
+              <div className="card-media aspect-[4/3]">
+                <img src={resolveAsset(b.image)} alt={b.name} loading="lazy" className="h-full w-full object-cover cinematic-img" />
               </div>
-              <p className="font-serif text-xl mt-3 group-hover:text-rust transition-colors">{b.name}</p>
-              <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-1">€{b.pricePerDay} / day</p>
+              <div className="flex items-center justify-between p-5">
+                <p className="font-display text-lg font-bold transition-colors group-hover:text-brand">{b.name}</p>
+                <p className="font-mono text-xs uppercase tracking-widest text-brand">€{b.pricePerDay}/day</p>
+              </div>
             </Link>
           ))}
         </div>
@@ -389,29 +351,21 @@ function BikeDetail() {
   );
 }
 
-function Field({
-  label,
-  error,
-  children,
-}: {
-  label: string;
-  error?: string;
-  children: React.ReactNode;
-}) {
+function Field({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="label-eyebrow block mb-2">{label}</span>
+      <span className="mb-2 block font-mono text-[11px] font-medium uppercase tracking-[0.15em] text-muted-foreground">{label}</span>
       {children}
-      {error ? <span className="block mt-1 text-xs text-rust">{error}</span> : null}
+      {error ? <span className="mt-1 block text-xs text-brand">{error}</span> : null}
     </label>
   );
 }
 
 function Row({ label, value, bold }: { label: string; value: React.ReactNode; bold?: boolean }) {
   return (
-    <div className={`flex justify-between ${bold ? "text-foreground text-base pt-2 border-t border-border" : "text-muted-foreground"}`}>
+    <div className={`flex justify-between ${bold ? "border-t border-border pt-2 text-base text-foreground" : "text-muted-foreground"}`}>
       <span>{label}</span>
-      <span className={bold ? "text-rust font-semibold" : ""}>{value}</span>
+      <span className={bold ? "font-semibold text-brand" : ""}>{value}</span>
     </div>
   );
 }

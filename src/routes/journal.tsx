@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { ArrowRight, CalendarDays } from "lucide-react";
 import brac from "@/assets/brac.jpg";
 import tunnel from "@/assets/tunnel.jpg";
 import mountain from "@/assets/mountain.jpg";
@@ -31,24 +32,39 @@ function Journal() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Header />
-      <section className="pt-40 pb-16 mx-auto max-w-[1400px] px-6 md:px-10">
-        <p className="label-eyebrow">Field journal</p>
-        <h1 className="font-serif text-[clamp(3rem,8vw,7rem)] leading-[0.9] mt-3 max-w-4xl">
-          Notes <em className="not-italic text-rust">from the road.</em>
-        </h1>
+      <section className="border-b border-border bg-card pt-32 pb-16 md:pt-40 md:pb-20">
+        <div className="container-x">
+          <p className="eyebrow">Field journal</p>
+          <h1 className="mt-5 max-w-4xl font-display text-[clamp(2.8rem,8vw,5.5rem)] font-extrabold leading-[0.95] tracking-tight text-balance">
+            Notes <span className="text-brand">from the road.</span>
+          </h1>
+        </div>
       </section>
 
-      <section className="mx-auto max-w-[1400px] px-6 md:px-10 pb-32 grid md:grid-cols-2 gap-x-10 gap-y-20">
-        {posts.map((p, i) => (
-          <Link to="/journal" key={p.title} className={`group block ${i % 2 === 1 ? "md:mt-20" : ""}`}>
-            <div className="relative aspect-[4/3] overflow-hidden bg-card">
-              <img src={p.img} alt={p.title} loading="lazy" className="absolute inset-0 w-full h-full object-cover cinematic-img transition-transform duration-1000 group-hover:scale-105" />
-            </div>
-            <p className="label-eyebrow mt-5">{p.date}</p>
-            <h2 className="font-serif text-3xl md:text-4xl mt-2 leading-tight group-hover:text-rust transition-colors">{p.title}</h2>
-            <p className="mt-3 text-muted-foreground max-w-md">{p.blurb}</p>
-          </Link>
-        ))}
+      <section className="container-x py-16 md:py-24">
+        <div className="grid gap-6 md:grid-cols-2">
+          {posts.map((p) => (
+            <Link to="/journal" key={p.title} className="group card-surface">
+              <div className="card-media aspect-[16/10]">
+                <img src={p.img} alt={p.title} loading="lazy" className="h-full w-full object-cover cinematic-img" />
+                <span className="absolute left-4 top-4 chip chip-glass">
+                  <CalendarDays className="h-3 w-3" />
+                  {p.date}
+                </span>
+              </div>
+              <div className="flex flex-1 flex-col p-6">
+                <h2 className="font-display text-2xl font-bold leading-tight transition-colors group-hover:text-brand md:text-3xl">
+                  {p.title}
+                </h2>
+                <p className="mt-3 flex-1 text-muted-foreground">{p.blurb}</p>
+                <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand">
+                  Read the dispatch
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </span>
+              </div>
+            </Link>
+          ))}
+        </div>
       </section>
 
       <Footer />

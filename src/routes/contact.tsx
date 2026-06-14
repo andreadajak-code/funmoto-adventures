@@ -4,6 +4,7 @@ import { Footer } from "@/components/site/Footer";
 import { useState } from "react";
 import { getPageContentPublic } from "@/lib/public.functions";
 import { PAGE_DEFAULTS } from "@/lib/page-defaults";
+import { ArrowRight, Mail, MapPin, CalendarDays, CheckCircle2 } from "lucide-react";
 
 export const Route = createFileRoute("/contact")({
   loader: () => getPageContentPublic({ data: { slug: "contact" } }),
@@ -45,71 +46,80 @@ function Contact() {
   const { content } = Route.useLoaderData() as { content: Record<string, string> };
   const D = PAGE_DEFAULTS.contact;
   const c = (k: string, fallback?: string) => content[k] || D[k] || fallback || "";
+
+  const details: Array<[typeof Mail, string, string, string?]> = [
+    [Mail, "Email", c("email", "hello@funmoto-adventures.com"), `mailto:${c("email", "hello@funmoto-adventures.com")}`],
+    [MapPin, "Base", c("address", "Put Sv. Lovre 3, 21000 Split, Croatia")],
+    [CalendarDays, "Season", c("season", "March → November")],
+  ];
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Header />
-      <section className="pt-40 pb-24 mx-auto max-w-[1400px] px-6 md:px-10 grid lg:grid-cols-12 gap-12">
+      <section className="container-x grid gap-12 pt-32 pb-24 md:pt-40 lg:grid-cols-12">
         <div className="lg:col-span-6">
-          <p className="label-eyebrow">{c("hero_eyebrow", "Get in touch")}</p>
-          <h1 className="font-serif text-[clamp(3rem,8vw,7rem)] leading-[0.9] mt-3">
+          <p className="eyebrow">{c("hero_eyebrow", "Get in touch")}</p>
+          <h1 className="mt-5 font-display text-[clamp(2.8rem,8vw,5.5rem)] font-extrabold leading-[0.95] tracking-tight text-balance">
             {content.hero_title_top ? content.hero_title_top : "Tell us when,"}{" "}
-            <em className="not-italic text-rust">
-              {c("hero_title_bottom", "we'll find the road.")}
-            </em>
+            <span className="text-brand">{c("hero_title_bottom", "we'll find the road.")}</span>
           </h1>
-          <p className="mt-6 text-lg text-muted-foreground max-w-md">
+          <p className="mt-6 max-w-md text-lg leading-relaxed text-muted-foreground">
             {c("hero_intro", "Email is best. Andrea answers personally — usually within 24 hours, occasionally from a mountain pass with poor signal.")}
           </p>
 
-          <div className="mt-12 space-y-6 text-sm">
-            <div>
-              <p className="label-eyebrow">Email</p>
-              <a href={`mailto:${c("email", "hello@funmoto-adventures.com")}`} className="font-serif text-2xl mt-2 block hover:text-rust">{c("email", "hello@funmoto-adventures.com")}</a>
-            </div>
-            <div>
-              <p className="label-eyebrow">Base</p>
-              <p className="font-serif text-2xl mt-2">{c("address", "Put Sv. Lovre 3, 21000 Split, Croatia")}</p>
-            </div>
-            <div>
-              <p className="label-eyebrow">Season</p>
-              <p className="font-serif text-2xl mt-2">{c("season", "March → November")}</p>
-            </div>
+          <div className="mt-10 space-y-4">
+            {details.map(([Icon, label, value, href]) => (
+              <div key={label} className="flex items-start gap-4 rounded-2xl border border-border bg-card p-5">
+                <span className="grid h-11 w-11 flex-none place-items-center rounded-xl bg-brand/10 text-brand">
+                  <Icon className="h-5 w-5" />
+                </span>
+                <div>
+                  <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">{label}</p>
+                  {href ? (
+                    <a href={href} className="mt-1 block font-display text-xl font-bold transition-colors hover:text-brand">{value}</a>
+                  ) : (
+                    <p className="mt-1 font-display text-xl font-bold">{value}</p>
+                  )}
+                </div>
+              </div>
+            ))}
           </div>
         </div>
 
         <form
           onSubmit={(e) => { e.preventDefault(); setSent(true); }}
-          className="lg:col-span-6 bg-card p-8 md:p-10 border border-border"
+          className="rounded-3xl border border-border bg-white p-8 shadow-[0_20px_50px_-30px_rgba(15,23,42,0.4)] md:p-10 lg:col-span-6"
         >
           {sent ? (
             <div className="py-20 text-center">
-              <p className="label-eyebrow text-rust">Sent</p>
-              <h3 className="font-serif text-3xl mt-3">We'll get back to you.</h3>
-              <p className="mt-4 text-muted-foreground">Usually within a day. Sometimes sooner.</p>
+              <CheckCircle2 className="mx-auto h-12 w-12 text-success" />
+              <h3 className="mt-4 font-display text-3xl font-extrabold">We'll get back to you.</h3>
+              <p className="mt-3 text-muted-foreground">Usually within a day. Sometimes sooner.</p>
             </div>
           ) : (
             <>
-              <p className="label-eyebrow">Field request</p>
-              <h2 className="font-serif text-3xl mt-2 mb-8">Plan a ride.</h2>
+              <p className="eyebrow eyebrow-plain">Field request</p>
+              <h2 className="mb-8 mt-2 font-display text-3xl font-extrabold">Plan a ride.</h2>
 
               {[
                 { l: "Name", t: "text", n: "name" },
                 { l: "Email", t: "email", n: "email" },
                 { l: "Approx. dates", t: "text", n: "dates" },
               ].map((f) => (
-                <label key={f.n} className="block mb-6">
-                  <span className="label-eyebrow">{f.l}</span>
-                  <input required type={f.t} name={f.n} className="mt-2 block w-full bg-transparent border-0 border-b border-foreground/40 focus:border-rust outline-none py-2 font-serif text-lg" />
+                <label key={f.n} className="mb-5 block">
+                  <span className="mb-2 block font-mono text-[11px] font-medium uppercase tracking-[0.15em] text-muted-foreground">{f.l}</span>
+                  <input required type={f.t} name={f.n} className="form-input" />
                 </label>
               ))}
 
-              <label className="block mb-8">
-                <span className="label-eyebrow">What kind of ride?</span>
-                <textarea required rows={4} name="message" className="mt-2 block w-full bg-transparent border-0 border-b border-foreground/40 focus:border-rust outline-none py-2 font-serif text-lg resize-none" />
+              <label className="mb-8 block">
+                <span className="mb-2 block font-mono text-[11px] font-medium uppercase tracking-[0.15em] text-muted-foreground">What kind of ride?</span>
+                <textarea required rows={4} name="message" className="form-input resize-none" />
               </label>
 
-              <button className="w-full bg-charcoal text-bone py-4 text-xs uppercase tracking-[0.25em] hover:bg-rust transition-colors">
-                Send →
+              <button type="submit" className="btn btn-primary w-full">
+                Send message
+                <ArrowRight />
               </button>
             </>
           )}

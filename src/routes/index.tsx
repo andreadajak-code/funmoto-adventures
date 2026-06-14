@@ -5,6 +5,18 @@ import { ExpeditionMap } from "@/components/site/ExpeditionMap";
 import { listToursPublic, getPageContentPublic } from "@/lib/public.functions";
 import { resolveAsset } from "@/lib/asset-map";
 import { PAGE_DEFAULTS } from "@/lib/page-defaults";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Mountain,
+  Users,
+  CalendarDays,
+  Compass,
+  MapPin,
+  Clock,
+  Quote,
+  ChevronDown,
+} from "lucide-react";
 import heroImg from "@/assets/hero-rider.jpg";
 import tunnelImg from "@/assets/tunnel.jpg";
 import andreaImg from "@/assets/andrea.jpg";
@@ -51,11 +63,7 @@ export const Route = createFileRoute("/")({
                 addressCountry: "HR",
               },
             },
-            {
-              "@type": "WebSite",
-              name: "Funmoto ADVentures",
-              url: "/",
-            },
+            { "@type": "WebSite", name: "Funmoto ADVentures", url: "/" },
           ],
         }),
       },
@@ -64,20 +72,26 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
+type TourCard = {
+  slug: string; no: string; title: string; region: string; tagline: string;
+  duration: string; difficulty?: string; distance?: string; price: string; image: string;
+};
+
+const D = PAGE_DEFAULTS.home;
+const c = (content: Record<string, string>, k: string) => content[k] || D[k] || "";
+const stripArrow = (s: string) => s.replace(/\s*[→›»]+\s*$/u, "").trim();
+
 function Index() {
   const { tours, content } = Route.useLoaderData() as {
-    tours: Array<{
-      slug: string; no: string; title: string; region: string; tagline: string;
-      duration: string; price: string; image: string;
-    }>;
+    tours: TourCard[];
     content: Record<string, string>;
   };
   return (
-    <div className="min-h-screen bg-background text-foreground overflow-x-hidden">
-      <Header />
+    <div className="min-h-screen overflow-x-hidden bg-background text-foreground">
+      <Header overlay />
       <Hero content={content} />
       <Marquee />
-      <section className="relative mx-auto max-w-[1400px] px-6 md:px-10 py-28 md:py-40">
+      <section className="container-x py-20 md:py-28">
         <ExpeditionMap />
       </section>
       <NotTourism content={content} />
@@ -90,12 +104,15 @@ function Index() {
   );
 }
 
-const D = PAGE_DEFAULTS.home;
-const c = (content: Record<string, string>, k: string) => content[k] || D[k] || "";
-
 function Hero({ content }: { content: Record<string, string> }) {
+  const stats = [
+    { icon: Mountain, value: "47", label: "Routes mapped" },
+    { icon: Users, value: "2–6", label: "Riders per group" },
+    { icon: CalendarDays, value: "8 yrs", label: "On the road" },
+    { icon: Compass, value: "100%", label: "Off the asphalt" },
+  ];
   return (
-    <section className="relative h-[100svh] min-h-[640px] w-full overflow-hidden">
+    <section className="relative flex min-h-[100svh] flex-col overflow-hidden">
       <img
         src={heroImg}
         alt="Adventure motorcycle on a Croatian mountain dirt road"
@@ -103,48 +120,46 @@ function Hero({ content }: { content: Record<string, string> }) {
         height={1080}
         className="absolute inset-0 h-full w-full object-cover cinematic-img"
       />
-      <div className="absolute inset-0 bg-gradient-to-b from-charcoal/30 via-charcoal/10 to-charcoal/85" />
-      <div className="absolute inset-0 grain" />
+      <div className="absolute inset-0 bg-gradient-to-br from-charcoal/85 via-charcoal/55 to-brand/45" />
+      <div className="absolute inset-0 bg-gradient-to-t from-charcoal/90 via-transparent to-charcoal/30" />
 
-      <div className="relative z-10 h-full mx-auto max-w-[1400px] px-6 md:px-10 flex flex-col">
-        <div className="flex-1" />
-        <div className="pb-16 md:pb-24">
-          <div className="flex items-center gap-4 text-bone/80 mb-6">
-            <span className="block w-10 h-px bg-bone/60" />
-            <span className="font-mono text-[11px] uppercase tracking-[0.32em]">
-              {c(content, "hero_kicker")}
-            </span>
-          </div>
-          <h1 className="font-serif text-bone text-[clamp(3.2rem,9vw,9.5rem)] leading-[0.86] tracking-[-0.03em] reveal">
-            {c(content, "hero_title_top")}
-            <br />
-            <span className="italic font-light">{c(content, "hero_title_bottom")}</span>
+      <div className="container-x relative z-10 flex flex-1 flex-col pt-28">
+        <div className="flex flex-1 flex-col justify-center pb-10">
+          <p className="eyebrow text-white/80">{c(content, "hero_kicker")}</p>
+          <h1 className="mt-5 max-w-4xl font-display text-[clamp(2.8rem,8vw,6.5rem)] font-extrabold leading-[0.95] tracking-tight text-white text-balance">
+            {c(content, "hero_title_top")}{" "}
+            <span className="text-brand">{c(content, "hero_title_bottom")}</span>
           </h1>
-          <div className="mt-10 grid md:grid-cols-12 gap-8 items-end">
-            <p className="md:col-span-5 text-bone/85 text-lg max-w-md reveal" style={{ animationDelay: "0.15s" }}>
-              {c(content, "hero_intro")}
-            </p>
-            <div className="md:col-span-4 md:col-start-9 flex flex-col gap-3 reveal" style={{ animationDelay: "0.3s" }}>
-              <Link
-                to="/tours"
-                className="group inline-flex items-center justify-between border border-bone/70 text-bone px-5 py-4 hover:bg-bone hover:text-charcoal transition-colors"
-              >
-                <span className="text-xs uppercase tracking-[0.25em]">{c(content, "hero_cta_primary")}</span>
-                <span className="font-serif text-2xl group-hover:translate-x-1 transition-transform">→</span>
-              </Link>
-              <Link
-                to="/about"
-                className="text-bone/70 hover:text-rust text-sm underline underline-offset-4 decoration-bone/30 self-start"
-              >
-                {c(content, "hero_cta_secondary")}
-              </Link>
-            </div>
+          <p className="mt-7 max-w-xl text-lg leading-relaxed text-white/85 text-pretty">
+            {c(content, "hero_intro")}
+          </p>
+          <div className="mt-9 flex flex-wrap items-center gap-4">
+            <Link to="/tours" className="btn btn-primary btn-lg">
+              {stripArrow(c(content, "hero_cta_primary"))}
+              <ArrowRight />
+            </Link>
+            <Link to="/about" className="btn btn-ghost-light btn-lg">
+              {stripArrow(c(content, "hero_cta_secondary"))}
+              <ArrowUpRight />
+            </Link>
           </div>
+        </div>
+
+        {/* Glass stat tiles */}
+        <div className="grid grid-cols-2 gap-3 pb-10 md:grid-cols-4 md:gap-4">
+          {stats.map((s) => (
+            <div key={s.label} className="glass-tile p-4 md:p-5">
+              <s.icon className="h-5 w-5 text-brand" />
+              <div className="mt-3 font-display text-3xl font-extrabold text-white md:text-4xl">{s.value}</div>
+              <div className="mt-1 text-sm font-medium text-white/75">{s.label}</div>
+            </div>
+          ))}
         </div>
       </div>
 
-      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 text-bone/60 font-mono text-[10px] uppercase tracking-[0.3em]">
-        {c(content, "hero_scroll")}
+      <div className="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-1 text-white/60">
+        <span className="font-mono text-[10px] uppercase tracking-[0.3em]">{stripArrow(c(content, "hero_scroll"))}</span>
+        <ChevronDown className="h-4 w-4 animate-bounce" />
       </div>
     </section>
   );
@@ -153,12 +168,12 @@ function Hero({ content }: { content: Record<string, string> }) {
 function Marquee() {
   const words = ["dust", "ferry crossings", "limestone", "old bunkers", "olive groves", "switchbacks", "salt", "diesel", "wine", "gravel"];
   return (
-    <div className="relative bg-charcoal text-bone overflow-hidden border-y border-bone/10">
-      <div className="flex whitespace-nowrap gap-12 py-6 animate-[marquee_40s_linear_infinite] font-serif text-3xl md:text-5xl italic font-light">
+    <div className="relative overflow-hidden border-y border-white/10 bg-charcoal py-5 text-bone">
+      <div className="flex animate-[marquee_38s_linear_infinite] gap-10 whitespace-nowrap font-display text-2xl font-bold uppercase tracking-tight md:text-3xl">
         {[...words, ...words, ...words].map((w, i) => (
-          <span key={i} className="flex items-center gap-12">
+          <span key={i} className="flex items-center gap-10">
             {w}
-            <span className="text-rust">✦</span>
+            <span className="h-1.5 w-1.5 rounded-full bg-brand" />
           </span>
         ))}
       </div>
@@ -168,115 +183,112 @@ function Marquee() {
 }
 
 function NotTourism({ content }: { content: Record<string, string> }) {
+  const notes = [
+    { img: tunnelImg, tag: "Field note 01", caption: "Tunnels Tito left behind." },
+    { img: konobaImg, tag: "Field note 02", caption: "Lunch in a konoba with no menu." },
+    { img: mountainImg, tag: "Field note 03", caption: "Roads with no number on the map." },
+    { img: ferryImg, tag: "Field note 04", caption: "Ferries at first light." },
+  ];
   return (
-    <section className="relative bg-card">
-      <div className="mx-auto max-w-[1400px] px-6 md:px-10 py-28 md:py-40 grid lg:grid-cols-12 gap-10 lg:gap-16">
-        <div className="lg:col-span-5 lg:sticky lg:top-28 self-start">
-          <p className="label-eyebrow">{c(content, "manifesto_eyebrow")}</p>
-          <h2 className="font-serif text-5xl md:text-7xl mt-4 leading-[0.95]">
-            {c(content, "manifesto_title_top")}<br/>
-            <em className="not-italic text-rust">{c(content, "manifesto_title_bottom")}</em>
+    <section className="bg-card">
+      <div className="container-x grid gap-12 py-24 md:py-32 lg:grid-cols-12 lg:gap-16">
+        <div className="lg:col-span-5 lg:sticky lg:top-28 lg:self-start">
+          <p className="eyebrow">{c(content, "manifesto_eyebrow")}</p>
+          <h2 className="mt-5 font-display text-5xl font-extrabold leading-[0.98] md:text-6xl">
+            {c(content, "manifesto_title_top")}{" "}
+            <span className="text-brand">{c(content, "manifesto_title_bottom")}</span>
           </h2>
-          <p className="mt-6 text-muted-foreground max-w-md">
+          <p className="mt-6 max-w-md text-lg leading-relaxed text-muted-foreground">
             {c(content, "manifesto_body")}
           </p>
+          <Link to="/about" className="btn btn-outline mt-8">
+            Meet the crew
+            <ArrowRight />
+          </Link>
         </div>
 
-        <div className="lg:col-span-7 grid sm:grid-cols-2 gap-6">
-          <figure className="relative aspect-[3/4] overflow-hidden bg-stone-warm group">
-            <img src={tunnelImg} alt="Abandoned military tunnel on Vis island" loading="lazy" width={1080} height={1920}
-                 className="absolute inset-0 h-full w-full object-cover cinematic-img transition-transform duration-1000 group-hover:scale-105"/>
-            <figcaption className="absolute bottom-0 inset-x-0 p-5 bg-gradient-to-t from-charcoal/85 to-transparent text-bone">
-              <p className="label-eyebrow text-rust">field note 01</p>
-              <p className="font-serif text-2xl mt-1 leading-tight">Tunnels Tito left behind.</p>
-            </figcaption>
-          </figure>
-          <figure className="relative aspect-[3/4] overflow-hidden bg-stone-warm sm:mt-16 group">
-            <img src={konobaImg} alt="Local konoba lunch table" loading="lazy" width={1024} height={1024}
-                 className="absolute inset-0 h-full w-full object-cover cinematic-img transition-transform duration-1000 group-hover:scale-105"/>
-            <figcaption className="absolute bottom-0 inset-x-0 p-5 bg-gradient-to-t from-charcoal/85 to-transparent text-bone">
-              <p className="label-eyebrow text-rust">field note 02</p>
-              <p className="font-serif text-2xl mt-1 leading-tight">Lunch in a konoba with no menu.</p>
-            </figcaption>
-          </figure>
-          <figure className="relative aspect-[3/4] overflow-hidden bg-stone-warm sm:-mt-8 group">
-            <img src={mountainImg} alt="Velebit mountain road" loading="lazy" width={1920} height={1080}
-                 className="absolute inset-0 h-full w-full object-cover cinematic-img transition-transform duration-1000 group-hover:scale-105"/>
-            <figcaption className="absolute bottom-0 inset-x-0 p-5 bg-gradient-to-t from-charcoal/85 to-transparent text-bone">
-              <p className="label-eyebrow text-rust">field note 03</p>
-              <p className="font-serif text-2xl mt-1 leading-tight">Roads with no number on the map.</p>
-            </figcaption>
-          </figure>
-          <figure className="relative aspect-[3/4] overflow-hidden bg-stone-warm sm:mt-8 group">
-            <img src={ferryImg} alt="Ferry crossing at dawn" loading="lazy" width={1920} height={1080}
-                 className="absolute inset-0 h-full w-full object-cover cinematic-img transition-transform duration-1000 group-hover:scale-105"/>
-            <figcaption className="absolute bottom-0 inset-x-0 p-5 bg-gradient-to-t from-charcoal/85 to-transparent text-bone">
-              <p className="label-eyebrow text-rust">field note 04</p>
-              <p className="font-serif text-2xl mt-1 leading-tight">Ferries at first light.</p>
-            </figcaption>
-          </figure>
+        <div className="grid gap-5 sm:grid-cols-2 lg:col-span-7">
+          {notes.map((n, i) => (
+            <figure
+              key={n.tag}
+              className={`group relative aspect-[3/4] overflow-hidden rounded-2xl bg-stone-warm ${
+                i % 2 === 1 ? "sm:mt-12" : ""
+              }`}
+            >
+              <img
+                src={n.img}
+                alt={n.caption}
+                loading="lazy"
+                className="absolute inset-0 h-full w-full object-cover cinematic-img transition-transform duration-700 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-charcoal/85 via-charcoal/10 to-transparent" />
+              <figcaption className="absolute inset-x-0 bottom-0 p-5 text-bone">
+                <span className="chip chip-red">{n.tag}</span>
+                <p className="mt-2 font-display text-xl font-bold leading-tight">{n.caption}</p>
+              </figcaption>
+            </figure>
+          ))}
         </div>
       </div>
     </section>
   );
 }
 
-function SignatureTours({ tours, content }: { tours: Array<{
-  slug: string; no: string; title: string; region: string; tagline: string;
-  duration: string; price: string; image: string;
-}>; content: Record<string, string> }) {
+function SignatureTours({ tours, content }: { tours: TourCard[]; content: Record<string, string> }) {
   return (
-    <section className="relative bg-background py-28 md:py-40">
-      <div className="mx-auto max-w-[1400px] px-6 md:px-10">
-        <div className="flex flex-wrap items-end justify-between gap-6 mb-12 md:mb-20">
-          <div>
-            <p className="label-eyebrow">{c(content, "signature_eyebrow")}</p>
-            <h2 className="font-serif text-5xl md:text-7xl mt-3 leading-[0.95] max-w-2xl">
-              {c(content, "signature_title_top")}<br/>
-              <em className="not-italic text-rust">{c(content, "signature_title_mid")}</em> {c(content, "signature_title_end")}
+    <section className="bg-background py-24 md:py-32">
+      <div className="container-x">
+        <div className="mb-14 flex flex-wrap items-end justify-between gap-6">
+          <div className="max-w-2xl">
+            <p className="eyebrow">{c(content, "signature_eyebrow")}</p>
+            <h2 className="mt-5 font-display text-5xl font-extrabold leading-[0.98] md:text-6xl">
+              {c(content, "signature_title_top")}{" "}
+              <span className="text-brand">{c(content, "signature_title_mid")}</span>{" "}
+              {c(content, "signature_title_end")}
             </h2>
           </div>
-          <Link to="/tours" className="text-sm uppercase tracking-[0.22em] border-b border-foreground pb-1 hover:text-rust hover:border-rust">
-            {c(content, "signature_cta")}
+          <Link to="/tours" className="btn btn-outline">
+            {stripArrow(c(content, "signature_cta"))}
+            <ArrowRight />
           </Link>
         </div>
 
-        <ul className="divide-y divide-border border-y border-border">
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {tours.map((t) => (
-            <li key={t.slug} className="group">
-              <Link
-                to="/tours/$tourId"
-                params={{ tourId: t.slug }}
-                className="grid grid-cols-12 items-center gap-6 py-8 md:py-10 px-2 md:px-4 hover:bg-card transition-colors"
-              >
-                <span className="col-span-2 md:col-span-1 font-mono text-xs text-muted-foreground">№ {t.no}</span>
-                <div className="col-span-10 md:col-span-4">
-                  <h3 className="font-serif text-2xl md:text-4xl leading-tight group-hover:text-rust transition-colors">
-                    {t.title}
-                  </h3>
-                  <p className="text-sm text-muted-foreground mt-1">{t.region}</p>
+            <Link key={t.slug} to="/tours/$tourId" params={{ tourId: t.slug }} className="group card-surface">
+              <div className="card-media aspect-[4/3]">
+                <img src={resolveAsset(t.image)} alt={t.title} loading="lazy" className="h-full w-full object-cover cinematic-img" />
+                <div className="absolute inset-x-0 top-0 flex items-center justify-between p-4">
+                  <span className="chip chip-glass">№ {t.no}</span>
+                  {t.difficulty && <span className="chip chip-red">{t.difficulty}</span>}
                 </div>
-                <p className="hidden md:block md:col-span-4 text-sm text-foreground/80 italic font-serif">
-                  "{t.tagline}"
-                </p>
-                <span className="hidden md:block col-span-1 font-mono text-xs uppercase tracking-wider text-muted-foreground">
-                  {t.duration.split("·")[0]}
-                </span>
-                <div className="col-span-12 md:col-span-2 flex items-center justify-between md:justify-end gap-4">
-                  <span className="font-serif text-2xl">{t.price}</span>
-                  <span className="font-serif text-3xl text-foreground/40 group-hover:text-rust group-hover:translate-x-1 transition-all">
-                    →
+              </div>
+              <div className="flex flex-1 flex-col p-5">
+                <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                  <MapPin className="h-3.5 w-3.5 text-brand" />
+                  {t.region}
+                  <span className="text-border">·</span>
+                  <Clock className="h-3.5 w-3.5 text-brand" />
+                  {t.duration.split("·")[0].trim()}
+                </div>
+                <h3 className="mt-2 font-display text-2xl font-bold leading-tight transition-colors group-hover:text-brand">
+                  {t.title}
+                </h3>
+                <p className="mt-2 line-clamp-2 text-sm italic text-muted-foreground">"{t.tagline}"</p>
+                <div className="mt-5 flex items-center justify-between border-t border-border pt-4">
+                  <div>
+                    <span className="text-xs text-muted-foreground">from </span>
+                    <span className="font-display text-xl font-extrabold text-foreground">{t.price}</span>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand">
+                    View expedition
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </span>
                 </div>
-
-                {/* hover image preview */}
-                <div className="col-span-12 hidden lg:block overflow-hidden h-0 group-hover:h-72 transition-[height] duration-500">
-                  <img src={resolveAsset(t.image)} alt="" className="w-full h-72 object-cover cinematic-img" loading="lazy" />
-                </div>
-              </Link>
-            </li>
+              </div>
+            </Link>
           ))}
-        </ul>
+        </div>
       </div>
     </section>
   );
@@ -284,40 +296,42 @@ function SignatureTours({ tours, content }: { tours: Array<{
 
 function Founder({ content }: { content: Record<string, string> }) {
   return (
-    <section className="relative bg-charcoal text-bone overflow-hidden">
+    <section className="relative overflow-hidden bg-charcoal text-bone">
       <div className="absolute inset-0 topo-bg" />
-      <div className="relative mx-auto max-w-[1400px] px-6 md:px-10 py-28 md:py-40 grid lg:grid-cols-12 gap-10 lg:gap-16 items-center">
-        <div className="lg:col-span-6 relative">
+      <div className="container-x relative grid items-center gap-12 py-24 md:py-32 lg:grid-cols-12 lg:gap-16">
+        <div className="relative lg:col-span-6">
           <img
             src={andreaImg}
             alt="Andrea, founder and lead guide of Funmoto ADVentures"
             loading="lazy"
             width={1200}
             height={1500}
-            className="w-full aspect-[4/5] object-cover cinematic-img"
+            className="aspect-[4/5] w-full rounded-3xl object-cover cinematic-img"
           />
-          <div className="absolute -bottom-4 -right-4 bg-rust text-bone p-5 max-w-[260px]">
-            <p className="font-mono text-[10px] uppercase tracking-[0.25em]">Lead guide · founder</p>
-            <p className="font-serif text-3xl mt-1 leading-tight">Andrea</p>
-            <p className="text-xs mt-2 text-bone/85">15 years in the saddle. Born within sight of the Adriatic.</p>
+          <div className="absolute -bottom-5 -right-3 max-w-[260px] rounded-2xl bg-brand p-5 text-white shadow-xl md:-right-5">
+            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/80">Lead guide · founder</p>
+            <p className="mt-1 font-display text-2xl font-extrabold leading-tight">Andrea</p>
+            <p className="mt-2 text-xs text-white/85">15 years in the saddle. Born within sight of the Adriatic.</p>
           </div>
         </div>
 
         <div className="lg:col-span-6">
-          <p className="label-eyebrow text-bone/60">{c(content, "founder_eyebrow")}</p>
-          <h2 className="font-serif text-5xl md:text-7xl mt-3 leading-[0.95]">
-            {c(content, "founder_title_l1")}<br/>
-            <em className="not-italic text-rust">{c(content, "founder_title_l2")}</em><br/>
+          <p className="eyebrow">{c(content, "founder_eyebrow")}</p>
+          <h2 className="mt-5 font-display text-5xl font-extrabold leading-[0.98] md:text-6xl">
+            {c(content, "founder_title_l1")}{" "}
+            <span className="text-brand">{c(content, "founder_title_l2")}</span>{" "}
             {c(content, "founder_title_l3")}
           </h2>
-          <p className="mt-8 text-bone/80 max-w-xl text-lg leading-relaxed">
+          <p className="mt-7 max-w-xl text-lg leading-relaxed text-bone/80">
             {c(content, "founder_body")}
           </p>
-          <p className="mt-6 text-bone/65 max-w-xl">
-            {c(content, "founder_quote")}
-          </p>
-          <Link to="/about" className="inline-flex items-center gap-3 mt-10 border-b border-bone/40 pb-1 hover:text-rust hover:border-rust">
-            {c(content, "founder_cta")}
+          <blockquote className="mt-7 flex gap-3 border-l-2 border-brand pl-5">
+            <Quote className="h-6 w-6 flex-none text-brand" />
+            <p className="font-serif text-xl italic text-bone/90">{c(content, "founder_quote")}</p>
+          </blockquote>
+          <Link to="/about" className="btn btn-light mt-9">
+            {stripArrow(c(content, "founder_cta"))}
+            <ArrowRight />
           </Link>
         </div>
       </div>
@@ -336,28 +350,32 @@ function Feeling({ content }: { content: Record<string, string> }) {
     { src: heroImg, label: "Climb out of Split", span: "md:col-span-4 aspect-square" },
   ];
   return (
-    <section className="relative bg-background py-28 md:py-40">
-      <div className="mx-auto max-w-[1400px] px-6 md:px-10">
-        <div className="grid md:grid-cols-12 gap-6 items-end mb-14">
-          <div className="md:col-span-6">
-            <p className="label-eyebrow">{c(content, "feeling_eyebrow")}</p>
-            <h2 className="font-serif text-5xl md:text-7xl mt-3 leading-[0.95]">
-              {c(content, "feeling_title_l1")}<br/>
-              <em className="not-italic text-rust">{c(content, "feeling_title_l2")}</em><br/>
+    <section className="bg-card py-24 md:py-32">
+      <div className="container-x">
+        <div className="mb-14 grid items-end gap-6 md:grid-cols-12">
+          <div className="md:col-span-7">
+            <p className="eyebrow">{c(content, "feeling_eyebrow")}</p>
+            <h2 className="mt-5 font-display text-5xl font-extrabold leading-[0.98] md:text-6xl">
+              {c(content, "feeling_title_l1")}{" "}
+              <span className="text-brand">{c(content, "feeling_title_l2")}</span>{" "}
               {c(content, "feeling_title_l3")}
             </h2>
           </div>
-          <p className="md:col-span-5 md:col-start-8 text-muted-foreground">
-            {c(content, "feeling_body")}
-          </p>
+          <p className="text-lg text-muted-foreground md:col-span-5">{c(content, "feeling_body")}</p>
         </div>
 
-        <div className="grid md:grid-cols-12 gap-3 md:gap-4 auto-rows-auto">
+        <div className="grid auto-rows-auto gap-4 md:grid-cols-12">
           {tiles.map((t, i) => (
-            <figure key={i} className={`relative overflow-hidden bg-card group ${t.span}`}>
-              <img src={t.src} alt={t.label} loading="lazy" className="absolute inset-0 h-full w-full object-cover cinematic-img transition-transform duration-[1200ms] group-hover:scale-[1.04]" />
-              <figcaption className="absolute bottom-3 left-3 px-2 py-1 bg-charcoal/70 text-bone font-mono text-[10px] uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity">
-                {t.label}
+            <figure key={i} className={`group relative overflow-hidden rounded-2xl bg-background ${t.span}`}>
+              <img
+                src={t.src}
+                alt={t.label}
+                loading="lazy"
+                className="absolute inset-0 h-full w-full object-cover cinematic-img transition-transform duration-[1200ms] group-hover:scale-[1.05]"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-charcoal/70 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+              <figcaption className="absolute bottom-3 left-3 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                <span className="chip chip-glass">{t.label}</span>
               </figcaption>
             </figure>
           ))}
@@ -369,28 +387,22 @@ function Feeling({ content }: { content: Record<string, string> }) {
 
 function CTA({ content }: { content: Record<string, string> }) {
   return (
-    <section className="relative h-[80vh] min-h-[520px] overflow-hidden">
-      <img src={ferryImg} alt="" className="absolute inset-0 w-full h-full object-cover cinematic-img" loading="lazy" />
-      <div className="absolute inset-0 bg-charcoal/65" />
-      <div className="absolute inset-0 grain" />
-      <div className="relative h-full mx-auto max-w-[1400px] px-6 md:px-10 flex flex-col justify-center text-bone">
-        <p className="label-eyebrow text-bone/60">{c(content, "cta_eyebrow")}</p>
-        <h2 className="font-serif text-[clamp(3rem,8vw,8rem)] leading-[0.9] mt-4 max-w-5xl">
-          {c(content, "cta_title_top")}<br/>
-          <em className="not-italic text-rust">{c(content, "cta_title_bottom")}</em>
+    <section className="relative overflow-hidden bg-gradient-to-br from-brand to-brand-dark py-24 text-white md:py-32">
+      <div className="absolute inset-0 topo-bg opacity-[0.08]" />
+      <div className="container-x relative text-center">
+        <p className="eyebrow eyebrow-plain justify-center !text-white/80">{c(content, "cta_eyebrow")}</p>
+        <h2 className="mx-auto mt-5 max-w-4xl font-display text-[clamp(2.6rem,7vw,5.5rem)] font-extrabold leading-[0.95] text-balance">
+          {c(content, "cta_title_top")}{" "}
+          <span className="text-charcoal">{c(content, "cta_title_bottom")}</span>
         </h2>
-        <div className="mt-10 flex flex-wrap gap-4">
-          <Link
-            to="/tours"
-            className="inline-flex items-center gap-3 bg-bone text-charcoal px-7 py-4 text-sm uppercase tracking-[0.22em] hover:bg-rust hover:text-bone transition-colors"
-          >
-            {c(content, "cta_primary_label")}
+        <div className="mt-10 flex flex-wrap justify-center gap-4">
+          <Link to="/tours" className="btn btn-light btn-lg">
+            {stripArrow(c(content, "cta_primary_label"))}
+            <ArrowRight />
           </Link>
-          <Link
-            to="/contact"
-            className="inline-flex items-center gap-3 border border-bone/60 text-bone px-7 py-4 text-sm uppercase tracking-[0.22em] hover:bg-bone hover:text-charcoal transition-colors"
-          >
-            {c(content, "cta_secondary_label")}
+          <Link to="/contact" className="btn btn-ghost-light btn-lg">
+            {stripArrow(c(content, "cta_secondary_label"))}
+            <ArrowUpRight />
           </Link>
         </div>
       </div>

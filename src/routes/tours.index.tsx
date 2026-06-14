@@ -3,6 +3,7 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { listToursPublic } from "@/lib/public.functions";
 import { resolveAsset } from "@/lib/asset-map";
+import { ArrowRight, MapPin, Clock, Gauge, Route as RouteIcon } from "lucide-react";
 
 export const Route = createFileRoute("/tours/")({
   loader: () => listToursPublic(),
@@ -28,47 +29,59 @@ function ToursPage() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Header />
-      <section className="relative pt-40 pb-20 md:pt-48 md:pb-28">
-        <div className="mx-auto max-w-[1400px] px-6 md:px-10">
-          <p className="label-eyebrow">Field directory</p>
-          <h1 className="font-serif text-[clamp(3rem,9vw,8rem)] leading-[0.9] mt-3 max-w-5xl">
-            The <em className="not-italic text-rust">expeditions.</em>
+
+      <section className="border-b border-border bg-card pt-32 pb-16 md:pt-40 md:pb-20">
+        <div className="container-x">
+          <p className="eyebrow">Field directory</p>
+          <h1 className="mt-5 max-w-4xl font-display text-[clamp(2.8rem,8vw,6rem)] font-extrabold leading-[0.95] tracking-tight text-balance">
+            The <span className="text-brand">expeditions.</span>
           </h1>
-          <p className="mt-8 max-w-2xl text-lg text-muted-foreground">
-            From a single day above Split to a full week along the Velebit spine.
-            Every route is hand-built, group-small, and runs on weather, wine, and instinct as much as on a schedule.
+          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground text-pretty">
+            From a single day above Split to a full week along the Velebit spine. Every route is
+            hand-built, group-small, and runs on weather, wine, and instinct as much as on a schedule.
           </p>
         </div>
       </section>
 
-      <section className="mx-auto max-w-[1400px] px-6 md:px-10 pb-32">
-        <div className="grid md:grid-cols-2 gap-x-10 gap-y-20">
-          {tours.map((t, i) => (
-            <Link
-              key={t.slug}
-              to="/tours/$tourId"
-              params={{ tourId: t.slug }}
-              className={`group block ${i % 2 === 1 ? "md:mt-24" : ""}`}
-            >
-              <div className="relative overflow-hidden aspect-[4/5] bg-card">
-                <img src={resolveAsset(t.image)} alt={t.title} loading="lazy" className="absolute inset-0 w-full h-full object-cover cinematic-img transition-transform duration-[1200ms] group-hover:scale-[1.05]" />
-                <div className="absolute inset-0 bg-gradient-to-t from-charcoal/80 via-transparent to-transparent" />
-                <div className="absolute top-4 left-4 right-4 flex justify-between font-mono text-[11px] uppercase tracking-widest text-bone/80">
-                  <span>№ {t.no}</span>
-                  <span>{t.difficulty}</span>
-                </div>
-                <div className="absolute bottom-0 inset-x-0 p-6 text-bone">
-                  <p className="label-eyebrow text-bone/60">{t.region} · {t.duration}</p>
-                  <h2 className="font-serif text-3xl md:text-4xl mt-2 leading-tight">{t.title}</h2>
+      <section className="container-x py-16 md:py-24">
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {tours.map((t) => (
+            <Link key={t.slug} to="/tours/$tourId" params={{ tourId: t.slug }} className="group card-surface">
+              <div className="card-media aspect-[4/3]">
+                <img src={resolveAsset(t.image)} alt={t.title} loading="lazy" className="h-full w-full object-cover cinematic-img" />
+                <div className="absolute inset-x-0 top-0 flex items-center justify-between p-4">
+                  <span className="chip chip-glass">№ {t.no}</span>
+                  <span className="chip chip-red">{t.difficulty}</span>
                 </div>
               </div>
-              <div className="mt-5 flex items-start justify-between gap-6">
-                <p className="font-serif italic text-foreground/80 max-w-md">"{t.tagline}"</p>
-                <div className="text-right shrink-0">
-                  <p className="font-serif text-2xl">{t.price}</p>
-                  <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground mt-1">
-                    {t.distance}
-                  </p>
+              <div className="flex flex-1 flex-col p-5">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-muted-foreground">
+                  <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5 text-brand" />{t.region}</span>
+                  <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5 text-brand" />{t.duration.split("·")[0].trim()}</span>
+                </div>
+                <h2 className="mt-2 font-display text-2xl font-bold leading-tight transition-colors group-hover:text-brand">
+                  {t.title}
+                </h2>
+                <p className="mt-2 line-clamp-2 flex-1 text-sm italic text-muted-foreground">"{t.tagline}"</p>
+
+                <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 border-t border-border pt-4 text-xs text-muted-foreground">
+                  {t.distance && (
+                    <span className="inline-flex items-center gap-1"><RouteIcon className="h-3.5 w-3.5 text-brand/70" />{t.distance}</span>
+                  )}
+                  {t.surface && (
+                    <span className="inline-flex items-center gap-1"><Gauge className="h-3.5 w-3.5 text-brand/70" />{t.surface}</span>
+                  )}
+                </div>
+
+                <div className="mt-4 flex items-center justify-between">
+                  <div>
+                    <span className="text-xs text-muted-foreground">from </span>
+                    <span className="font-display text-xl font-extrabold">{t.price}</span>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand">
+                    View expedition
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  </span>
                 </div>
               </div>
             </Link>
