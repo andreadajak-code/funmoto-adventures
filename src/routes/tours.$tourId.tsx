@@ -389,6 +389,9 @@ function HeroGallery({
   difficulty,
   title,
   tagline,
+  price,
+  duration,
+  onEnlist,
 }: {
   images: Array<{ url: string; alt?: string }>;
   no: string;
@@ -396,13 +399,16 @@ function HeroGallery({
   difficulty?: string;
   title: string;
   tagline: string;
+  price?: string;
+  duration?: string;
+  onEnlist: () => void;
 }) {
   const [active, setActive] = useState(0);
   const count = images.length;
   const go = (i: number) => setActive((i + count) % count);
 
   return (
-    <section className="relative h-[90svh] min-h-[600px] overflow-hidden">
+    <section className="relative isolate aspect-video w-full overflow-hidden bg-charcoal">
       {/* Slides */}
       {images.map((img, i) => (
         <img
@@ -415,7 +421,7 @@ function HeroGallery({
           }`}
         />
       ))}
-      <div className="absolute inset-0 bg-gradient-to-b from-charcoal/55 via-charcoal/25 to-charcoal/95" />
+      <div className="absolute inset-0 bg-gradient-to-b from-charcoal/70 via-charcoal/20 to-charcoal/95" />
 
       {/* Arrows */}
       {count > 1 && (
@@ -424,7 +430,7 @@ function HeroGallery({
             type="button"
             onClick={() => go(active - 1)}
             aria-label="Previous photo"
-            className="absolute left-4 top-1/2 z-10 grid h-12 w-12 -translate-y-1/2 place-items-center border border-bone/30 bg-charcoal/30 text-bone backdrop-blur transition-colors hover:bg-brand md:left-8"
+            className="absolute left-3 top-1/2 z-10 grid h-9 w-9 -translate-y-1/2 place-items-center border border-bone/30 bg-charcoal/40 text-bone backdrop-blur transition-colors hover:bg-brand md:left-6 md:h-12 md:w-12"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
@@ -432,57 +438,66 @@ function HeroGallery({
             type="button"
             onClick={() => go(active + 1)}
             aria-label="Next photo"
-            className="absolute right-4 top-1/2 z-10 grid h-12 w-12 -translate-y-1/2 place-items-center border border-bone/30 bg-charcoal/30 text-bone backdrop-blur transition-colors hover:bg-brand md:right-8"
+            className="absolute right-3 top-1/2 z-10 grid h-9 w-9 -translate-y-1/2 place-items-center border border-bone/30 bg-charcoal/40 text-bone backdrop-blur transition-colors hover:bg-brand md:right-6 md:h-12 md:w-12"
           >
             <ChevronRight className="h-5 w-5" />
           </button>
         </>
       )}
 
-      <div className="container-x relative flex h-full flex-col justify-end pb-10 text-bone">
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="chip chip-red">№ {no}</span>
-          <span className="chip chip-glass">{region}</span>
-          {difficulty && <span className="chip chip-glass">{difficulty}</span>}
-        </div>
-        <h1 className="mt-5 max-w-5xl font-display text-[clamp(2.6rem,8vw,6.5rem)] font-extrabold leading-[0.92] tracking-tight text-balance">
-          {title}
-        </h1>
-        <p className="mt-5 max-w-2xl font-serif text-xl italic text-bone/85 md:text-2xl">"{tagline}"</p>
+      {/* Top chips */}
+      <div className="container-x absolute inset-x-0 top-16 z-10 flex flex-wrap items-center gap-2 md:top-24">
+        <span className="chip chip-red">№ {no}</span>
+        <span className="chip chip-glass">{region}</span>
+        {difficulty && <span className="chip chip-glass hidden sm:inline-flex">{difficulty}</span>}
+      </div>
 
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Link to="/contact" className="btn btn-primary btn-lg">Enlist for this expedition<ArrowRight /></Link>
-          <Link to="/tours" className="btn btn-ghost-light btn-lg">Compare expeditions</Link>
-        </div>
-
-        {/* Thumbnail navigation */}
-        {count > 1 && (
-          <div className="mt-8 flex items-center gap-3">
-            <span className="hidden font-mono text-xs text-bone/70 sm:inline">
-              {String(active + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
-            </span>
-            <div className="flex gap-2 overflow-x-auto pb-1">
-              {images.map((img, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  onClick={() => go(i)}
-                  aria-label={`View photo ${i + 1}`}
-                  className={`relative h-12 w-20 flex-none overflow-hidden border-2 transition-all ${
-                    i === active ? "border-brand opacity-100" : "border-transparent opacity-60 hover:opacity-100"
-                  }`}
-                >
-                  <img
-                    src={resolveAsset(img.url)}
-                    alt=""
-                    loading="lazy"
-                    className="h-full w-full object-cover"
-                  />
-                </button>
-              ))}
-            </div>
+      {/* Counter + thumbnails */}
+      {count > 1 && (
+        <div className="container-x absolute inset-x-0 bottom-3 z-10 flex items-center gap-3 md:bottom-5">
+          <span className="hidden font-mono text-xs text-bone/80 sm:inline">
+            {String(active + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
+          </span>
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            {images.map((img, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => go(i)}
+                aria-label={`View photo ${i + 1}`}
+                className={`relative h-9 w-14 flex-none overflow-hidden border-2 transition-all md:h-12 md:w-20 ${
+                  i === active ? "border-brand opacity-100" : "border-bone/30 opacity-60 hover:opacity-100"
+                }`}
+              >
+                <img src={resolveAsset(img.url)} alt="" loading="lazy" className="h-full w-full object-cover" />
+              </button>
+            ))}
           </div>
-        )}
+        </div>
+      )}
+
+      {/* Title + CTA block, vertically centered */}
+      <div className="container-x absolute inset-x-0 top-1/2 z-[5] -translate-y-1/2 text-bone">
+        <div className="max-w-3xl">
+          <h1 className="font-display text-[clamp(1.6rem,5.5vw,5rem)] font-extrabold leading-[0.95] tracking-tight text-balance drop-shadow-lg">
+            {title}
+          </h1>
+          <p className="mt-2 hidden max-w-2xl font-serif text-lg italic text-bone/90 sm:block md:mt-4 md:text-2xl">
+            "{tagline}"
+          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-3 md:mt-6">
+            <button type="button" onClick={onEnlist} className="btn btn-primary md:btn-lg">
+              Enlist<ArrowRight />
+            </button>
+            {(duration || price) && (
+              <span className="font-mono text-xs text-bone/80 md:text-sm">
+                {duration}
+                {duration && price ? " · " : ""}
+                {price ? `from ${price}` : ""}
+              </span>
+            )}
+          </div>
+        </div>
       </div>
     </section>
   );
