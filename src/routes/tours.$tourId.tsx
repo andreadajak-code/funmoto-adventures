@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { EnlistDialog } from "@/components/site/EnlistDialog";
 import { getTourBySlugPublic, listToursPublic } from "@/lib/public.functions";
 import { resolveAsset } from "@/lib/asset-map";
 import { ArrowRight, Check, X, Plus, Clock, Route as RouteIcon, Gauge, Mountain, Tag, MapPin, Users, ShieldCheck, ChevronLeft, ChevronRight } from "lucide-react";
