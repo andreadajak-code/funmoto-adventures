@@ -39,27 +39,15 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
       }`}
     >
       <div className="container-x flex h-16 md:h-20 items-center justify-between">
-        {/* Wordmark */}
-        <Link to="/" className="group flex items-center gap-2.5" onClick={() => setOpen(false)}>
-          <span className="grid h-9 w-9 place-items-center rounded-lg bg-brand text-white shadow-sm transition-transform group-hover:scale-105">
-            <Mountain className="h-5 w-5" strokeWidth={2.4} />
-          </span>
-          <span className="leading-none">
-            <span
-              className={`block font-display text-lg font-extrabold tracking-tight ${
-                onDark ? "text-white" : "text-foreground"
-              }`}
-            >
-              FUNMOTO
-            </span>
-            <span
-              className={`block font-mono text-[10px] uppercase tracking-[0.25em] ${
-                onDark ? "text-white/70" : "text-muted-foreground"
-              }`}
-            >
-              ADVentures · Split
-            </span>
-          </span>
+        {/* Logo */}
+        <Link to="/" className="group flex items-center" onClick={() => setOpen(false)}>
+          <img
+            src={logoAsset.url}
+            alt="Funmoto Adventures"
+            className={`h-9 md:h-10 w-auto transition-all duration-300 ${
+              onDark ? "brightness-0 invert" : ""
+            }`}
+          />
         </Link>
 
         {/* Desktop nav */}
