@@ -1056,6 +1056,8 @@ export type Database = {
           hero_image_url: string | null
           id: string
           max_participants: number | null
+          meeting_point: string | null
+          meeting_time: string | null
           min_age: number | null
           og_image_url: string | null
           position: number
@@ -1084,6 +1086,8 @@ export type Database = {
           hero_image_url?: string | null
           id?: string
           max_participants?: number | null
+          meeting_point?: string | null
+          meeting_time?: string | null
           min_age?: number | null
           og_image_url?: string | null
           position?: number
@@ -1112,6 +1116,8 @@ export type Database = {
           hero_image_url?: string | null
           id?: string
           max_participants?: number | null
+          meeting_point?: string | null
+          meeting_time?: string | null
           min_age?: number | null
           og_image_url?: string | null
           position?: number
