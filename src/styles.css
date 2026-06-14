@@ -53,7 +53,7 @@
 }
 
 :root {
-  --radius: 0.75rem;
+  --radius: 0;
 
   /* Bold adventure palette */
   --brand: oklch(0.575 0.218 27);        /* signature red */
