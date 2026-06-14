@@ -3,7 +3,7 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { getTourBySlugPublic, listToursPublic } from "@/lib/public.functions";
 import { resolveAsset } from "@/lib/asset-map";
-import { ArrowRight, Check, Plus, Clock, Route as RouteIcon, Gauge, Mountain, Tag } from "lucide-react";
+import { ArrowRight, Check, X, Plus, Clock, Route as RouteIcon, Gauge, Mountain, Tag, MapPin, Users, ShieldCheck } from "lucide-react";
 
 export const Route = createFileRoute("/tours/$tourId")({
   loader: async ({ params }) => {
@@ -170,6 +170,54 @@ function TourPage() {
                     {i}
                   </li>
                 ))}
+              </ul>
+            </div>
+          )}
+
+          {tour.excludes?.length > 0 && (
+            <div className="mt-6 rounded-2xl border border-border bg-card p-6">
+              <p className="eyebrow eyebrow-plain">Not included</p>
+              <ul className="mt-4 space-y-3 text-sm">
+                {tour.excludes.map((i: string) => (
+                  <li key={i} className="flex items-start gap-3">
+                    <span className="mt-0.5 grid h-5 w-5 flex-none place-items-center rounded-full bg-brand/15 text-brand">
+                      <X className="h-3.5 w-3.5" strokeWidth={3} />
+                    </span>
+                    {i}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {(tour.meetingTime || tour.meetingPoint || tour.maxParticipants || tour.minAge) && (
+            <div className="mt-6 rounded-2xl border border-border bg-card p-6">
+              <p className="eyebrow eyebrow-plain">Good to know</p>
+              <ul className="mt-4 space-y-4 text-sm">
+                {tour.meetingTime && (
+                  <li className="flex items-start gap-3">
+                    <Clock className="mt-0.5 h-4 w-4 flex-none text-brand" />
+                    <span><span className="font-semibold">Meeting time</span><br />{tour.meetingTime}</span>
+                  </li>
+                )}
+                {tour.meetingPoint && (
+                  <li className="flex items-start gap-3">
+                    <MapPin className="mt-0.5 h-4 w-4 flex-none text-brand" />
+                    <span><span className="font-semibold">Meeting point</span><br />{tour.meetingPoint}</span>
+                  </li>
+                )}
+                {tour.maxParticipants && (
+                  <li className="flex items-start gap-3">
+                    <Users className="mt-0.5 h-4 w-4 flex-none text-brand" />
+                    <span><span className="font-semibold">Max group size</span><br />{tour.maxParticipants} riders</span>
+                  </li>
+                )}
+                {tour.minAge && (
+                  <li className="flex items-start gap-3">
+                    <ShieldCheck className="mt-0.5 h-4 w-4 flex-none text-brand" />
+                    <span><span className="font-semibold">Minimum age</span><br />{tour.minAge}+</span>
+                  </li>
+                )}
               </ul>
             </div>
           )}

@@ -75,6 +75,8 @@ function TourEditor() {
           currency: t.currency || "EUR",
           max_participants: t.max_participants ? Number(t.max_participants) : null,
           min_age: t.min_age ? Number(t.min_age) : null,
+          meeting_time: t.meeting_time || null,
+          meeting_point: t.meeting_point || null,
           hero_image_url: t.hero_image_url || null,
           seo_title: t.seo_title || null,
           seo_description: t.seo_description || null,
@@ -145,6 +147,10 @@ function TourEditor() {
             <Field label="Distance km"><Input type="number" value={t.distance_km ?? ""} onChange={(e) => update("distance_km", e.target.value)} /></Field>
           </Row>
           <Field label="Surface"><Input value={t.surface ?? ""} onChange={(e) => update("surface", e.target.value)} /></Field>
+          <Row>
+            <Field label="Meeting time"><Input value={t.meeting_time ?? ""} onChange={(e) => update("meeting_time", e.target.value)} /></Field>
+            <Field label="Meeting point"><Input value={t.meeting_point ?? ""} onChange={(e) => update("meeting_point", e.target.value)} /></Field>
+          </Row>
           <Row>
             <Field label="Price (cents)"><Input type="number" value={t.price_cents} onChange={(e) => update("price_cents", e.target.value)} /></Field>
             <Field label="Deposit (cents)"><Input type="number" value={t.deposit_cents} onChange={(e) => update("deposit_cents", e.target.value)} /></Field>

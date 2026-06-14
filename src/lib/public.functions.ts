@@ -47,14 +47,14 @@ export const getTourBySlugPublic = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     const { data: row, error } = await supabaseAdmin
       .from("tours")
-      .select("id,slug,title,region,duration_label,duration_days,distance_km,difficulty,surface,price_cents,currency,tagline,story,hero_image_url,position")
+      .select("id,slug,title,region,duration_label,duration_days,distance_km,difficulty,surface,price_cents,currency,tagline,story,hero_image_url,position,meeting_time,meeting_point,max_participants,min_age")
       .eq("slug", data.slug)
       .eq("published", true)
       .maybeSingle();
     if (error) throw new Error(error.message);
     if (!row) return null;
 
-    const [{ data: itinerary }, { data: incl }, { data: faqs }] = await Promise.all([
+    const [{ data: itinerary }, { data: incl }, { data: excl }, { data: faqs }] = await Promise.all([
       supabaseAdmin
         .from("tour_itinerary_items")
         .select("day_label,title,body,position")
@@ -67,6 +67,12 @@ export const getTourBySlugPublic = createServerFn({ method: "GET" })
         .eq("is_excluded", false)
         .order("position", { ascending: true }),
       supabaseAdmin
+        .from("tour_inclusions")
+        .select("label,position,is_excluded")
+        .eq("tour_id", row.id)
+        .eq("is_excluded", true)
+        .order("position", { ascending: true }),
+      supabaseAdmin
         .from("tour_faqs")
         .select("question,answer,position")
         .eq("tour_id", row.id)
@@ -76,12 +82,17 @@ export const getTourBySlugPublic = createServerFn({ method: "GET" })
     return {
       ...mapTourCard(row),
       story: (row.story ?? "") as string,
+      meetingTime: (row.meeting_time ?? "") as string,
+      meetingPoint: (row.meeting_point ?? "") as string,
+      maxParticipants: (row.max_participants ?? null) as number | null,
+      minAge: (row.min_age ?? null) as number | null,
       itinerary: (itinerary ?? []).map((i) => ({
         day: i.day_label as string,
         title: i.title as string,
         body: (i.body ?? "") as string,
       })),
       includes: (incl ?? []).map((i) => i.label as string),
+      excludes: (excl ?? []).map((i) => i.label as string),
       faqs: (faqs ?? []).map((f) => ({
         question: f.question as string,
         answer: f.answer as string,

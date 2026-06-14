@@ -114,6 +114,8 @@ const TourSaveSchema = z.object({
   currency: z.string().length(3),
   max_participants: z.number().int().min(1).max(100).nullable().optional(),
   min_age: z.number().int().min(0).max(100).nullable().optional(),
+  meeting_time: z.string().max(120).nullable().optional(),
+  meeting_point: z.string().max(400).nullable().optional(),
   hero_image_url: z.string().max(2048).nullable().optional(),
   seo_title: z.string().max(200).nullable().optional(),
   seo_description: z.string().max(400).nullable().optional(),
