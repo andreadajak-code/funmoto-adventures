@@ -404,8 +404,14 @@ function HeroGallery({
   onEnlist: () => void;
 }) {
   const [active, setActive] = useState(0);
+  const [entered, setEntered] = useState(false);
   const count = images.length;
   const go = (i: number) => setActive((i + count) % count);
+
+  useEffect(() => {
+    const t = setTimeout(() => setEntered(true), 50);
+    return () => clearTimeout(t);
+  }, []);
 
   return (
     <section className="bg-charcoal text-bone">
@@ -417,12 +423,12 @@ function HeroGallery({
             src={resolveAsset(img.url)}
             alt={img.alt || `${title} — photo ${i + 1}`}
             loading={i === 0 ? "eager" : "lazy"}
-            className={`absolute inset-0 h-full w-full object-cover cinematic-img transition-opacity duration-700 ${
-              i === active ? "opacity-100" : "opacity-0"
-            }`}
+            className={`absolute inset-0 h-full w-full object-cover cinematic-img transition-all duration-700 ease-out ${
+              i === active ? "opacity-100 scale-100" : "opacity-0 scale-[1.03]"
+            } ${i === 0 && entered ? "hero-img-enter" : ""}`}
           />
         ))}
-        <div className="absolute inset-0 bg-gradient-to-b from-charcoal/70 via-transparent to-charcoal/60" />
+        <div className="absolute inset-0 bg-gradient-to-b from-charcoal/60 via-charcoal/20 to-charcoal/70" />
 
         {/* Arrows */}
         {count > 1 && (
@@ -446,13 +452,6 @@ function HeroGallery({
           </>
         )}
 
-        {/* Top chips */}
-        <div className="container-x absolute inset-x-0 top-16 z-10 flex flex-wrap items-center gap-2 md:top-24">
-          <span className="chip chip-red">№ {no}</span>
-          <span className="chip chip-glass">{region}</span>
-          {difficulty && <span className="chip chip-glass hidden sm:inline-flex">{difficulty}</span>}
-        </div>
-
         {/* Counter */}
         {count > 1 && (
           <span className="absolute bottom-3 right-4 z-10 font-mono text-xs text-bone/80 md:bottom-5 md:right-6">
@@ -462,10 +461,13 @@ function HeroGallery({
       </div>
 
       {/* Continuous content bar */}
-      <div className="container-x py-7 md:py-10">
+      <div className="container-x py-8 md:py-12">
         {/* Thumbnails */}
         {count > 1 && (
-          <div className="flex gap-2 overflow-x-auto pb-1">
+          <div
+            className={`flex gap-2 overflow-x-auto pb-1 ${entered ? "hero-fade-up" : "opacity-0"}`}
+            style={{ animationDelay: "0.15s" }}
+          >
             {images.map((img, i) => (
               <button
                 key={i}
@@ -482,14 +484,17 @@ function HeroGallery({
           </div>
         )}
 
-        <div className="mt-6 grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
-          <div className="min-w-0">
+        <div className="mt-8 grid gap-8 md:grid-cols-[1fr_auto] md:items-end">
+          <div className={`min-w-0 ${entered ? "hero-fade-up" : "opacity-0"}`} style={{ animationDelay: "0.3s" }}>
             <h1 className="font-display text-[clamp(2.2rem,7vw,5.5rem)] font-extrabold leading-[0.95] tracking-tight text-balance">
               {title}
             </h1>
-            <p className="mt-3 max-w-2xl font-serif text-lg italic text-bone/85 md:mt-4 md:text-2xl">"{tagline}"</p>
+            <p className="mt-3 max-w-2xl font-serif text-lg italic text-bone/85 md:mt-5 md:text-2xl">"{tagline}"</p>
           </div>
-          <div className="flex flex-col items-start gap-3 md:items-end">
+          <div
+            className={`flex flex-col items-start gap-4 md:items-end ${entered ? "hero-fade-up" : "opacity-0"}`}
+            style={{ animationDelay: "0.45s" }}
+          >
             {(duration || price) && (
               <span className="font-mono text-xs uppercase tracking-[0.16em] text-bone/70 md:text-sm">
                 {duration}
