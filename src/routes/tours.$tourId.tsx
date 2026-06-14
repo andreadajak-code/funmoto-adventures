@@ -1,5 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { getTourBySlugPublic, listToursPublic } from "@/lib/public.functions";
@@ -119,6 +119,21 @@ function TourPage() {
     [Tag, "From", tour.price],
   ];
 
+  const hasDetails =
+    tour.includes?.length > 0 ||
+    tour.excludes?.length > 0 ||
+    tour.meetingTime ||
+    tour.meetingPoint ||
+    tour.maxParticipants ||
+    tour.minAge;
+
+  const navSections = [
+    { id: "story", label: "The story" },
+    ...(hasDetails ? [{ id: "details", label: "Included" }] : []),
+    ...(tour.itinerary?.length ? [{ id: "itinerary", label: "Itinerary" }] : []),
+    ...(tour.faqs?.length ? [{ id: "faq", label: "FAQ" }] : []),
+  ];
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Header overlay />
@@ -148,113 +163,130 @@ function TourPage() {
         </div>
       </section>
 
-      {/* Story + itinerary */}
-      <section className="container-x grid gap-12 py-20 md:py-28 lg:grid-cols-12">
-        <div className="lg:col-span-5">
-          <p className="eyebrow">The story</p>
-          <h2 className="mt-4 font-display text-4xl font-extrabold leading-tight md:text-5xl">
-            What you'll <span className="text-brand">actually</span> remember.
-          </h2>
-          <p className="mt-6 text-lg leading-relaxed text-foreground/85">{tour.story}</p>
+      {/* Sticky section nav */}
+      {navSections.length > 1 && <SectionNav sections={navSections} />}
 
-          {tour.includes?.length > 0 && (
-            <div className="mt-10 rounded-2xl border border-border bg-card p-6">
-              <p className="eyebrow eyebrow-plain">Included</p>
-              <ul className="mt-4 space-y-3 text-sm">
-                {tour.includes.map((i: string) => (
-                  <li key={i} className="flex items-start gap-3">
-                    <span className="mt-0.5 grid h-5 w-5 flex-none place-items-center rounded-full bg-success/15 text-success">
-                      <Check className="h-3.5 w-3.5" strokeWidth={3} />
-                    </span>
-                    {i}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {tour.excludes?.length > 0 && (
-            <div className="mt-6 rounded-2xl border border-border bg-card p-6">
-              <p className="eyebrow eyebrow-plain">Not included</p>
-              <ul className="mt-4 space-y-3 text-sm">
-                {tour.excludes.map((i: string) => (
-                  <li key={i} className="flex items-start gap-3">
-                    <span className="mt-0.5 grid h-5 w-5 flex-none place-items-center rounded-full bg-brand/15 text-brand">
-                      <X className="h-3.5 w-3.5" strokeWidth={3} />
-                    </span>
-                    {i}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {(tour.meetingTime || tour.meetingPoint || tour.maxParticipants || tour.minAge) && (
-            <div className="mt-6 rounded-2xl border border-border bg-card p-6">
-              <p className="eyebrow eyebrow-plain">Good to know</p>
-              <ul className="mt-4 space-y-4 text-sm">
-                {tour.meetingTime && (
-                  <li className="flex items-start gap-3">
-                    <Clock className="mt-0.5 h-4 w-4 flex-none text-brand" />
-                    <span><span className="font-semibold">Meeting time</span><br />{tour.meetingTime}</span>
-                  </li>
-                )}
-                {tour.meetingPoint && (
-                  <li className="flex items-start gap-3">
-                    <MapPin className="mt-0.5 h-4 w-4 flex-none text-brand" />
-                    <span><span className="font-semibold">Meeting point</span><br />{tour.meetingPoint}</span>
-                  </li>
-                )}
-                {tour.maxParticipants && (
-                  <li className="flex items-start gap-3">
-                    <Users className="mt-0.5 h-4 w-4 flex-none text-brand" />
-                    <span><span className="font-semibold">Max group size</span><br />{tour.maxParticipants} riders</span>
-                  </li>
-                )}
-                {tour.minAge && (
-                  <li className="flex items-start gap-3">
-                    <ShieldCheck className="mt-0.5 h-4 w-4 flex-none text-brand" />
-                    <span><span className="font-semibold">Minimum age</span><br />{tour.minAge}+</span>
-                  </li>
-                )}
-              </ul>
-            </div>
-          )}
-        </div>
-
-        <div className="lg:col-span-7">
-          <p className="eyebrow">Field itinerary</p>
-          <Timeline items={tour.itinerary} />
-        </div>
-      </section>
-
-      {/* FAQ + other expeditions */}
-      <section className="border-t border-border bg-card py-20 md:py-28">
-        {tour.faqs && tour.faqs.length > 0 && (
-          <div className="container-x mb-20 border-b border-border pb-20">
-            <p className="eyebrow">Field questions</p>
-            <h2 className="mt-4 max-w-2xl font-display text-4xl font-extrabold leading-tight md:text-5xl">
-              The things <span className="text-brand">people ask</span> before they enlist.
+      {/* Single-column tour detail */}
+      <div className="container-x py-16 md:py-24">
+        <div className="mx-auto max-w-3xl space-y-20 md:space-y-28">
+          {/* Story */}
+          <section id="story" className="scroll-mt-28">
+            <p className="eyebrow">The story</p>
+            <h2 className="mt-4 font-display text-4xl font-extrabold leading-tight md:text-5xl">
+              What you'll <span className="text-brand">actually</span> remember.
             </h2>
-            <ul className="mt-10 space-y-3">
-              {tour.faqs.map((f: { question: string; answer: string }, i: number) => (
-                <li key={i} className="overflow-hidden rounded-2xl border border-border bg-background">
-                  <details className="group">
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-6 p-5">
-                      <h3 className="font-display text-lg font-bold leading-tight transition-colors group-hover:text-brand md:text-xl">
-                        {f.question}
-                      </h3>
-                      <span className="grid h-8 w-8 flex-none place-items-center rounded-full border border-border text-brand transition-transform group-open:rotate-45">
-                        <Plus className="h-4 w-4" />
-                      </span>
-                    </summary>
-                    <p className="px-5 pb-5 leading-relaxed text-foreground/80">{f.answer}</p>
-                  </details>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+            <p className="mt-6 text-lg leading-relaxed text-foreground/85">{tour.story}</p>
+          </section>
+
+          {/* Included / not included / good to know */}
+          {hasDetails && (
+            <section id="details" className="scroll-mt-28 space-y-6">
+              <p className="eyebrow">What's included</p>
+              {tour.includes?.length > 0 && (
+                <div className="border border-border bg-card p-6">
+                  <p className="eyebrow eyebrow-plain">Included</p>
+                  <ul className="mt-4 space-y-3 text-sm">
+                    {tour.includes.map((i: string) => (
+                      <li key={i} className="flex items-start gap-3">
+                        <span className="mt-0.5 grid h-5 w-5 flex-none place-items-center rounded-full bg-success/15 text-success">
+                          <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                        </span>
+                        {i}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {tour.excludes?.length > 0 && (
+                <div className="border border-border bg-card p-6">
+                  <p className="eyebrow eyebrow-plain">Not included</p>
+                  <ul className="mt-4 space-y-3 text-sm">
+                    {tour.excludes.map((i: string) => (
+                      <li key={i} className="flex items-start gap-3">
+                        <span className="mt-0.5 grid h-5 w-5 flex-none place-items-center rounded-full bg-brand/15 text-brand">
+                          <X className="h-3.5 w-3.5" strokeWidth={3} />
+                        </span>
+                        {i}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {(tour.meetingTime || tour.meetingPoint || tour.maxParticipants || tour.minAge) && (
+                <div className="border border-border bg-card p-6">
+                  <p className="eyebrow eyebrow-plain">Good to know</p>
+                  <ul className="mt-4 space-y-4 text-sm">
+                    {tour.meetingTime && (
+                      <li className="flex items-start gap-3">
+                        <Clock className="mt-0.5 h-4 w-4 flex-none text-brand" />
+                        <span><span className="font-semibold">Meeting time</span><br />{tour.meetingTime}</span>
+                      </li>
+                    )}
+                    {tour.meetingPoint && (
+                      <li className="flex items-start gap-3">
+                        <MapPin className="mt-0.5 h-4 w-4 flex-none text-brand" />
+                        <span><span className="font-semibold">Meeting point</span><br />{tour.meetingPoint}</span>
+                      </li>
+                    )}
+                    {tour.maxParticipants && (
+                      <li className="flex items-start gap-3">
+                        <Users className="mt-0.5 h-4 w-4 flex-none text-brand" />
+                        <span><span className="font-semibold">Max group size</span><br />{tour.maxParticipants} riders</span>
+                      </li>
+                    )}
+                    {tour.minAge && (
+                      <li className="flex items-start gap-3">
+                        <ShieldCheck className="mt-0.5 h-4 w-4 flex-none text-brand" />
+                        <span><span className="font-semibold">Minimum age</span><br />{tour.minAge}+</span>
+                      </li>
+                    )}
+                  </ul>
+                </div>
+              )}
+            </section>
+          )}
+
+          {/* Itinerary */}
+          {tour.itinerary?.length > 0 && (
+            <section id="itinerary" className="scroll-mt-28">
+              <p className="eyebrow">Field itinerary</p>
+              <Timeline items={tour.itinerary} />
+            </section>
+          )}
+
+          {/* FAQ */}
+          {tour.faqs && tour.faqs.length > 0 && (
+            <section id="faq" className="scroll-mt-28">
+              <p className="eyebrow">Field questions</p>
+              <h2 className="mt-4 font-display text-4xl font-extrabold leading-tight md:text-5xl">
+                The things <span className="text-brand">people ask</span> before they enlist.
+              </h2>
+              <ul className="mt-10 space-y-3">
+                {tour.faqs.map((f: { question: string; answer: string }, i: number) => (
+                  <li key={i} className="overflow-hidden border border-border bg-card">
+                    <details className="group">
+                      <summary className="flex cursor-pointer list-none items-center justify-between gap-6 p-5">
+                        <h3 className="font-display text-lg font-bold leading-tight transition-colors group-hover:text-brand md:text-xl">
+                          {f.question}
+                        </h3>
+                        <span className="grid h-8 w-8 flex-none place-items-center rounded-full border border-border text-brand transition-transform group-open:rotate-45">
+                          <Plus className="h-4 w-4" />
+                        </span>
+                      </summary>
+                      <p className="px-5 pb-5 leading-relaxed text-foreground/80">{f.answer}</p>
+                    </details>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+      </div>
+
+      {/* Other expeditions */}
+      <section className="border-t border-border bg-card py-20 md:py-28">
         <div className="container-x">
           <div className="mb-10 flex items-end justify-between gap-4">
             <h2 className="font-display text-4xl font-extrabold leading-tight md:text-5xl">Other expeditions</h2>
@@ -282,6 +314,55 @@ function TourPage() {
 
       <Footer />
     </div>
+  );
+}
+
+function SectionNav({ sections }: { sections: Array<{ id: string; label: string }> }) {
+  const [active, setActive] = useState(sections[0]?.id ?? "");
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible[0]) setActive(visible[0].target.id);
+      },
+      { rootMargin: "-30% 0px -60% 0px", threshold: 0 }
+    );
+    sections.forEach((s) => {
+      const el = document.getElementById(s.id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, [sections]);
+
+  const go = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  return (
+    <nav className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur">
+      <div className="container-x flex gap-1 overflow-x-auto">
+        {sections.map((s) => (
+          <button
+            key={s.id}
+            type="button"
+            onClick={() => go(s.id)}
+            className={`relative whitespace-nowrap px-3 py-4 font-mono text-[11px] uppercase tracking-[0.18em] transition-colors md:px-4 ${
+              active === s.id ? "text-brand" : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {s.label}
+            <span
+              className={`absolute inset-x-2 bottom-0 h-0.5 bg-brand transition-opacity ${
+                active === s.id ? "opacity-100" : "opacity-0"
+              }`}
+            />
+          </button>
+        ))}
+      </div>
+    </nav>
   );
 }
 
