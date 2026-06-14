@@ -238,7 +238,7 @@
     letter-spacing: 0.05em;
     text-transform: uppercase;
     padding: 0.35rem 0.7rem;
-    border-radius: 9999px;
+    border-radius: 0;
     line-height: 1;
   }
   .chip svg { width: 0.85rem; height: 0.85rem; }
