@@ -165,19 +165,7 @@ function TourPage() {
       />
 
       {/* Field stats */}
-      <section className="border-b border-border bg-card">
-        <div className="container-x grid grid-cols-2 gap-px md:grid-cols-5">
-          {stats.map(([Icon, k, v]) => (
-            <div key={k} className="py-6 md:py-7">
-              <div className="flex items-center gap-2 text-brand">
-                <Icon className="h-4 w-4" />
-                <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">{k}</span>
-              </div>
-              <p className="mt-2 font-display text-lg font-bold leading-snug md:text-xl">{v || "—"}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+      <FieldStats stats={stats} />
 
       {/* Sticky section nav */}
       {navSections.length > 1 && <SectionNav sections={navSections} />}
