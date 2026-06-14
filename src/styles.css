@@ -5,13 +5,13 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  /* Friendly, commercial radii (was 2–8px editorial) */
-  --radius-sm: 0.375rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
-  --radius-xl: 1rem;
-  --radius-2xl: 1.25rem;
-  --radius-3xl: 1.75rem;
+  /* Sharp, square corners everywhere */
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -53,7 +53,7 @@
 }
 
 :root {
-  --radius: 0.75rem;
+  --radius: 0;
 
   /* Bold adventure palette */
   --brand: oklch(0.575 0.218 27);        /* signature red */
@@ -110,6 +110,9 @@
 
 @layer base {
   * { border-color: var(--color-border); }
+  /* Square corners everywhere — overrides Tailwind's built-in rounded-full
+     and any component primitives (avatars, switches, sliders, etc.) */
+  *, *::before, *::after { border-radius: 0 !important; }
   html { -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
   body {
     background-color: var(--color-background);
@@ -238,7 +241,7 @@
     letter-spacing: 0.05em;
     text-transform: uppercase;
     padding: 0.35rem 0.7rem;
-    border-radius: 9999px;
+    border-radius: 0;
     line-height: 1;
   }
   .chip svg { width: 0.85rem; height: 0.85rem; }
