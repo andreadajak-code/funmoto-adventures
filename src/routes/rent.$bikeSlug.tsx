@@ -5,6 +5,7 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { getBikeBySlugPublic, listBikesPublic } from "@/lib/public.functions";
 import { resolveAsset } from "@/lib/asset-map";
+import { PhotoGallery } from "@/components/PhotoGallery";
 import { ArrowRight, ArrowLeft, CheckCircle2, ShieldCheck } from "lucide-react";
 
 export const Route = createFileRoute("/rent/$bikeSlug")({
@@ -345,6 +346,10 @@ function BikeDetail() {
           ))}
         </div>
       </section>
+
+      {bike.gallery && bike.gallery.length > 1 && (
+        <PhotoGallery images={bike.gallery} title={bike.name} />
+      )}
 
       <Footer />
     </div>
