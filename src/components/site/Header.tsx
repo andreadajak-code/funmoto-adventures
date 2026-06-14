@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Menu, X, ArrowRight, Mountain } from "lucide-react";
+import { Menu, X, ArrowRight } from "lucide-react";
+import logoAsset from "@/assets/funmoto-logo.gif.asset.json";
 
 const NAV = [
   { to: "/tours", label: "Expeditions" },
