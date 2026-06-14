@@ -257,6 +257,11 @@ function TourPage() {
         </div>
       </section>
 
+      {/* Field photos */}
+      {tour.gallery && tour.gallery.length > 0 && (
+        <PhotoGallery images={tour.gallery} title={tour.title} />
+      )}
+
       {/* FAQ + other expeditions */}
       <section className="border-t border-border bg-card py-20 md:py-28">
         {tour.faqs && tour.faqs.length > 0 && (
