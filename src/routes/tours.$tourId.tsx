@@ -396,7 +396,7 @@ function SectionNav({ sections }: { sections: Array<{ id: string; label: string 
 
   return (
     <nav className="sticky top-16 md:top-20 z-30 border-b border-border bg-background/90 backdrop-blur">
-      <div className="container-x flex gap-1 overflow-x-auto">
+      <div className="container-x flex justify-center gap-1 overflow-x-auto">
         {sections.map((s) => (
           <button
             key={s.id}
