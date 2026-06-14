@@ -332,6 +332,7 @@ function HeroGallery({
   title: string;
   tagline: string;
 }) {
+
   const [active, setActive] = useState(0);
   const count = images.length;
   const go = (i: number) => setActive((i + count) % count);
