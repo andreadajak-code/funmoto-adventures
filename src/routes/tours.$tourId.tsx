@@ -321,10 +321,6 @@ function TourPage() {
   );
 }
 
-function SectionNav({ sections }: { sections: Array<{ id: string; label: string }> }) {
-  return SectionNavInner({ sections });
-}
-
 function FieldStats({ stats }: { stats: Array<[typeof Clock, string, string]> }) {
   const ref = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(false);
@@ -374,7 +370,7 @@ function FieldStats({ stats }: { stats: Array<[typeof Clock, string, string]> })
   );
 }
 
-function SectionNavInner({ sections }: { sections: Array<{ id: string; label: string }> }) {
+function SectionNav({ sections }: { sections: Array<{ id: string; label: string }> }) {
   const [active, setActive] = useState(sections[0]?.id ?? "");
 
   useEffect(() => {
