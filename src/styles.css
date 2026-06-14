@@ -326,6 +326,14 @@
     from { opacity: 0; transform: translateY(18px); }
     to   { opacity: 1; transform: translateY(0); }
   }
+  @keyframes hero-scale-in {
+    from { opacity: 0; transform: scale(1.06); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+  @keyframes hero-fade-up {
+    from { opacity: 0; transform: translateY(28px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
   @keyframes draw {
     from { stroke-dashoffset: var(--len, 1000); }
     to   { stroke-dashoffset: 0; }
@@ -334,6 +342,14 @@
 
   /* Images stay vivid + punchy (was desaturated/editorial) */
   .cinematic-img { filter: saturate(1.04) contrast(1.02); }
+
+  /* Hero entrance choreography */
+  .hero-img-enter {
+    animation: hero-scale-in 1.2s cubic-bezier(0.22, 0.8, 0.2, 1) both;
+  }
+  .hero-fade-up {
+    animation: hero-fade-up 0.8s cubic-bezier(0.22, 0.8, 0.2, 1) both;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
