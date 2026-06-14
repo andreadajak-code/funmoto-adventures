@@ -313,7 +313,9 @@
 
   .topo-bg {
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600' viewBox='0 0 600 600'><g fill='none' stroke='white' stroke-width='1.2'><path d='M-50 120 C 120 60 220 200 360 150 C 480 108 540 200 660 160'/><path d='M-50 170 C 120 110 220 250 360 200 C 480 158 540 250 660 210'/><path d='M-50 220 C 120 160 220 300 360 250 C 480 208 540 300 660 260'/><path d='M-50 300 C 140 250 260 380 380 330 C 500 285 560 360 660 330'/><path d='M-50 350 C 140 300 260 430 380 380 C 500 335 560 410 660 380'/><path d='M-50 430 C 120 380 240 500 380 460 C 500 425 560 490 660 470'/><path d='M-50 480 C 120 430 240 550 380 510 C 500 475 560 540 660 520'/><path d='M-50 60 C 160 20 260 130 400 90 C 520 56 580 120 660 100'/></g></svg>");
-    background-size: 600px 600px;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center;
     opacity: 0.07;
   }
 
