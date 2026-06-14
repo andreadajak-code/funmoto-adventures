@@ -144,11 +144,18 @@ export const getBikeBySlugPublic = createServerFn({ method: "GET" })
     if (error) throw new Error(error.message);
     if (!row) return null;
 
-    const { data: specs } = await supabaseAdmin
-      .from("bike_specs")
-      .select("label,value,position")
-      .eq("bike_id", row.id)
-      .order("position", { ascending: true });
+    const [{ data: specs }, { data: gallery }] = await Promise.all([
+      supabaseAdmin
+        .from("bike_specs")
+        .select("label,value,position")
+        .eq("bike_id", row.id)
+        .order("position", { ascending: true }),
+      supabaseAdmin
+        .from("bike_gallery")
+        .select("position, media:media_id(url, alt)")
+        .eq("bike_id", row.id)
+        .order("position", { ascending: true }),
+    ]);
 
     const blurb = (row.description ?? "")
       .split(/\n{2,}/)
@@ -159,6 +166,9 @@ export const getBikeBySlugPublic = createServerFn({ method: "GET" })
       ...mapBikeCard(row),
       blurb,
       specs: (specs ?? []).map((s) => ({ label: s.label as string, value: s.value as string })),
+      gallery: (gallery ?? [])
+        .map((g: any) => ({ url: (g.media?.url ?? "") as string, alt: (g.media?.alt ?? "") as string }))
+        .filter((g) => g.url),
     };
   });
 
