@@ -62,7 +62,7 @@ export function InstallPrompt() {
     <Dialog open={open} onOpenChange={(v) => (!v ? dismiss() : setOpen(v))}>
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
-          <DialogTitle className="font-serif text-2xl flex items-center gap-2">
+          <DialogTitle className="font-display text-2xl flex items-center gap-2">
             <Download className="size-5 text-brand" /> Install Funmoto
           </DialogTitle>
           <DialogDescription>

@@ -65,7 +65,7 @@ function SettingsAdmin() {
 
   return (
     <div className="max-w-3xl">
-      <h1 className="font-serif text-3xl">Site settings</h1>
+      <h1 className="font-display text-3xl">Site settings</h1>
       <p className="text-muted-foreground text-sm mt-1">Brand, contact, social, and default SEO.</p>
 
       <form onSubmit={handleSave} className="mt-8 space-y-5 bg-background border border-border p-6">

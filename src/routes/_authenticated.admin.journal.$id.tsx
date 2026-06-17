@@ -186,7 +186,7 @@ function JournalEditor() {
 
           {/* Chapters */}
           <div className="mt-8 flex items-center justify-between">
-            <h2 className="font-serif text-xl">Chapters</h2>
+            <h2 className="font-display text-xl">Chapters</h2>
             <Button size="sm" variant="outline" onClick={() => setChapters((c) => [...c, emptyChapter()])}>
               <Plus className="size-4 mr-1" /> Add chapter
             </Button>

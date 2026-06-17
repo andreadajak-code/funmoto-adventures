@@ -61,7 +61,7 @@ function Dashboard() {
       {/* Greeting */}
       <header>
         <p className="text-xs uppercase tracking-widest text-muted-foreground">{greeting()}</p>
-        <h1 className="font-serif text-3xl mt-1">Here's your day</h1>
+        <h1 className="font-display text-3xl mt-1">Here's your day</h1>
       </header>
 
       {/* Priority strip: unread mail + pending bookings */}
@@ -72,7 +72,7 @@ function Dashboard() {
             <ChevronRight className="size-4" />
           </div>
           <div>
-            <div className="font-serif text-3xl leading-none">{data?.unreadMail ?? "—"}</div>
+            <div className="font-display text-3xl leading-none">{data?.unreadMail ?? "—"}</div>
             <div className="text-xs text-muted-foreground mt-1">Unread emails</div>
           </div>
         </Link>
@@ -82,7 +82,7 @@ function Dashboard() {
             <ChevronRight className="size-4" />
           </div>
           <div>
-            <div className="font-serif text-3xl leading-none">{data?.pendingBookings ?? "—"}</div>
+            <div className="font-display text-3xl leading-none">{data?.pendingBookings ?? "—"}</div>
             <div className="text-xs text-muted-foreground mt-1">Pending bookings</div>
           </div>
         </Link>

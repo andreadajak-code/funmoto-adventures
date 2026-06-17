@@ -51,7 +51,7 @@ function JournalAdmin() {
     <div className="max-w-4xl">
       <div className="mb-6 flex items-center justify-between gap-4">
         <div>
-          <h1 className="font-serif text-3xl">B/Vlog</h1>
+          <h1 className="font-display text-3xl">B/Vlog</h1>
           <p className="text-muted-foreground">Manage blog and vlog posts and their chapters.</p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>

@@ -107,7 +107,7 @@ function TourEditor() {
       </div>
       <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
         <div>
-          <h1 className="font-serif text-3xl">{t.title || "Untitled"}</h1>
+          <h1 className="font-display text-3xl">{t.title || "Untitled"}</h1>
           <p className="text-xs text-muted-foreground font-mono">/{t.slug}</p>
         </div>
         <div className="flex items-center gap-3">
@@ -201,7 +201,7 @@ function TourEditor() {
 
         <TabsContent value="extras" className="space-y-6">
           <div className="bg-background border border-border p-6">
-            <h3 className="font-serif text-xl mb-4">Add-ons</h3>
+            <h3 className="font-display text-xl mb-4">Add-ons</h3>
             <Repeater
               items={addons}
               onChange={setAddons}
@@ -220,7 +220,7 @@ function TourEditor() {
             />
           </div>
           <div className="bg-background border border-border p-6">
-            <h3 className="font-serif text-xl mb-4">FAQs</h3>
+            <h3 className="font-display text-xl mb-4">FAQs</h3>
             <Repeater
               items={faqs}
               onChange={setFaqs}

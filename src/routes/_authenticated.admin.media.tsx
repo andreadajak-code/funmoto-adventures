@@ -13,7 +13,7 @@ function MediaAdmin() {
 
   return (
     <div className="max-w-6xl">
-      <h1 className="font-serif text-3xl">Media library</h1>
+      <h1 className="font-display text-3xl">Media library</h1>
       <p className="text-muted-foreground text-sm mt-1">
         Uploads land in the <span className="font-mono">media</span> bucket. The full uploader UI ships next pass.
       </p>

@@ -52,7 +52,7 @@ function ToursAdmin() {
     <div className="max-w-6xl">
       <div className="flex items-end justify-between mb-6">
         <div>
-          <h1 className="font-serif text-3xl">Tours</h1>
+          <h1 className="font-display text-3xl">Tours</h1>
           <p className="text-muted-foreground text-sm">{data?.length ?? 0} tours in catalogue</p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
