@@ -130,12 +130,20 @@ function AdminLayout() {
         <Link to="/admin" className="flex items-center">
           <img src="/logo.svg" alt="Funmoto" className="h-7 w-auto" />
         </Link>
-        <a
-          href="/"
-          className="flex items-center gap-1.5 text-xs text-muted-foreground px-3 py-2 -mr-2"
-        >
-          <ExternalLink className="size-4" /> View site
-        </a>
+        <div className="flex items-center gap-1">
+          <a
+            href="/"
+            className="flex items-center gap-1.5 text-xs text-muted-foreground px-3 py-2"
+          >
+            <ExternalLink className="size-4" /> View site
+          </a>
+          <button
+            onClick={handleSignOut}
+            className="flex items-center gap-1.5 text-xs font-medium text-destructive px-3 py-2 -mr-2"
+          >
+            <LogOut className="size-4" /> Sign out
+          </button>
+        </div>
       </header>
 
       {/* ===== Content ===== */}
