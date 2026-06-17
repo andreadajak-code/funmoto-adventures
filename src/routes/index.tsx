@@ -95,9 +95,9 @@ function Index() {
       <section className="container-x py-20 md:py-28">
         <ExpeditionMap />
       </section>
+      <Founder content={content} />
       <NotTourism content={content} />
       <SignatureTours tours={tours} content={content} />
-      <Founder content={content} />
       <Feeling content={content} />
       <CTA content={content} />
       <Footer />
