@@ -513,6 +513,111 @@ export type Database = {
         }
         Relationships: []
       }
+      email_sync_state: {
+        Row: {
+          created_at: string
+          last_synced_at: string | null
+          last_uid: number
+          mailbox: string
+          uidvalidity: number | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          last_synced_at?: string | null
+          last_uid?: number
+          mailbox: string
+          uidvalidity?: number | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          last_synced_at?: string | null
+          last_uid?: number
+          mailbox?: string
+          uidvalidity?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      emails: {
+        Row: {
+          body_html: string | null
+          body_text: string | null
+          cc_emails: string[]
+          created_at: string
+          direction: string
+          from_email: string | null
+          from_name: string | null
+          id: string
+          imap_uid: number | null
+          in_reply_to: string | null
+          is_read: boolean
+          is_starred: boolean
+          is_trashed: boolean
+          mailbox: string
+          message_date: string | null
+          message_id: string | null
+          references_ids: string | null
+          size_bytes: number | null
+          snippet: string | null
+          subject: string | null
+          thread_key: string | null
+          to_emails: string[]
+          updated_at: string
+        }
+        Insert: {
+          body_html?: string | null
+          body_text?: string | null
+          cc_emails?: string[]
+          created_at?: string
+          direction?: string
+          from_email?: string | null
+          from_name?: string | null
+          id?: string
+          imap_uid?: number | null
+          in_reply_to?: string | null
+          is_read?: boolean
+          is_starred?: boolean
+          is_trashed?: boolean
+          mailbox?: string
+          message_date?: string | null
+          message_id?: string | null
+          references_ids?: string | null
+          size_bytes?: number | null
+          snippet?: string | null
+          subject?: string | null
+          thread_key?: string | null
+          to_emails?: string[]
+          updated_at?: string
+        }
+        Update: {
+          body_html?: string | null
+          body_text?: string | null
+          cc_emails?: string[]
+          created_at?: string
+          direction?: string
+          from_email?: string | null
+          from_name?: string | null
+          id?: string
+          imap_uid?: number | null
+          in_reply_to?: string | null
+          is_read?: boolean
+          is_starred?: boolean
+          is_trashed?: boolean
+          mailbox?: string
+          message_date?: string | null
+          message_id?: string | null
+          references_ids?: string | null
+          size_bytes?: number | null
+          snippet?: string | null
+          subject?: string | null
+          thread_key?: string | null
+          to_emails?: string[]
+          updated_at?: string
+        }
+        Relationships: []
+      }
       faqs: {
         Row: {
           answer: string
