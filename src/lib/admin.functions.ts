@@ -54,6 +54,48 @@ export const getAdminStats = createServerFn({ method: "GET" })
     };
   });
 
+export const getAdminOverview = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabase } = context;
+    const [
+      tours,
+      bikes,
+      pendingBookings,
+      unreadMail,
+      recentBookings,
+      recentInquiries,
+    ] = await Promise.all([
+      supabase.from("tours").select("id", { count: "exact", head: true }),
+      supabase.from("bikes").select("id", { count: "exact", head: true }),
+      supabase.from("bookings").select("id", { count: "exact", head: true }).eq("status", "pending"),
+      supabase
+        .from("emails")
+        .select("id", { count: "exact", head: true })
+        .eq("mailbox", "INBOX")
+        .eq("is_read", false)
+        .eq("is_trashed", false),
+      supabase
+        .from("bookings")
+        .select("id,code,type,status,start_date,total_cents,currency,created_at")
+        .order("created_at", { ascending: false })
+        .limit(5),
+      supabase
+        .from("form_submissions")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(4),
+    ]);
+    return {
+      tours: tours.count ?? 0,
+      bikes: bikes.count ?? 0,
+      pendingBookings: pendingBookings.count ?? 0,
+      unreadMail: unreadMail.count ?? 0,
+      recentBookings: recentBookings.data ?? [],
+      recentInquiries: recentInquiries.data ?? [],
+    };
+  });
+
 /* ============================================================
  * Helper: ensure caller can edit content (owner|staff)
  * ============================================================ */
