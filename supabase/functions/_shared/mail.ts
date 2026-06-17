@@ -22,10 +22,11 @@ export function adminClient() {
 }
 
 // Gate: only trusted server callers that hold the service role key.
+// Checked via a custom header because the platform gateway may rewrite Authorization.
 export function authorize(req: Request): boolean {
-  const auth = req.headers.get("authorization") ?? "";
+  const provided = req.headers.get("x-internal-secret") ?? "";
   const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
-  return key.length > 0 && auth === `Bearer ${key}`;
+  return key.length > 0 && provided === key;
 }
 
 export const jsonHeaders = { "Content-Type": "application/json" };
