@@ -192,7 +192,7 @@ export const saveTourAdmin = createServerFn({ method: "POST" })
     const { supabase, userId } = context;
     await assertCanEdit(supabase, userId);
 
-    const { itinerary, inclusions, faqs, addons, ...tourFields } = data;
+    const { itinerary, inclusions, faqs, addons, gallery, ...tourFields } = data;
     const { error: tErr } = await supabase
       .from("tours")
       .update({ ...tourFields, updated_at: new Date().toISOString() })
@@ -227,6 +227,8 @@ export const saveTourAdmin = createServerFn({ method: "POST" })
       const { error } = await supabase.from("tour_addons").insert(rows);
       if (error) throw error;
     }
+
+    await syncGallery(supabase, userId, "tour_gallery", "tour_id", data.id, gallery);
     return { ok: true };
   });
 
