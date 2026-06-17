@@ -7,7 +7,7 @@ import { journalPosts } from "@/data/journal";
 const fmtDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", { month: "short", year: "numeric" });
 
-export const Route = createFileRoute("/journal")({
+export const Route = createFileRoute("/journal/")({
   head: () => ({
     meta: [
       { title: "B/Vlog — Funmoto ADVentures" },
