@@ -1,0 +1,17 @@
+{
+  "name": "Funmoto ADVentures",
+  "short_name": "Funmoto",
+  "description": "Boutique off-road motorcycle expeditions and adventure-bike rentals from Split, Croatia.",
+  "start_url": "/admin",
+  "display": "standalone",
+  "background_color": "#0F172A",
+  "theme_color": "#E8662B",
+  "icons": [
+    {
+      "src": "/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
