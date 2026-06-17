@@ -111,6 +111,57 @@ async function assertCanEdit(supabase: any, userId: string) {
   }
 }
 
+/** Shared gallery shape used by tours and bikes. */
+const GalleryItemSchema = z.object({
+  url: z.string().min(1).max(2048),
+  alt: z.string().max(300).nullable().optional(),
+});
+
+/**
+ * Replace the gallery rows for a parent (tour/bike). Each item carries a public
+ * media URL; we ensure a matching `media` row exists, then re-create the
+ * join rows in order.
+ */
+async function syncGallery(
+  supabase: any,
+  userId: string,
+  joinTable: "tour_gallery" | "bike_gallery",
+  parentKey: "tour_id" | "bike_id",
+  parentId: string,
+  items: { url: string; alt?: string | null }[],
+) {
+  await supabase.from(joinTable).delete().eq(parentKey, parentId);
+  if (!items.length) return;
+
+  const rows: { media_id: string; position: number; [k: string]: any }[] = [];
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i];
+    // Reuse an existing media row for this URL, otherwise create one.
+    const { data: existing } = await supabase
+      .from("media")
+      .select("id")
+      .eq("url", it.url)
+      .maybeSingle();
+    let mediaId = existing?.id as string | undefined;
+    if (!mediaId) {
+      const marker = it.url.indexOf("/media/");
+      const storagePath = marker >= 0 ? it.url.slice(marker + "/media/".length) : it.url;
+      const { data: created, error } = await supabase
+        .from("media")
+        .insert({ url: it.url, storage_path: storagePath, alt: it.alt || null, uploaded_by: userId })
+        .select("id")
+        .single();
+      if (error) throw error;
+      mediaId = created.id as string;
+    } else if (it.alt !== undefined) {
+      await supabase.from("media").update({ alt: it.alt || null }).eq("id", mediaId);
+    }
+    rows.push({ [parentKey]: parentId, media_id: mediaId, position: i });
+  }
+  const { error } = await supabase.from(joinTable).insert(rows);
+  if (error) throw error;
+}
+
 /* ============================================================
  * TOURS — full record fetch + save
  * ============================================================ */
