@@ -21,11 +21,13 @@ export function adminClient() {
   });
 }
 
-// Gate: only trusted server callers that hold the service role key.
-// Checked via a custom header because the platform gateway may rewrite Authorization.
+// Gate: only trusted server callers that hold the shared internal secret.
+// We use HOSTINGER_EMAIL_PASSWORD because it is guaranteed to be byte-identical
+// in both the Worker (process.env) and edge (Deno.env) runtimes, unlike the
+// service-role key which Lovable Cloud may inject in different formats per runtime.
 export function authorize(req: Request): boolean {
   const provided = req.headers.get("x-internal-secret") ?? "";
-  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+  const key = Deno.env.get("HOSTINGER_EMAIL_PASSWORD") ?? "";
   return key.length > 0 && provided === key;
 }
 
