@@ -94,21 +94,6 @@ function JournalEditor() {
     onError: (e: any) => toast.error(e?.message ?? "Failed to save"),
   });
 
-  async function runPolish(i: number) {
-    const ch = chapters[i];
-    if (!ch.body.trim()) { toast.error("Write some text first"); return; }
-    setPolishing(i);
-    try {
-      const res = await polish({ data: { title: ch.title || undefined, body: ch.body } });
-      updateCh(i, { body: res.body });
-      toast.success("Polished by AI");
-    } catch (e: any) {
-      toast.error(e?.message ?? "AI failed");
-    } finally {
-      setPolishing(null);
-    }
-  }
-
   if (isLoading) return <p className="text-muted-foreground">Loading…</p>;
 
   return (
