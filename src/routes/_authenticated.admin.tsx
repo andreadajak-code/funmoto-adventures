@@ -5,7 +5,7 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { getMyRoles } from "@/lib/admin.functions";
 import { Button } from "@/components/ui/button";
-import { Menu, X, LayoutDashboard, Compass, Bike, CalendarRange, Users, Image as ImageIcon, FileText, Settings, LogOut, BookOpen } from "lucide-react";
+import { Menu, X, LayoutDashboard, Compass, Bike, CalendarRange, Users, Image as ImageIcon, FileText, Settings, LogOut, BookOpen, Mail } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   component: AdminLayout,
@@ -15,6 +15,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
 type NavItem = { to: string; label: string; icon: typeof LayoutDashboard; exact?: boolean };
 const NAV: NavItem[] = [
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
+  { to: "/admin/mail", label: "Mail", icon: Mail },
   { to: "/admin/tours", label: "Tours", icon: Compass },
   { to: "/admin/bikes", label: "Bikes", icon: Bike },
   { to: "/admin/bookings", label: "Bookings", icon: CalendarRange },

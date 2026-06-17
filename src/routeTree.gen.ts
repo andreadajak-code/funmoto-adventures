@@ -28,6 +28,7 @@ import { Route as BookPendingCodeRouteImport } from './routes/book.pending.$code
 import { Route as BookConfirmedCodeRouteImport } from './routes/book.confirmed.$code'
 import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authenticated.admin.settings'
 import { Route as AuthenticatedAdminMediaRouteImport } from './routes/_authenticated.admin.media'
+import { Route as AuthenticatedAdminMailRouteImport } from './routes/_authenticated.admin.mail'
 import { Route as AuthenticatedAdminCustomersRouteImport } from './routes/_authenticated.admin.customers'
 import { Route as AuthenticatedAdminBookingsRouteImport } from './routes/_authenticated.admin.bookings'
 import { Route as AuthenticatedAdminToursIndexRouteImport } from './routes/_authenticated.admin.tours.index'
@@ -135,6 +136,11 @@ const AuthenticatedAdminMediaRoute = AuthenticatedAdminMediaRouteImport.update({
   path: '/media',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
+const AuthenticatedAdminMailRoute = AuthenticatedAdminMailRouteImport.update({
+  id: '/mail',
+  path: '/mail',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
 const AuthenticatedAdminCustomersRoute =
   AuthenticatedAdminCustomersRouteImport.update({
     id: '/customers',
@@ -217,6 +223,7 @@ export interface FileRoutesByFullPath {
   '/tours/': typeof ToursIndexRoute
   '/admin/bookings': typeof AuthenticatedAdminBookingsRoute
   '/admin/customers': typeof AuthenticatedAdminCustomersRoute
+  '/admin/mail': typeof AuthenticatedAdminMailRoute
   '/admin/media': typeof AuthenticatedAdminMediaRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/book/confirmed/$code': typeof BookConfirmedCodeRoute
@@ -247,6 +254,7 @@ export interface FileRoutesByTo {
   '/tours': typeof ToursIndexRoute
   '/admin/bookings': typeof AuthenticatedAdminBookingsRoute
   '/admin/customers': typeof AuthenticatedAdminCustomersRoute
+  '/admin/mail': typeof AuthenticatedAdminMailRoute
   '/admin/media': typeof AuthenticatedAdminMediaRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/book/confirmed/$code': typeof BookConfirmedCodeRoute
@@ -280,6 +288,7 @@ export interface FileRoutesById {
   '/tours/': typeof ToursIndexRoute
   '/_authenticated/admin/bookings': typeof AuthenticatedAdminBookingsRoute
   '/_authenticated/admin/customers': typeof AuthenticatedAdminCustomersRoute
+  '/_authenticated/admin/mail': typeof AuthenticatedAdminMailRoute
   '/_authenticated/admin/media': typeof AuthenticatedAdminMediaRoute
   '/_authenticated/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/book/confirmed/$code': typeof BookConfirmedCodeRoute
@@ -313,6 +322,7 @@ export interface FileRouteTypes {
     | '/tours/'
     | '/admin/bookings'
     | '/admin/customers'
+    | '/admin/mail'
     | '/admin/media'
     | '/admin/settings'
     | '/book/confirmed/$code'
@@ -343,6 +353,7 @@ export interface FileRouteTypes {
     | '/tours'
     | '/admin/bookings'
     | '/admin/customers'
+    | '/admin/mail'
     | '/admin/media'
     | '/admin/settings'
     | '/book/confirmed/$code'
@@ -375,6 +386,7 @@ export interface FileRouteTypes {
     | '/tours/'
     | '/_authenticated/admin/bookings'
     | '/_authenticated/admin/customers'
+    | '/_authenticated/admin/mail'
     | '/_authenticated/admin/media'
     | '/_authenticated/admin/settings'
     | '/book/confirmed/$code'
@@ -545,6 +557,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminMediaRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/mail': {
+      id: '/_authenticated/admin/mail'
+      path: '/mail'
+      fullPath: '/admin/mail'
+      preLoaderRoute: typeof AuthenticatedAdminMailRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/customers': {
       id: '/_authenticated/admin/customers'
       path: '/customers'
@@ -628,6 +647,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminBookingsRoute: typeof AuthenticatedAdminBookingsRoute
   AuthenticatedAdminCustomersRoute: typeof AuthenticatedAdminCustomersRoute
+  AuthenticatedAdminMailRoute: typeof AuthenticatedAdminMailRoute
   AuthenticatedAdminMediaRoute: typeof AuthenticatedAdminMediaRoute
   AuthenticatedAdminSettingsRoute: typeof AuthenticatedAdminSettingsRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
@@ -644,6 +664,7 @@ interface AuthenticatedAdminRouteChildren {
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminBookingsRoute: AuthenticatedAdminBookingsRoute,
   AuthenticatedAdminCustomersRoute: AuthenticatedAdminCustomersRoute,
+  AuthenticatedAdminMailRoute: AuthenticatedAdminMailRoute,
   AuthenticatedAdminMediaRoute: AuthenticatedAdminMediaRoute,
   AuthenticatedAdminSettingsRoute: AuthenticatedAdminSettingsRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
