@@ -91,7 +91,10 @@ function AdminLayout() {
       {/* ===== Desktop sidebar (md+) ===== */}
       <aside className="hidden md:flex md:flex-col md:fixed md:inset-y-0 md:left-0 md:w-60 border-r bg-background z-30">
         <div className="flex h-16 items-center px-6 border-b">
-          <Link to="/admin" className="font-serif text-lg">Funmoto · Admin</Link>
+          <Link to="/admin" className="flex items-center gap-2">
+            <img src="/logo.svg" alt="Funmoto" className="h-7 w-auto" />
+            <span className="font-serif text-lg">Admin</span>
+          </Link>
         </div>
         <nav className="p-3 space-y-1 flex-1 overflow-y-auto">
           {ALL.map((item) => {
@@ -124,7 +127,9 @@ function AdminLayout() {
 
       {/* ===== Mobile top bar ===== */}
       <header className="md:hidden sticky top-0 z-30 flex items-center justify-between px-4 h-14 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
-        <Link to="/admin" className="font-serif text-lg">Funmoto</Link>
+        <Link to="/admin" className="flex items-center">
+          <img src="/logo.svg" alt="Funmoto" className="h-7 w-auto" />
+        </Link>
         <a
           href="/"
           className="flex items-center gap-1.5 text-xs text-muted-foreground px-3 py-2 -mr-2"
