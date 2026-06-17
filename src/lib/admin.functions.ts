@@ -234,6 +234,7 @@ const TourSaveSchema = z.object({
     price_cents: z.number().int().min(0),
     optional: z.boolean().default(true),
   })).max(40),
+  gallery: z.array(GalleryItemSchema).max(60).default([]),
 });
 
 export const saveTourAdmin = createServerFn({ method: "POST" })
