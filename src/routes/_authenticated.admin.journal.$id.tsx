@@ -251,7 +251,7 @@ function JournalEditor() {
   );
 }
 
-const isYouTube = (url: string) => /youtube\.com|youtu\.be/.test(url);
+const isUploadedVideoFile = (url: string) => /\.(mp4|webm|ogg|mov|m4v)(\?|$)/i.test(url);
 
 function ChapterMediaEditor({
   media,
@@ -285,7 +285,7 @@ function ChapterMediaEditor({
   const update = (idx: number, patch: Partial<MediaItem>) =>
     onChange(media.map((m, j) => (j === idx ? { ...m, ...patch } : m)));
   const remove = (idx: number) => onChange(media.filter((_, j) => j !== idx));
-  const addYouTube = () => onChange([...media, { type: "video", url: "", caption: "" }]);
+  const addEmbed = () => onChange([...media, { type: "video", url: "", caption: "" }]);
 
   return (
     <div className="rounded-lg border border-dashed border-border p-3">
@@ -302,13 +302,13 @@ function ChapterMediaEditor({
           <Button size="sm" variant="ghost" disabled={busy} onClick={() => vidRef.current?.click()}>
             <Video className="size-4 mr-1" /> Video
           </Button>
-          <Button size="sm" variant="ghost" onClick={addYouTube}>
-            <Youtube className="size-4 mr-1" /> YouTube
+          <Button size="sm" variant="ghost" onClick={addEmbed}>
+            <Youtube className="size-4 mr-1" /> Embed link
           </Button>
         </div>
       </div>
       {media.length === 0 && (
-        <p className="text-xs text-muted-foreground">Upload images (2+ become a gallery), upload a video file, or embed a YouTube link.</p>
+        <p className="text-xs text-muted-foreground">Upload images (2+ become a gallery), upload a video file, or paste a YouTube/Vimeo embed link.</p>
       )}
       <div className="space-y-2">
         {media.map((m, mi) => (
@@ -323,11 +323,9 @@ function ChapterMediaEditor({
               )}
             </span>
             <div className="flex-1 space-y-1">
-              {m.type === "video" && !m.url ? (
-                <Input placeholder="Paste YouTube URL" value={m.url}
+              {m.type === "video" && !isUploadedVideoFile(m.url) ? (
+                <Input placeholder="Paste YouTube/Vimeo embed URL" value={m.url}
                   onChange={(e) => update(mi, { url: e.target.value })} />
-              ) : m.type === "video" && isYouTube(m.url) ? (
-                <Input value={m.url} onChange={(e) => update(mi, { url: e.target.value })} />
               ) : (
                 <p className="truncate text-xs text-muted-foreground">{m.type === "video" ? "Uploaded video" : "Uploaded image"}</p>
               )}
