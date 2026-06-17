@@ -10,7 +10,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ChapterContent, type Chapter } from "@/components/site/ChapterContent";
-import { ArrowLeft, ArrowUp, ArrowDown, Plus, Trash2, Sparkles, Image as ImageIcon, Video, Link2, Eye } from "lucide-react";
+import { ImageUploadField, uploadMedia } from "@/components/admin/media-upload";
+import { ArrowLeft, ArrowUp, ArrowDown, Plus, Trash2, Sparkles, Image as ImageIcon, Video, Link2, Eye, Upload, Loader2, Youtube } from "lucide-react";
+import { useRef } from "react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/admin/journal/$id")({
