@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { getMyRoles, getAdminOverview } from "@/lib/admin.functions";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { InstallPrompt } from "@/components/admin/InstallPrompt";
 import {
   LayoutDashboard, Compass, Bike, CalendarRange, Users, Image as ImageIcon,
   FileText, Settings, LogOut, BookOpen, Mail, MoreHorizontal, ExternalLink,
@@ -23,14 +24,14 @@ const PRIMARY: NavItem[] = [
   { to: "/admin", label: "Home", icon: LayoutDashboard, exact: true },
   { to: "/admin/mail", label: "Mail", icon: Mail },
   { to: "/admin/bookings", label: "Bookings", icon: CalendarRange },
-  { to: "/admin/tours", label: "Tours", icon: Compass },
+  { to: "/admin/journal", label: "Blog / Vlog", icon: BookOpen },
 ];
 
 /* Everything else lives behind "More". */
 const SECONDARY: NavItem[] = [
+  { to: "/admin/tours", label: "Tours", icon: Compass },
   { to: "/admin/bikes", label: "Bikes", icon: Bike },
   { to: "/admin/customers", label: "Customers", icon: Users },
-  { to: "/admin/journal", label: "Blog / Vlog", icon: BookOpen },
   { to: "/admin/media", label: "Media", icon: ImageIcon },
   { to: "/admin/pages", label: "Pages", icon: FileText },
   { to: "/admin/settings", label: "Settings", icon: Settings },
@@ -86,6 +87,7 @@ function AdminLayout() {
 
   return (
     <div className="min-h-[100dvh] bg-muted/30">
+      <InstallPrompt />
       {/* ===== Desktop sidebar (md+) ===== */}
       <aside className="hidden md:flex md:flex-col md:fixed md:inset-y-0 md:left-0 md:w-60 border-r bg-background z-30">
         <div className="flex h-16 items-center px-6 border-b">

@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
+import { NotificationSettings } from "@/components/admin/NotificationSettings";
 
 export const Route = createFileRoute("/_authenticated/admin/settings")({
   component: SettingsAdmin,
@@ -82,6 +83,8 @@ function SettingsAdmin() {
           <Button type="submit" disabled={saving}>{saving ? "Saving…" : "Save settings"}</Button>
         </div>
       </form>
+
+      <NotificationSettings />
     </div>
   );
 }
