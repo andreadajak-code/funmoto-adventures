@@ -23,14 +23,14 @@ const PRIMARY: NavItem[] = [
   { to: "/admin", label: "Home", icon: LayoutDashboard, exact: true },
   { to: "/admin/mail", label: "Mail", icon: Mail },
   { to: "/admin/bookings", label: "Bookings", icon: CalendarRange },
-  { to: "/admin/tours", label: "Tours", icon: Compass },
+  { to: "/admin/journal", label: "Blog / Vlog", icon: BookOpen },
 ];
 
 /* Everything else lives behind "More". */
 const SECONDARY: NavItem[] = [
+  { to: "/admin/tours", label: "Tours", icon: Compass },
   { to: "/admin/bikes", label: "Bikes", icon: Bike },
   { to: "/admin/customers", label: "Customers", icon: Users },
-  { to: "/admin/journal", label: "Blog / Vlog", icon: BookOpen },
   { to: "/admin/media", label: "Media", icon: ImageIcon },
   { to: "/admin/pages", label: "Pages", icon: FileText },
   { to: "/admin/settings", label: "Settings", icon: Settings },

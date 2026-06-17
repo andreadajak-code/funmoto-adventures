@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { sendPush } from "@/lib/notify.server";
 
 /**
  * Stripe webhook receiver.
@@ -67,6 +68,12 @@ export const Route = createFileRoute("/api/public/webhooks/stripe")({
                   stripe_payment_intent: paymentIntent ?? null,
                 })
                 .eq("code", code);
+              await sendPush({
+                event: "booking",
+                title: "New booking confirmed",
+                body: `Booking ${code} has been paid and confirmed.`,
+                url: "/admin/bookings",
+              });
             }
           } else if (event.type === "checkout.session.expired" || event.type === "payment_intent.canceled") {
             const obj = event.data.object;

@@ -105,6 +105,26 @@ Deno.serve(async (req) => {
     );
 
     await client.logout();
+    if (inserted > 0) {
+      try {
+        await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/push-send`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`,
+            "x-internal-secret": mailPassword(),
+          },
+          body: JSON.stringify({
+            event: "email",
+            title: inserted === 1 ? "New email" : `${inserted} new emails`,
+            body: "You have new messages in your inbox.",
+            url: "/admin/mail",
+          }),
+        });
+      } catch (e) {
+        console.error("push notify failed", e);
+      }
+    }
     return new Response(JSON.stringify({ ok: true, inserted }), { headers: jsonHeaders });
   } catch (e) {
     console.error("email-sync error", e);

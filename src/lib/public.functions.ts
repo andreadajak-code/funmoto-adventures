@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { invokeEmailFn } from "./email.server";
+import { sendPush } from "./notify.server";
 
 const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -50,6 +51,14 @@ export const submitContactForm = createServerFn({ method: "POST" })
         <p>Thanks for reaching out to Funmoto ADVentures. We've received your message and Andrea will get back to you personally — usually within 24 hours.</p>
         <p>Ride on,<br>The Funmoto crew</p>`,
     }).catch((e) => console.error("contact autoreply failed", e));
+
+    // Push notify the crew.
+    await sendPush({
+      event: "inquiry",
+      title: "New inquiry",
+      body: `${data.name}: ${data.message.slice(0, 90)}`,
+      url: "/admin/mail",
+    });
 
     return { ok: true };
   });
