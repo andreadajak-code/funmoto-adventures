@@ -2,9 +2,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { toast } from "sonner";
 import { getPageContentPublic } from "@/lib/public.functions";
+import { submitContactForm } from "@/lib/public.functions";
 import { PAGE_DEFAULTS } from "@/lib/page-defaults";
-import { ArrowRight, Mail, MapPin, CalendarDays, CheckCircle2 } from "lucide-react";
+import { ArrowRight, Mail, MapPin, CalendarDays, CheckCircle2, Loader2 } from "lucide-react";
 
 export const Route = createFileRoute("/contact")({
   loader: () => getPageContentPublic({ data: { slug: "contact" } }),
@@ -43,6 +46,8 @@ export const Route = createFileRoute("/contact")({
 
 function Contact() {
   const [sent, setSent] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const send = useServerFn(submitContactForm);
   const { content } = Route.useLoaderData() as { content: Record<string, string> };
   const D = PAGE_DEFAULTS.contact;
   const c = (k: string, fallback?: string) => content[k] || D[k] || fallback || "";
@@ -87,7 +92,26 @@ function Contact() {
         </div>
 
         <form
-          onSubmit={(e) => { e.preventDefault(); setSent(true); }}
+          onSubmit={async (e) => {
+            e.preventDefault();
+            const fd = new FormData(e.currentTarget);
+            setSubmitting(true);
+            try {
+              await send({
+                data: {
+                  name: String(fd.get("name") || ""),
+                  email: String(fd.get("email") || ""),
+                  dates: String(fd.get("dates") || ""),
+                  message: String(fd.get("message") || ""),
+                },
+              });
+              setSent(true);
+            } catch (err: any) {
+              toast.error(err?.message ?? "Could not send. Please email us directly.");
+            } finally {
+              setSubmitting(false);
+            }
+          }}
           className="rounded-3xl border border-border bg-white p-8 shadow-[0_20px_50px_-30px_rgba(15,23,42,0.4)] md:p-10 lg:col-span-6"
         >
           {sent ? (
@@ -117,9 +141,9 @@ function Contact() {
                 <textarea required rows={4} name="message" className="form-input resize-none" />
               </label>
 
-              <button type="submit" className="btn btn-primary w-full">
-                Send message
-                <ArrowRight />
+              <button type="submit" disabled={submitting} className="btn btn-primary w-full">
+                {submitting ? "Sending…" : "Send message"}
+                {submitting ? <Loader2 className="animate-spin" /> : <ArrowRight />}
               </button>
             </>
           )}
