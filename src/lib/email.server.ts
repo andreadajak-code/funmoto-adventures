@@ -5,7 +5,11 @@ export async function invokeEmailFn<T = any>(name: string, payload: unknown): Pr
   if (!base || !key) throw new Error("Email backend is not configured");
   const res = await fetch(`${base}/functions/v1/${name}`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${key}`,
+      "x-internal-secret": key,
+    },
     body: JSON.stringify(payload ?? {}),
   });
   const json = await res.json().catch(() => ({}));
