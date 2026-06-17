@@ -5,6 +5,7 @@ export interface FetchedMessage {
   uid: number;
   flags: string[];
   raw: Uint8Array;
+  size?: number;
 }
 
 const enc = new TextEncoder();
@@ -181,6 +182,33 @@ export class ImapClient {
       }
     }
     return raw ? { uid, flags, raw } : null;
+  }
+
+  // Fetch lightweight headers + size so sync can skip expensive huge-body parsing.
+  async fetchMessageHeader(uid: number): Promise<FetchedMessage | null> {
+    const tag = this.nextTag();
+    await this.send(`${tag} UID FETCH ${uid} (UID FLAGS RFC822.SIZE BODY.PEEK[HEADER])\r\n`);
+    let raw: Uint8Array | null = null;
+    let flags: string[] = [];
+    let size: number | undefined;
+    while (true) {
+      const line = await this.readLineRaw();
+      const fm = line.match(/FLAGS \(([^)]*)\)/i);
+      if (fm) flags = fm[1].split(/\s+/).filter(Boolean);
+      const sm = line.match(/RFC822\.SIZE (\d+)/i);
+      if (sm) size = parseInt(sm[1]);
+      const lit = line.match(/\{(\d+)\}\s*$/);
+      if (lit) {
+        raw = await this.readN(parseInt(lit[1]));
+        await this.readLineRaw();
+        continue;
+      }
+      if (line.startsWith(`${tag} `)) {
+        if (!/^A\d+ OK/i.test(line)) return null;
+        break;
+      }
+    }
+    return raw ? { uid, flags, raw, size } : null;
   }
 
   // Add or remove a flag on a UID (e.g. \\Seen, \\Flagged, \\Deleted).
