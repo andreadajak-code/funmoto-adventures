@@ -243,9 +243,10 @@ export const getBikeAdmin = createServerFn({ method: "GET" })
       supabase.from("bikes").select("*").eq("id", data.id).single(),
       supabase.from("bike_specs").select("*").eq("bike_id", data.id).order("position"),
       supabase.from("bike_addons").select("*").eq("bike_id", data.id).order("position"),
+      supabase.from("bike_gallery").select("id, position, media_id, media:media_id(url, alt)").eq("bike_id", data.id).order("position"),
     ]);
     if (bike.error) throw bike.error;
-    return { bike: bike.data, specs: specs.data ?? [], addons: addons.data ?? [] };
+    return { bike: bike.data, specs: specs.data ?? [], addons: addons.data ?? [], gallery: [] as any[] };
   });
 
 const BikeSaveSchema = z.object({
