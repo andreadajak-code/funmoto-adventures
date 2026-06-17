@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Plus, Trash2, ChevronLeft } from "lucide-react";
-import { ImageUploadField } from "@/components/admin/media-upload";
+import { ImageUploadField, GalleryEditor } from "@/components/admin/media-upload";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/admin/tours/$id")({
@@ -21,6 +21,7 @@ type Itin = { day_label: string; title: string; body: string };
 type Incl = { label: string; is_excluded: boolean };
 type Faq = { question: string; answer: string };
 type Addon = { name: string; description: string; price_cents: number; optional: boolean };
+type GalleryItem = { url: string; alt: string };
 
 function TourEditor() {
   const { id } = Route.useParams();
@@ -37,6 +38,7 @@ function TourEditor() {
   const [incl, setIncl] = useState<Incl[]>([]);
   const [faqs, setFaqs] = useState<Faq[]>([]);
   const [addons, setAddons] = useState<Addon[]>([]);
+  const [gallery, setGallery] = useState<GalleryItem[]>([]);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -46,6 +48,7 @@ function TourEditor() {
       setIncl(data.inclusions.map((x: any) => ({ label: x.label, is_excluded: x.is_excluded })));
       setFaqs(data.faqs.map((x: any) => ({ question: x.question, answer: x.answer })));
       setAddons(data.addons.map((x: any) => ({ name: x.name, description: x.description ?? "", price_cents: x.price_cents, optional: x.optional })));
+      setGallery((data.gallery ?? []).map((x: any) => ({ url: x.media?.url ?? "", alt: x.media?.alt ?? "" })));
     }
   }, [data]);
 
@@ -88,6 +91,7 @@ function TourEditor() {
           inclusions: incl.filter((x) => x.label),
           faqs: faqs.filter((x) => x.question && x.answer),
           addons: addons.filter((x) => x.name).map((x) => ({ ...x, description: x.description || null, price_cents: Number(x.price_cents) || 0 })),
+          gallery: gallery.filter((x) => x.url).map((x) => ({ url: x.url, alt: x.alt || null })),
         },
       });
       toast.success("Tour saved");
@@ -126,6 +130,7 @@ function TourEditor() {
           <TabsTrigger value="itinerary">Itinerary</TabsTrigger>
           <TabsTrigger value="incl">Includes</TabsTrigger>
           <TabsTrigger value="extras">Add-ons & FAQs</TabsTrigger>
+          <TabsTrigger value="gallery">Gallery</TabsTrigger>
           <TabsTrigger value="seo">SEO</TabsTrigger>
         </TabsList>
 
@@ -241,6 +246,10 @@ function TourEditor() {
           <Field label="SEO title"><Input value={t.seo_title ?? ""} onChange={(e) => update("seo_title", e.target.value)} /></Field>
           <Field label="SEO description"><Textarea rows={3} value={t.seo_description ?? ""} onChange={(e) => update("seo_description", e.target.value)} /></Field>
           <Field label="Social share image"><ImageUploadField value={t.og_image_url ?? ""} onChange={(v) => update("og_image_url", v)} label="Social share" /></Field>
+        </TabsContent>
+
+        <TabsContent value="gallery" className="bg-background border border-border p-6">
+          <GalleryEditor items={gallery} onChange={setGallery} />
         </TabsContent>
       </Tabs>
 

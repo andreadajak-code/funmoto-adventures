@@ -111,6 +111,57 @@ async function assertCanEdit(supabase: any, userId: string) {
   }
 }
 
+/** Shared gallery shape used by tours and bikes. */
+const GalleryItemSchema = z.object({
+  url: z.string().min(1).max(2048),
+  alt: z.string().max(300).nullable().optional(),
+});
+
+/**
+ * Replace the gallery rows for a parent (tour/bike). Each item carries a public
+ * media URL; we ensure a matching `media` row exists, then re-create the
+ * join rows in order.
+ */
+async function syncGallery(
+  supabase: any,
+  userId: string,
+  joinTable: "tour_gallery" | "bike_gallery",
+  parentKey: "tour_id" | "bike_id",
+  parentId: string,
+  items: { url: string; alt?: string | null }[],
+) {
+  await supabase.from(joinTable).delete().eq(parentKey, parentId);
+  if (!items.length) return;
+
+  const rows: { media_id: string; position: number; [k: string]: any }[] = [];
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i];
+    // Reuse an existing media row for this URL, otherwise create one.
+    const { data: existing } = await supabase
+      .from("media")
+      .select("id")
+      .eq("url", it.url)
+      .maybeSingle();
+    let mediaId = existing?.id as string | undefined;
+    if (!mediaId) {
+      const marker = it.url.indexOf("/media/");
+      const storagePath = marker >= 0 ? it.url.slice(marker + "/media/".length) : it.url;
+      const { data: created, error } = await supabase
+        .from("media")
+        .insert({ url: it.url, storage_path: storagePath, alt: it.alt || null, uploaded_by: userId })
+        .select("id")
+        .single();
+      if (error) throw error;
+      mediaId = created.id as string;
+    } else if (it.alt !== undefined) {
+      await supabase.from("media").update({ alt: it.alt || null }).eq("id", mediaId);
+    }
+    rows.push({ [parentKey]: parentId, media_id: mediaId, position: i });
+  }
+  const { error } = await supabase.from(joinTable).insert(rows);
+  if (error) throw error;
+}
+
 /* ============================================================
  * TOURS — full record fetch + save
  * ============================================================ */
@@ -183,6 +234,7 @@ const TourSaveSchema = z.object({
     price_cents: z.number().int().min(0),
     optional: z.boolean().default(true),
   })).max(40),
+  gallery: z.array(GalleryItemSchema).max(60).default([]),
 });
 
 export const saveTourAdmin = createServerFn({ method: "POST" })
@@ -192,7 +244,7 @@ export const saveTourAdmin = createServerFn({ method: "POST" })
     const { supabase, userId } = context;
     await assertCanEdit(supabase, userId);
 
-    const { itinerary, inclusions, faqs, addons, ...tourFields } = data;
+    const { itinerary, inclusions, faqs, addons, gallery, ...tourFields } = data;
     const { error: tErr } = await supabase
       .from("tours")
       .update({ ...tourFields, updated_at: new Date().toISOString() })
@@ -227,6 +279,8 @@ export const saveTourAdmin = createServerFn({ method: "POST" })
       const { error } = await supabase.from("tour_addons").insert(rows);
       if (error) throw error;
     }
+
+    await syncGallery(supabase, userId, "tour_gallery", "tour_id", data.id, gallery);
     return { ok: true };
   });
 
@@ -239,13 +293,14 @@ export const getBikeAdmin = createServerFn({ method: "GET" })
   .inputValidator((d: { id: string }) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase } = context;
-    const [bike, specs, addons] = await Promise.all([
+    const [bike, specs, addons, gallery] = await Promise.all([
       supabase.from("bikes").select("*").eq("id", data.id).single(),
       supabase.from("bike_specs").select("*").eq("bike_id", data.id).order("position"),
       supabase.from("bike_addons").select("*").eq("bike_id", data.id).order("position"),
+      supabase.from("bike_gallery").select("id, position, media_id, media:media_id(url, alt)").eq("bike_id", data.id).order("position"),
     ]);
     if (bike.error) throw bike.error;
-    return { bike: bike.data, specs: specs.data ?? [], addons: addons.data ?? [] };
+    return { bike: bike.data, specs: specs.data ?? [], addons: addons.data ?? [], gallery: gallery.data ?? [] };
   });
 
 const BikeSaveSchema = z.object({
@@ -283,6 +338,7 @@ const BikeSaveSchema = z.object({
     price_cents: z.number().int().min(0),
     optional: z.boolean().default(true),
   })).max(40),
+  gallery: z.array(GalleryItemSchema).max(60).default([]),
 });
 
 export const saveBikeAdmin = createServerFn({ method: "POST" })
@@ -291,7 +347,7 @@ export const saveBikeAdmin = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     await assertCanEdit(supabase, userId);
-    const { specs, addons, ...bikeFields } = data;
+    const { specs, addons, gallery, ...bikeFields } = data;
     const { error: bErr } = await supabase
       .from("bikes")
       .update({ ...bikeFields, updated_at: new Date().toISOString() })
@@ -311,6 +367,8 @@ export const saveBikeAdmin = createServerFn({ method: "POST" })
       const { error } = await supabase.from("bike_addons").insert(rows);
       if (error) throw error;
     }
+
+    await syncGallery(supabase, userId, "bike_gallery", "bike_id", data.id, gallery);
     return { ok: true };
   });
 

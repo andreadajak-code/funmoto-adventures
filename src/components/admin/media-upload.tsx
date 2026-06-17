@@ -1,7 +1,8 @@
 import { useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { Upload, X, Loader2 } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Upload, X, Loader2, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 export async function uploadMedia(file: File, folder = "journal/uploads"): Promise<string> {
@@ -65,6 +66,96 @@ export function ImageUploadField({
       <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => inputRef.current?.click()}>
         {busy ? <Loader2 className="size-4 mr-1 animate-spin" /> : <Upload className="size-4 mr-1" />}
         {value ? "Replace image" : "Upload image"}
+      </Button>
+    </div>
+  );
+}
+
+export type GalleryItem = { url: string; alt: string };
+
+/** Multi-image gallery editor: upload, caption, reorder and remove images. */
+export function GalleryEditor({
+  items,
+  onChange,
+}: {
+  items: GalleryItem[];
+  onChange: (next: GalleryItem[]) => void;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function handleFiles(files: FileList | null) {
+    if (!files || !files.length) return;
+    setBusy(true);
+    try {
+      const uploaded: GalleryItem[] = [];
+      for (const file of Array.from(files)) {
+        const url = await uploadMedia(file, "gallery/uploads");
+        uploaded.push({ url, alt: "" });
+      }
+      onChange([...items, ...uploaded]);
+    } catch (e: any) {
+      toast.error(e?.message ?? "Upload failed");
+    } finally {
+      setBusy(false);
+      if (inputRef.current) inputRef.current.value = "";
+    }
+  }
+
+  function setItem(i: number, next: GalleryItem) {
+    const copy = items.slice();
+    copy[i] = next;
+    onChange(copy);
+  }
+  function move(i: number, dir: -1 | 1) {
+    const j = i + dir;
+    if (j < 0 || j >= items.length) return;
+    const copy = items.slice();
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+    onChange(copy);
+  }
+
+  return (
+    <div className="space-y-4">
+      {items.length ? (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {items.map((it, i) => (
+            <div key={i} className="border border-border rounded-lg overflow-hidden">
+              <div className="relative">
+                <img src={it.url} alt={it.alt || "gallery"} className="h-36 w-full object-cover" />
+                <span className="absolute top-2 left-2 text-xs font-mono bg-background/80 px-1.5 py-0.5 rounded">#{i + 1}</span>
+              </div>
+              <div className="p-3 space-y-2">
+                <Input
+                  placeholder="Alt / caption"
+                  value={it.alt}
+                  onChange={(e) => setItem(i, { ...it, alt: e.target.value })}
+                />
+                <div className="flex justify-end gap-1">
+                  <Button type="button" size="sm" variant="ghost" disabled={i === 0} onClick={() => move(i, -1)}>↑</Button>
+                  <Button type="button" size="sm" variant="ghost" disabled={i === items.length - 1} onClick={() => move(i, 1)}>↓</Button>
+                  <Button type="button" size="sm" variant="ghost" onClick={() => onChange(items.filter((_, j) => j !== i))}>
+                    <Trash2 className="size-4" />
+                  </Button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className="text-sm text-muted-foreground">No images yet.</p>
+      )}
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/*"
+        multiple
+        className="hidden"
+        onChange={(e) => handleFiles(e.target.files)}
+      />
+      <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => inputRef.current?.click()}>
+        {busy ? <Loader2 className="size-4 mr-1 animate-spin" /> : <Plus className="size-4 mr-1" />}
+        Add images
       </Button>
     </div>
   );

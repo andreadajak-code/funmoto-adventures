@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Plus, Trash2, ChevronLeft } from "lucide-react";
-import { ImageUploadField } from "@/components/admin/media-upload";
+import { ImageUploadField, GalleryEditor } from "@/components/admin/media-upload";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/admin/bikes/$id")({
@@ -19,6 +19,7 @@ export const Route = createFileRoute("/_authenticated/admin/bikes/$id")({
 
 type Spec = { label: string; value: string };
 type Addon = { name: string; description: string; price_cents: number; optional: boolean };
+type GalleryItem = { url: string; alt: string };
 
 function BikeEditor() {
   const { id } = Route.useParams();
@@ -32,6 +33,7 @@ function BikeEditor() {
   const [b, setB] = useState<any>(null);
   const [specs, setSpecs] = useState<Spec[]>([]);
   const [addons, setAddons] = useState<Addon[]>([]);
+  const [gallery, setGallery] = useState<GalleryItem[]>([]);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -39,6 +41,7 @@ function BikeEditor() {
       setB(data.bike);
       setSpecs(data.specs.map((x: any) => ({ label: x.label, value: x.value })));
       setAddons(data.addons.map((x: any) => ({ name: x.name, description: x.description ?? "", price_cents: x.price_cents, optional: x.optional })));
+      setGallery((data.gallery ?? []).map((x: any) => ({ url: x.media?.url ?? "", alt: x.media?.alt ?? "" })));
     }
   }, [data]);
 
@@ -79,6 +82,7 @@ function BikeEditor() {
           published: !!b.published,
           specs: specs.filter((x) => x.label && x.value),
           addons: addons.filter((x) => x.name).map((x) => ({ ...x, description: x.description || null, price_cents: Number(x.price_cents) || 0 })),
+          gallery: gallery.filter((x) => x.url).map((x) => ({ url: x.url, alt: x.alt || null })),
         },
       });
       toast.success("Bike saved");
@@ -116,6 +120,7 @@ function BikeEditor() {
           <TabsTrigger value="basics">Basics</TabsTrigger>
           <TabsTrigger value="specs">Specs</TabsTrigger>
           <TabsTrigger value="addons">Add-ons</TabsTrigger>
+          <TabsTrigger value="gallery">Gallery</TabsTrigger>
         </TabsList>
 
         <TabsContent value="basics" className="space-y-5 bg-background border border-border p-6">
@@ -193,6 +198,10 @@ function BikeEditor() {
               </div>
             )}
           />
+        </TabsContent>
+
+        <TabsContent value="gallery" className="bg-background border border-border p-6">
+          <GalleryEditor items={gallery} onChange={setGallery} />
         </TabsContent>
       </Tabs>
 
