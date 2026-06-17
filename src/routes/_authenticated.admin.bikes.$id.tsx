@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Plus, Trash2, ChevronLeft } from "lucide-react";
+import { ImageUploadField } from "@/components/admin/media-upload";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/admin/bikes/$id")({
@@ -111,7 +112,7 @@ function BikeEditor() {
       </div>
 
       <Tabs defaultValue="basics" className="space-y-6">
-        <TabsList className="grid grid-cols-3 w-full md:w-auto">
+        <TabsList className="w-full justify-start overflow-x-auto flex-nowrap [&>*]:shrink-0">
           <TabsTrigger value="basics">Basics</TabsTrigger>
           <TabsTrigger value="specs">Specs</TabsTrigger>
           <TabsTrigger value="addons">Add-ons</TabsTrigger>
@@ -156,10 +157,8 @@ function BikeEditor() {
               </select>
             </Field>
           </Row>
-          <Row>
-            <Field label="Position"><Input type="number" value={b.position} onChange={(e) => update("position", e.target.value)} /></Field>
-            <Field label="Hero image URL"><Input value={b.hero_image_url ?? ""} onChange={(e) => update("hero_image_url", e.target.value)} /></Field>
-          </Row>
+          <Field label="Position"><Input type="number" value={b.position} onChange={(e) => update("position", e.target.value)} /></Field>
+          <Field label="Hero image"><ImageUploadField value={b.hero_image_url ?? ""} onChange={(v) => update("hero_image_url", v)} label="Hero" /></Field>
         </TabsContent>
 
         <TabsContent value="specs" className="bg-background border border-border p-6">
