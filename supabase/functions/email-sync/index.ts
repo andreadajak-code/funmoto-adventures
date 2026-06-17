@@ -2,6 +2,9 @@ import PostalMime from "npm:postal-mime@2.2.5";
 import { ImapClient } from "../_shared/imap.ts";
 import { MAIL, adminClient, authorize, jsonHeaders, mailPassword } from "../_shared/mail.ts";
 
+const MAX_MESSAGES_PER_SYNC = 3;
+const MAX_FULL_MESSAGE_BYTES = 500_000;
+
 // Pull new messages from the IMAP INBOX into the `emails` table.
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
@@ -30,18 +33,26 @@ Deno.serve(async (req) => {
 
     const allUids = await client.searchUids("ALL");
     let newUids = allUids.filter((u) => u > lastUid);
-    // On first sync, only pull the most recent 80 to keep it fast.
-    if (lastUid === 0 && newUids.length > 80) newUids = newUids.slice(-80);
+    // Keep each edge request comfortably under CPU limits. First sync starts
+    // with the newest messages; later syncs advance in small batches.
+    if (lastUid === 0 && newUids.length > MAX_MESSAGES_PER_SYNC) {
+      newUids = newUids.slice(-MAX_MESSAGES_PER_SYNC);
+    } else if (newUids.length > MAX_MESSAGES_PER_SYNC) {
+      newUids = newUids.slice(0, MAX_MESSAGES_PER_SYNC);
+    }
 
     let maxUid = lastUid;
     for (const uid of newUids) {
-      const msg = await client.fetchMessage(uid);
-      if (!msg) continue;
+      const headerMsg = await client.fetchMessageHeader(uid);
+      if (!headerMsg) continue;
+      const msg = !headerMsg.size || headerMsg.size <= MAX_FULL_MESSAGE_BYTES
+        ? (await client.fetchMessage(uid)) ?? headerMsg
+        : headerMsg;
       const parsed = await PostalMime.parse(msg.raw);
       const fromAddr = parsed.from?.address ?? "";
       const text = parsed.text ?? "";
       const html = parsed.html ?? "";
-      const snippet = (text || html.replace(/<[^>]+>/g, " "))
+      const snippet = (text || html.replace(/<[^>]+>/g, " ") || (headerMsg.size && headerMsg.size > MAX_FULL_MESSAGE_BYTES ? "Large message synced without body preview." : ""))
         .replace(/\s+/g, " ")
         .trim()
         .slice(0, 200);
@@ -70,8 +81,8 @@ Deno.serve(async (req) => {
           body_text: text || null,
           body_html: html || null,
           message_date: parsed.date ? new Date(parsed.date).toISOString() : new Date().toISOString(),
-          is_read: msg.flags.some((f) => f.toLowerCase() === "\\seen"),
-          size_bytes: msg.raw.length,
+          is_read: headerMsg.flags.some((f) => f.toLowerCase() === "\\seen"),
+          size_bytes: headerMsg.size ?? msg.raw.length,
         },
         { onConflict: "mailbox,imap_uid" },
       );
