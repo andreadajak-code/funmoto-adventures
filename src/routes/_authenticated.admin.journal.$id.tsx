@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
-import { getJournalAdmin, saveJournalAdmin, polishChapterAi } from "@/lib/admin.functions";
+import { getJournalAdmin, saveJournalAdmin } from "@/lib/admin.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,7 +11,7 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ChapterContent, type Chapter } from "@/components/site/ChapterContent";
 import { ImageUploadField, uploadMedia } from "@/components/admin/media-upload";
-import { ArrowLeft, ArrowUp, ArrowDown, Plus, Trash2, Sparkles, Image as ImageIcon, Video, Link2, Eye, Loader2, Youtube } from "lucide-react";
+import { ArrowLeft, ArrowUp, ArrowDown, Plus, Trash2, Image as ImageIcon, Video, Link2, Eye, Loader2, Youtube, ChevronDown, ChevronRight } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/admin/journal/$id")({
@@ -28,7 +28,6 @@ function JournalEditor() {
   const { id } = Route.useParams();
   const fetchPost = useServerFn(getJournalAdmin);
   const savePost = useServerFn(saveJournalAdmin);
-  const polish = useServerFn(polishChapterAi);
   const { data, isLoading } = useQuery({ queryKey: ["admin-journal", id], queryFn: () => fetchPost({ data: { id } }) });
 
   const [form, setForm] = useState({
@@ -37,7 +36,8 @@ function JournalEditor() {
   });
   const [chapters, setChapters] = useState<ChapterDraft[]>([]);
   const [preview, setPreview] = useState(false);
-  const [polishing, setPolishing] = useState<number | null>(null);
+  const [collapsed, setCollapsed] = useState<Record<number, boolean>>({});
+  const toggleCollapsed = (i: number) => setCollapsed((c) => ({ ...c, [i]: !c[i] }));
 
   useEffect(() => {
     if (!data?.post) return;
@@ -93,21 +93,6 @@ function JournalEditor() {
     onSuccess: () => toast.success("Saved"),
     onError: (e: any) => toast.error(e?.message ?? "Failed to save"),
   });
-
-  async function runPolish(i: number) {
-    const ch = chapters[i];
-    if (!ch.body.trim()) { toast.error("Write some text first"); return; }
-    setPolishing(i);
-    try {
-      const res = await polish({ data: { title: ch.title || undefined, body: ch.body } });
-      updateCh(i, { body: res.body });
-      toast.success("Polished by AI");
-    } catch (e: any) {
-      toast.error(e?.message ?? "AI failed");
-    } finally {
-      setPolishing(null);
-    }
-  }
 
   if (isLoading) return <p className="text-muted-foreground">Loading…</p>;
 
@@ -196,7 +181,15 @@ function JournalEditor() {
             {chapters.map((ch, i) => (
               <div key={i} className="rounded-2xl border border-border bg-background p-4 md:p-5">
                 <div className="mb-3 flex items-center justify-between">
-                  <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Chapter {i + 1}</span>
+                  <button
+                    type="button"
+                    onClick={() => toggleCollapsed(i)}
+                    className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground"
+                  >
+                    {collapsed[i] ? <ChevronRight className="size-4" /> : <ChevronDown className="size-4" />}
+                    Chapter {i + 1}
+                    {collapsed[i] && ch.title && <span className="normal-case tracking-normal text-foreground">· {ch.title}</span>}
+                  </button>
                   <div className="flex items-center gap-1">
                     <Button size="icon" variant="ghost" className="size-8" onClick={() => moveCh(i, -1)}><ArrowUp className="size-4" /></Button>
                     <Button size="icon" variant="ghost" className="size-8" onClick={() => moveCh(i, 1)}><ArrowDown className="size-4" /></Button>
@@ -206,13 +199,11 @@ function JournalEditor() {
                   </div>
                 </div>
 
+                {!collapsed[i] && (
                 <div className="space-y-3">
                   <Input placeholder="Chapter title (optional)" value={ch.title} onChange={(e) => updateCh(i, { title: e.target.value })} />
                   <div>
                     <Textarea rows={6} placeholder="Write the chapter text. Separate paragraphs with a blank line. Use '- ' for list items and '> ' for quotes." value={ch.body} onChange={(e) => updateCh(i, { body: e.target.value })} />
-                    <Button size="sm" variant="outline" className="mt-2" disabled={polishing === i} onClick={() => runPolish(i)}>
-                      <Sparkles className="size-4 mr-1" /> {polishing === i ? "Polishing…" : "AI polish"}
-                    </Button>
                   </div>
 
                   {/* Media */}
@@ -241,6 +232,7 @@ function JournalEditor() {
                     </div>
                   </div>
                 </div>
+                )}
               </div>
             ))}
             {chapters.length === 0 && <p className="text-muted-foreground">No chapters yet. Add your first chapter.</p>}

@@ -657,39 +657,3 @@ export const deleteJournalAdmin = createServerFn({ method: "POST" })
     if (error) throw error;
     return { ok: true };
   });
-
-export const polishChapterAi = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((d: { title?: string; body: string }) =>
-    z.object({ title: z.string().max(200).optional(), body: z.string().min(1).max(20000) }).parse(d),
-  )
-  .handler(async ({ data, context }) => {
-    await assertCanEdit(context.supabase, context.userId);
-    const apiKey = process.env.LOVABLE_API_KEY;
-    if (!apiKey) throw new Error("AI is not configured");
-    const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify({
-        model: "google/gemini-3.5-flash",
-        messages: [
-          {
-            role: "system",
-            content:
-              "You are an editor for a motorcycle adventure travel blog. Clean up the writer's chapter text: fix grammar, spelling and flow, keep the author's voice and all facts, and use short readable paragraphs separated by blank lines. Do NOT add headings, markdown symbols, lists, or commentary. Return only the polished prose.",
-          },
-          {
-            role: "user",
-            content: `${data.title ? `Chapter title: ${data.title}\n\n` : ""}${data.body}`,
-          },
-        ],
-      }),
-    });
-    if (res.status === 429) throw new Error("AI rate limit reached. Please try again shortly.");
-    if (res.status === 402) throw new Error("AI credits exhausted. Add credits in workspace settings.");
-    if (!res.ok) throw new Error(`AI request failed (${res.status})`);
-    const json = await res.json();
-    const text = json?.choices?.[0]?.message?.content?.trim();
-    if (!text) throw new Error("AI returned no content");
-    return { body: text as string };
-  });
