@@ -91,7 +91,10 @@ function AdminLayout() {
       {/* ===== Desktop sidebar (md+) ===== */}
       <aside className="hidden md:flex md:flex-col md:fixed md:inset-y-0 md:left-0 md:w-60 border-r bg-background z-30">
         <div className="flex h-16 items-center px-6 border-b">
-          <Link to="/admin" className="font-serif text-lg">Funmoto · Admin</Link>
+          <Link to="/admin" className="flex items-center gap-2">
+            <img src="/logo.svg" alt="Funmoto" className="h-7 w-auto" />
+            <span className="font-serif text-lg">Admin</span>
+          </Link>
         </div>
         <nav className="p-3 space-y-1 flex-1 overflow-y-auto">
           {ALL.map((item) => {
