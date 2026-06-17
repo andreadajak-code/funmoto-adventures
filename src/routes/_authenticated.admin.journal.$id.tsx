@@ -217,34 +217,7 @@ function JournalEditor() {
                   </div>
 
                   {/* Media */}
-                  <div className="rounded-lg border border-dashed border-border p-3">
-                    <div className="mb-2 flex items-center justify-between">
-                      <span className="text-sm font-medium">Media</span>
-                      <div className="flex gap-2">
-                        <Button size="sm" variant="ghost" onClick={() => updateCh(i, { media: [...ch.media, { type: "image", url: "", caption: "" }] })}>
-                          <ImageIcon className="size-4 mr-1" /> Image
-                        </Button>
-                        <Button size="sm" variant="ghost" onClick={() => updateCh(i, { media: [...ch.media, { type: "video", url: "", caption: "" }] })}>
-                          <Video className="size-4 mr-1" /> Video
-                        </Button>
-                      </div>
-                    </div>
-                    {ch.media.length === 0 && <p className="text-xs text-muted-foreground">Add images (2+ become a gallery) or a YouTube link for video.</p>}
-                    <div className="space-y-2">
-                      {ch.media.map((m, mi) => (
-                        <div key={mi} className="flex items-center gap-2">
-                          <span className="flex size-8 flex-none items-center justify-center rounded bg-muted text-muted-foreground">
-                            {m.type === "video" ? <Video className="size-4" /> : <ImageIcon className="size-4" />}
-                          </span>
-                          <Input className="flex-1" placeholder={m.type === "video" ? "YouTube URL" : "Image URL"} value={m.url}
-                            onChange={(e) => updateCh(i, { media: ch.media.map((x, j) => (j === mi ? { ...x, url: e.target.value } : x)) })} />
-                          <Button size="icon" variant="ghost" className="size-8" onClick={() => updateCh(i, { media: ch.media.filter((_, j) => j !== mi) })}>
-                            <Trash2 className="size-4 text-destructive" />
-                          </Button>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
+                  <ChapterMediaEditor media={ch.media} onChange={(media) => updateCh(i, { media })} />
 
                   {/* Links */}
                   <div className="rounded-lg border border-dashed border-border p-3">
