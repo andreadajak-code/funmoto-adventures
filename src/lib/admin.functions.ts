@@ -338,6 +338,7 @@ const BikeSaveSchema = z.object({
     price_cents: z.number().int().min(0),
     optional: z.boolean().default(true),
   })).max(40),
+  gallery: z.array(GalleryItemSchema).max(60).default([]),
 });
 
 export const saveBikeAdmin = createServerFn({ method: "POST" })
@@ -346,7 +347,7 @@ export const saveBikeAdmin = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     await assertCanEdit(supabase, userId);
-    const { specs, addons, ...bikeFields } = data;
+    const { specs, addons, gallery, ...bikeFields } = data;
     const { error: bErr } = await supabase
       .from("bikes")
       .update({ ...bikeFields, updated_at: new Date().toISOString() })
@@ -366,6 +367,8 @@ export const saveBikeAdmin = createServerFn({ method: "POST" })
       const { error } = await supabase.from("bike_addons").insert(rows);
       if (error) throw error;
     }
+
+    await syncGallery(supabase, userId, "bike_gallery", "bike_id", data.id, gallery);
     return { ok: true };
   });
 
