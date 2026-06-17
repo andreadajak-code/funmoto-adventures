@@ -84,6 +84,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
       { name: "apple-mobile-web-app-title", content: "Funmoto" },
+      { property: "og:title", content: "Funmoto ADVentures" },
+      { name: "twitter:title", content: "Funmoto ADVentures" },
+      { property: "og:description", content: "Boutique off-road motorcycle expeditions and adventure-bike rentals from Split, Croatia." },
+      { name: "twitter:description", content: "Boutique off-road motorcycle expeditions and adventure-bike rentals from Split, Croatia." },
+      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/08t15tTHPVVBO04B9wUYVEAXTrF3/social-images/social-1781725660016-Funmoto-Andrea-the-guide-1024x572.webp" },
+      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/08t15tTHPVVBO04B9wUYVEAXTrF3/social-images/social-1781725660016-Funmoto-Andrea-the-guide-1024x572.webp" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
