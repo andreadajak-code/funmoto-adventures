@@ -91,7 +91,7 @@ export function NotificationSettings() {
     <div className="mt-8 bg-background border border-border p-6">
       <div className="flex items-center gap-2">
         <Bell className="size-5 text-brand" />
-        <h2 className="font-serif text-2xl">Push notifications</h2>
+        <h2 className="font-display text-2xl">Push notifications</h2>
       </div>
       <p className="text-muted-foreground text-sm mt-1">
         Get alerts on your phone for important activity. Works best when the app is installed to your home screen.

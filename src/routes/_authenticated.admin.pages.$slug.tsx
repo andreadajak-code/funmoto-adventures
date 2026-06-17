@@ -249,7 +249,7 @@ function PageEditor() {
       </div>
       <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
         <div>
-          <h1 className="font-serif text-3xl">Edit page</h1>
+          <h1 className="font-display text-3xl">Edit page</h1>
           <p className="text-xs text-muted-foreground font-mono">/{slug}</p>
         </div>
         <Button onClick={handleSave} disabled={saving}>{saving ? "Saving…" : "Save page"}</Button>
@@ -257,7 +257,7 @@ function PageEditor() {
 
       <div className="space-y-6">
         <section className="bg-background border border-border p-6 space-y-4">
-          <h2 className="font-serif text-xl">Meta</h2>
+          <h2 className="font-display text-xl">Meta</h2>
           <Field label="Page title (admin)"><Input value={title} onChange={(e) => setTitle(e.target.value)} /></Field>
           <Field label="SEO title"><Input value={seoTitle} onChange={(e) => setSeoTitle(e.target.value)} /></Field>
           <Field label="SEO description"><Textarea rows={2} value={seoDesc} onChange={(e) => setSeoDesc(e.target.value)} /></Field>
@@ -266,7 +266,7 @@ function PageEditor() {
 
         {groups.map((group) => (
           <section key={group.title} className="bg-background border border-border p-6 space-y-5">
-            <h2 className="font-serif text-xl">{group.title}</h2>
+            <h2 className="font-display text-xl">{group.title}</h2>
             {group.items.map((p) => {
               const value = content[p.key] ?? "";
               const isDefault = defaults[p.key] !== undefined && value === defaults[p.key];
@@ -307,7 +307,7 @@ function PageEditor() {
         ))}
 
         <section className="bg-background border border-border p-6 space-y-5">
-          <h2 className="font-serif text-xl">Custom blocks</h2>
+          <h2 className="font-display text-xl">Custom blocks</h2>
           <p className="text-xs text-muted-foreground">
             Extra named blocks not part of the page presets above. Useful for ad-hoc content the front-end reads by key.
           </p>

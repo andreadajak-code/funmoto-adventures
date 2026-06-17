@@ -13,7 +13,7 @@ function CustomersAdmin() {
 
   return (
     <div className="max-w-5xl">
-      <h1 className="font-serif text-3xl">Customers</h1>
+      <h1 className="font-display text-3xl">Customers</h1>
       <p className="text-muted-foreground text-sm mt-1">
         Inbound contact + booking-request submissions. Full CRM lands in Phase 2.
       </p>

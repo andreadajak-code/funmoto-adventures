@@ -68,7 +68,7 @@ function AdminLayout() {
     return (
       <main className="min-h-screen flex items-center justify-center px-6">
         <div className="max-w-md text-center">
-          <h1 className="font-serif text-3xl mb-2">No admin access</h1>
+          <h1 className="font-display text-3xl mb-2">No admin access</h1>
           <p className="text-muted-foreground mb-6">
             Your account doesn't have a crew role yet. Ask the owner to grant you access.
           </p>
@@ -93,7 +93,7 @@ function AdminLayout() {
         <div className="flex h-16 items-center px-6 border-b">
           <Link to="/admin" className="flex items-center gap-2">
             <img src="/logo.svg" alt="Funmoto" className="h-7 w-auto" />
-            <span className="font-serif text-lg">Admin</span>
+            <span className="font-display text-lg">Admin</span>
           </Link>
         </div>
         <nav className="p-3 space-y-1 flex-1 overflow-y-auto">
@@ -186,7 +186,7 @@ function AdminLayout() {
             </SheetTrigger>
             <SheetContent side="bottom" className="pb-[calc(env(safe-area-inset-bottom)+1rem)]">
               <SheetHeader className="text-left">
-                <SheetTitle className="font-serif text-xl">Manage</SheetTitle>
+                <SheetTitle className="font-display text-xl">Manage</SheetTitle>
               </SheetHeader>
               <div className="grid grid-cols-3 gap-3 mt-4">
                 {SECONDARY.map((item) => {

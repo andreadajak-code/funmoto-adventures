@@ -98,7 +98,7 @@ function BikeEditor() {
       </div>
       <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
         <div>
-          <h1 className="font-serif text-3xl">{b.name || "Untitled"}</h1>
+          <h1 className="font-display text-3xl">{b.name || "Untitled"}</h1>
           <p className="text-xs text-muted-foreground font-mono">/{b.slug}</p>
         </div>
         <div className="flex items-center gap-3">

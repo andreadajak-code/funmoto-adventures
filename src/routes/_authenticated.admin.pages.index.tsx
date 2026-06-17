@@ -16,7 +16,7 @@ function PagesAdmin() {
 
   return (
     <div className="max-w-4xl">
-      <h1 className="font-serif text-3xl">Pages</h1>
+      <h1 className="font-display text-3xl">Pages</h1>
       <p className="text-muted-foreground text-sm mt-1">
         Editable copy for Home, About, Contact. Each page exposes named text blocks the public site reads from the
         database — anything not overridden falls back to the in-code default.

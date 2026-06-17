@@ -166,7 +166,7 @@ function MailClient() {
     <div className="-m-4 md:-m-8 h-[calc(100vh-3.5rem)] md:h-screen flex flex-col">
       {/* Top bar */}
       <div className="flex items-center gap-2 border-b bg-background px-3 py-2">
-        <h1 className="font-serif text-lg mr-auto md:mr-0 md:w-48">Mail</h1>
+        <h1 className="font-display text-lg mr-auto md:mr-0 md:w-48">Mail</h1>
         <Input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -274,7 +274,7 @@ function MailClient() {
                 </div>
               </div>
 
-              <h2 className="font-serif text-2xl mb-2">{detail.subject || "(no subject)"}</h2>
+              <h2 className="font-display text-2xl mb-2">{detail.subject || "(no subject)"}</h2>
               <div className="mb-4 flex flex-wrap items-baseline gap-x-2 text-sm text-muted-foreground">
                 <span className="font-medium text-foreground">{detail.from_name || detail.from_email}</span>
                 <span>&lt;{detail.from_email}&gt;</span>

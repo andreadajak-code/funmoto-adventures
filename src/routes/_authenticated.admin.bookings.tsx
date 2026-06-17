@@ -29,7 +29,7 @@ function BookingsAdmin() {
     <div className="max-w-6xl">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="font-serif text-3xl">Bookings</h1>
+          <h1 className="font-display text-3xl">Bookings</h1>
           <p className="text-muted-foreground text-sm">Latest 200 reservations across all channels.</p>
         </div>
       </div>
