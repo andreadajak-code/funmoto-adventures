@@ -244,6 +244,9 @@ function TourEditor() {
 
         <TabsContent value="seo" className="space-y-5 bg-background border border-border p-6">
           <Field label="SEO title"><Input value={t.seo_title ?? ""} onChange={(e) => update("seo_title", e.target.value)} /></Field>
+        </TabsContent>
+        <TabsContent value="gallery-placeholder" className="hidden" />
+        <TabsContent value="seo-extra" className="hidden" />
           <Field label="SEO description"><Textarea rows={3} value={t.seo_description ?? ""} onChange={(e) => update("seo_description", e.target.value)} /></Field>
           <Field label="Social share image"><ImageUploadField value={t.og_image_url ?? ""} onChange={(v) => update("og_image_url", v)} label="Social share" /></Field>
         </TabsContent>
