@@ -67,13 +67,23 @@ function LoginPage() {
 
   async function handleGoogle() {
     setError(null);
-    const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin + "/admin",
-    });
-    if (result.error) setError(result.error.message);
-    else if (!result.redirected) {
-      router.invalidate();
-      navigate({ to: "/admin" });
+    setBusy(true);
+    try {
+      const result = await lovable.auth.signInWithOAuth("google", {
+        redirect_uri: window.location.origin + "/admin",
+      });
+      if (result.error) {
+        setError(result.error.message);
+      } else if (result.redirected) {
+        return; // browser is navigating to Google
+      } else {
+        router.invalidate();
+        navigate({ to: "/admin" });
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Google sign-in failed");
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -85,8 +95,8 @@ function LoginPage() {
           <h1 className="font-serif text-2xl mb-1">{mode === "signin" ? "Sign in" : "Create account"}</h1>
           <p className="text-sm text-muted-foreground mb-6">Admin & crew access only.</p>
 
-          <Button type="button" variant="outline" className="w-full mb-4" onClick={handleGoogle}>
-            Continue with Google
+          <Button type="button" variant="outline" className="w-full mb-4" onClick={handleGoogle} disabled={busy}>
+            {busy ? "..." : "Continue with Google"}
           </Button>
           <div className="relative my-4 text-center">
             <span className="bg-card px-2 text-xs uppercase tracking-widest text-muted-foreground relative z-10">or</span>
