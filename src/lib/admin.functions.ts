@@ -484,3 +484,170 @@ export const savePageAdmin = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+/* ============================================================
+ * JOURNAL (Blog/Vlog) CMS
+ * ============================================================ */
+
+export const listJournalAdmin = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase
+      .from("journal_posts")
+      .select("id, slug, title, category, post_date, published, position")
+      .order("post_date", { ascending: false });
+    if (error) throw error;
+    return data ?? [];
+  });
+
+export const getJournalAdmin = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { id: string }) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const [post, chapters] = await Promise.all([
+      context.supabase.from("journal_posts").select("*").eq("id", data.id).single(),
+      context.supabase.from("journal_chapters").select("*").eq("post_id", data.id).order("position"),
+    ]);
+    if (post.error) throw post.error;
+    return { post: post.data, chapters: chapters.data ?? [] };
+  });
+
+export const createJournalAdmin = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { title: string }) => z.object({ title: z.string().min(1).max(200) }).parse(d))
+  .handler(async ({ data, context }) => {
+    await assertCanEdit(context.supabase, context.userId);
+    const base = data.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 110) || "post";
+    let slug = base;
+    for (let i = 2; i < 50; i++) {
+      const { data: ex } = await context.supabase.from("journal_posts").select("id").eq("slug", slug).maybeSingle();
+      if (!ex) break;
+      slug = `${base}-${i}`;
+    }
+    const { data: row, error } = await context.supabase
+      .from("journal_posts")
+      .insert({ title: data.title, slug, published: false })
+      .select("id")
+      .single();
+    if (error) throw error;
+    return { id: row.id as string };
+  });
+
+const ChapterSchema = z.object({
+  title: z.string().max(200).nullable().optional(),
+  body: z.string().max(20000).nullable().optional(),
+  media: z.array(z.object({
+    type: z.enum(["image", "video"]),
+    url: z.string().max(2048),
+    caption: z.string().max(400).nullable().optional(),
+  })).max(60).default([]),
+  links: z.array(z.object({
+    label: z.string().max(200),
+    url: z.string().max(2048),
+  })).max(30).default([]),
+  layout: z.string().max(24).default("auto"),
+});
+
+const JournalSaveSchema = z.object({
+  id: z.string().uuid(),
+  title: z.string().min(1).max(200),
+  slug: z.string().min(1).max(120).regex(/^[a-z0-9-]+$/),
+  category: z.enum(["ad-ventures-rtw-trips", "blog", "vlog"]),
+  post_date: z.string().min(4).max(40),
+  cover_url: z.string().max(2048).nullable().optional(),
+  excerpt: z.string().max(800).nullable().optional(),
+  seo_title: z.string().max(200).nullable().optional(),
+  seo_description: z.string().max(400).nullable().optional(),
+  og_image_url: z.string().max(2048).nullable().optional(),
+  published: z.boolean(),
+  position: z.number().int().min(0).default(0),
+  chapters: z.array(ChapterSchema).max(80),
+});
+
+export const saveJournalAdmin = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => JournalSaveSchema.parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    await assertCanEdit(supabase, userId);
+    const { chapters, ...fields } = data;
+    const { error: pErr } = await supabase
+      .from("journal_posts")
+      .update({
+        title: fields.title,
+        slug: fields.slug,
+        category: fields.category,
+        post_date: fields.post_date,
+        cover_url: fields.cover_url ?? null,
+        excerpt: fields.excerpt ?? null,
+        seo_title: fields.seo_title ?? null,
+        seo_description: fields.seo_description ?? null,
+        og_image_url: fields.og_image_url ?? null,
+        published: fields.published,
+        position: fields.position,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", data.id);
+    if (pErr) throw pErr;
+
+    await supabase.from("journal_chapters").delete().eq("post_id", data.id);
+    if (chapters.length) {
+      const rows = chapters.map((c, i) => ({
+        post_id: data.id,
+        position: i,
+        title: c.title ?? null,
+        body: c.body ?? null,
+        media: c.media ?? [],
+        links: c.links ?? [],
+        layout: c.layout ?? "auto",
+      }));
+      const { error } = await supabase.from("journal_chapters").insert(rows);
+      if (error) throw error;
+    }
+    return { ok: true };
+  });
+
+export const deleteJournalAdmin = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { id: string }) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    await assertCanEdit(context.supabase, context.userId);
+    const { error } = await context.supabase.from("journal_posts").delete().eq("id", data.id);
+    if (error) throw error;
+    return { ok: true };
+  });
+
+export const polishChapterAi = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { title?: string; body: string }) =>
+    z.object({ title: z.string().max(200).optional(), body: z.string().min(1).max(20000) }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    await assertCanEdit(context.supabase, context.userId);
+    const apiKey = process.env.LOVABLE_API_KEY;
+    if (!apiKey) throw new Error("AI is not configured");
+    const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+      body: JSON.stringify({
+        model: "google/gemini-3.5-flash",
+        messages: [
+          {
+            role: "system",
+            content:
+              "You are an editor for a motorcycle adventure travel blog. Clean up the writer's chapter text: fix grammar, spelling and flow, keep the author's voice and all facts, and use short readable paragraphs separated by blank lines. Do NOT add headings, markdown symbols, lists, or commentary. Return only the polished prose.",
+          },
+          {
+            role: "user",
+            content: `${data.title ? `Chapter title: ${data.title}\n\n` : ""}${data.body}`,
+          },
+        ],
+      }),
+    });
+    if (res.status === 429) throw new Error("AI rate limit reached. Please try again shortly.");
+    if (res.status === 402) throw new Error("AI credits exhausted. Add credits in workspace settings.");
+    if (!res.ok) throw new Error(`AI request failed (${res.status})`);
+    const json = await res.json();
+    const text = json?.choices?.[0]?.message?.content?.trim();
+    if (!text) throw new Error("AI returned no content");
+    return { body: text as string };
+  });

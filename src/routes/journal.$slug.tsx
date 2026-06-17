@@ -1,28 +1,39 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { useSuspenseQuery, queryOptions } from "@tanstack/react-query";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { ArrowLeft, CalendarDays } from "lucide-react";
-import { getPost, journalPosts, type Block } from "@/data/journal";
+import { getJournalPostPublic, listJournalPublic } from "@/lib/public.functions";
+import { ChapterContent } from "@/components/site/ChapterContent";
+
+const postQuery = (slug: string) =>
+  queryOptions({
+    queryKey: ["journal-post", slug],
+    queryFn: () => getJournalPostPublic({ data: { slug } }),
+  });
+const listQuery = queryOptions({ queryKey: ["journal-list"], queryFn: () => listJournalPublic() });
 
 export const Route = createFileRoute("/journal/$slug")({
-  loader: ({ params }) => {
-    const post = getPost(params.slug);
+  loader: async ({ params, context }) => {
+    const post = await context.queryClient.ensureQueryData(postQuery(params.slug));
     if (!post) throw notFound();
+    context.queryClient.ensureQueryData(listQuery);
     return { post };
   },
   head: ({ loaderData }) => {
     const p = loaderData?.post;
     if (!p) return {};
+    const desc = (p.seoDescription ?? p.excerpt ?? "").slice(0, 155);
     return {
       meta: [
-        { title: `${p.title} — Funmoto ADVentures` },
-        { name: "description", content: p.excerpt.slice(0, 155) },
+        { title: p.seoTitle ?? `${p.title} — Funmoto ADVentures` },
+        { name: "description", content: desc },
         { property: "og:title", content: p.title },
-        { property: "og:description", content: p.excerpt.slice(0, 155) },
-        { property: "og:image", content: p.cover },
+        { property: "og:description", content: desc },
+        { property: "og:image", content: p.ogImage ?? p.cover },
         { property: "og:url", content: `/journal/${p.slug}` },
         { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:image", content: p.cover },
+        { name: "twitter:image", content: p.ogImage ?? p.cover },
       ],
       links: [{ rel: "canonical", href: `/journal/${p.slug}` }],
     };
@@ -35,80 +46,12 @@ export const Route = createFileRoute("/journal/$slug")({
 const fmtDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
-function renderBlock(b: Block, i: number) {
-  switch (b.type) {
-    case "h2":
-      return <h2 key={i} className="mt-12 font-display text-3xl font-bold tracking-tight md:text-4xl">{b.text}</h2>;
-    case "h3":
-      return <h3 key={i} className="mt-10 font-display text-2xl font-bold tracking-tight">{b.text}</h3>;
-    case "h4":
-      return <h4 key={i} className="mt-8 font-display text-xl font-semibold">{b.text}</h4>;
-    case "p":
-      return <p key={i} className="mt-5 text-lg leading-relaxed text-foreground/85">{b.text}</p>;
-    case "quote":
-      return (
-        <blockquote key={i} className="mt-8 border-l-4 border-brand pl-5 text-xl font-medium italic text-foreground/90">
-          {b.text}
-        </blockquote>
-      );
-    case "ul":
-      return (
-        <ul key={i} className="mt-5 space-y-2 pl-1">
-          {b.items.map((it, j) => (
-            <li key={j} className="flex gap-3 text-lg leading-relaxed text-foreground/85">
-              <span className="mt-2.5 h-1.5 w-1.5 flex-none rounded-full bg-brand" />
-              <span>{it}</span>
-            </li>
-          ))}
-        </ul>
-      );
-    case "img":
-      return (
-        <figure key={i} className="my-10 overflow-hidden rounded-2xl border border-border bg-card">
-          <img src={b.src} alt={b.caption ?? ""} loading="lazy" className="w-full object-cover" />
-          {b.caption ? (
-            <figcaption className="px-4 py-3 text-center text-sm text-muted-foreground">{b.caption}</figcaption>
-          ) : null}
-        </figure>
-      );
-    case "gallery":
-      return (
-        <div
-          key={i}
-          className="my-10 grid grid-cols-2 gap-3 sm:grid-cols-3"
-        >
-          {b.images.map((src, j) => (
-            <a
-              key={j}
-              href={src}
-              target="_blank"
-              rel="noreferrer"
-              className="group block overflow-hidden rounded-xl border border-border bg-card"
-            >
-              <img
-                src={src}
-                alt=""
-                loading="lazy"
-                className="aspect-square w-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
-            </a>
-          ))}
-        </div>
-      );
-    case "embed":
-      return (
-        <div key={i} className="my-10 aspect-video overflow-hidden rounded-2xl border border-border">
-          <iframe src={b.src} title={`embed-${i}`} className="h-full w-full" allowFullScreen loading="lazy" />
-        </div>
-      );
-    default:
-      return null;
-  }
-}
-
 function Post() {
-  const { post } = Route.useLoaderData();
-  const more = journalPosts.filter((p) => p.slug !== post.slug).slice(0, 3);
+  const { slug } = Route.useParams();
+  const { data: post } = useSuspenseQuery(postQuery(slug));
+  const { data: list } = useSuspenseQuery(listQuery);
+  if (!post) return <NotFound />;
+  const more = (list?.posts ?? []).filter((p) => p.slug !== post.slug).slice(0, 3);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -119,10 +62,13 @@ function Post() {
         <img src={post.cover} alt={post.title} className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/55 to-black/30" />
         <div className="container-x relative flex h-full flex-col justify-end pb-12">
-          <span className="chip chip-glass w-fit">
-            <CalendarDays className="h-3 w-3" />
-            {fmtDate(post.date)}
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="chip chip-glass w-fit">
+              <CalendarDays className="h-3 w-3" />
+              {fmtDate(post.date)}
+            </span>
+            <span className="chip chip-glass w-fit uppercase tracking-wide">{post.categoryLabel}</span>
+          </div>
           <h1 className="mt-4 max-w-4xl font-display text-[clamp(2.2rem,6vw,4rem)] font-extrabold leading-[0.98] tracking-tight text-balance">
             {post.title}
           </h1>
@@ -139,7 +85,9 @@ function Post() {
             <ArrowLeft className="h-4 w-4" />
             All stories
           </Link>
-          {post.blocks.map((b: Block, i: number) => renderBlock(b, i))}
+          {post.chapters.map((c, i) => (
+            <ChapterContent key={i} chapter={c} />
+          ))}
         </div>
       </article>
 

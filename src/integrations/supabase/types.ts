@@ -570,6 +570,104 @@ export type Database = {
         }
         Relationships: []
       }
+      journal_chapters: {
+        Row: {
+          body: string | null
+          created_at: string
+          id: string
+          layout: string
+          links: Json
+          media: Json
+          position: number
+          post_id: string
+          title: string | null
+          updated_at: string
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          layout?: string
+          links?: Json
+          media?: Json
+          position?: number
+          post_id: string
+          title?: string | null
+          updated_at?: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          layout?: string
+          links?: Json
+          media?: Json
+          position?: number
+          post_id?: string
+          title?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "journal_chapters_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "journal_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      journal_posts: {
+        Row: {
+          category: string
+          cover_url: string | null
+          created_at: string
+          excerpt: string | null
+          id: string
+          og_image_url: string | null
+          position: number
+          post_date: string
+          published: boolean
+          seo_description: string | null
+          seo_title: string | null
+          slug: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          category?: string
+          cover_url?: string | null
+          created_at?: string
+          excerpt?: string | null
+          id?: string
+          og_image_url?: string | null
+          position?: number
+          post_date?: string
+          published?: boolean
+          seo_description?: string | null
+          seo_title?: string | null
+          slug: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          cover_url?: string | null
+          created_at?: string
+          excerpt?: string | null
+          id?: string
+          og_image_url?: string | null
+          position?: number
+          post_date?: string
+          published?: boolean
+          seo_description?: string | null
+          seo_title?: string | null
+          slug?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       media: {
         Row: {
           alt: string | null

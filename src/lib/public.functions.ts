@@ -223,3 +223,72 @@ export const getPageContentPublic = createServerFn({ method: "GET" })
       og_image_url: row.og_image_url as string | null,
     };
   });
+
+/* ============================================================
+ * JOURNAL (Blog/Vlog) — public reads
+ * ============================================================ */
+
+export const CATEGORY_LABELS: Record<string, string> = {
+  "ad-ventures-rtw-trips": "AD.Ventures RTW Trips",
+  blog: "Blog",
+  vlog: "Vlog",
+};
+
+export const listJournalPublic = createServerFn({ method: "GET" }).handler(async () => {
+  const { data, error } = await supabaseAdmin
+    .from("journal_posts")
+    .select("slug,title,category,post_date,cover_url,excerpt,position")
+    .eq("published", true)
+    .order("post_date", { ascending: false })
+    .order("position", { ascending: true });
+  if (error) throw new Error(error.message);
+  const posts = (data ?? []).map((p) => ({
+    slug: p.slug as string,
+    title: p.title as string,
+    category: p.category as string,
+    categoryLabel: CATEGORY_LABELS[p.category as string] ?? (p.category as string),
+    date: p.post_date as string,
+    cover: (p.cover_url ?? "") as string,
+    excerpt: (p.excerpt ?? "") as string,
+  }));
+  const counts: Record<string, number> = { all: posts.length };
+  for (const p of posts) counts[p.category] = (counts[p.category] ?? 0) + 1;
+  return { posts, counts };
+});
+
+export const getJournalPostPublic = createServerFn({ method: "GET" })
+  .inputValidator((d: { slug: string }) => z.object({ slug: z.string().min(1).max(160) }).parse(d))
+  .handler(async ({ data }) => {
+    const { data: row, error } = await supabaseAdmin
+      .from("journal_posts")
+      .select("id,slug,title,category,post_date,cover_url,excerpt,seo_title,seo_description,og_image_url")
+      .eq("slug", data.slug)
+      .eq("published", true)
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!row) return null;
+    const { data: chapters } = await supabaseAdmin
+      .from("journal_chapters")
+      .select("title,body,media,links,layout,position")
+      .eq("post_id", row.id)
+      .order("position", { ascending: true });
+    return {
+      slug: row.slug as string,
+      title: row.title as string,
+      category: row.category as string,
+      categoryLabel: CATEGORY_LABELS[row.category as string] ?? (row.category as string),
+      date: row.post_date as string,
+      cover: (row.cover_url ?? "") as string,
+      excerpt: (row.excerpt ?? "") as string,
+      seoTitle: (row.seo_title ?? null) as string | null,
+      seoDescription: (row.seo_description ?? null) as string | null,
+      ogImage: (row.og_image_url ?? null) as string | null,
+      chapters: (chapters ?? []).map((c) => ({
+        title: (c.title ?? null) as string | null,
+        body: (c.body ?? "") as string,
+        media: (c.media ?? []) as { type: string; url: string; caption?: string | null }[],
+        links: (c.links ?? []) as { label: string; url: string }[],
+        layout: (c.layout ?? "auto") as string,
+      })),
+    };
+  });
