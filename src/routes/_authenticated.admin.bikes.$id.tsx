@@ -199,6 +199,10 @@ function BikeEditor() {
             )}
           />
         </TabsContent>
+
+        <TabsContent value="gallery" className="bg-background border border-border p-6">
+          <GalleryEditor items={gallery} onChange={setGallery} />
+        </TabsContent>
       </Tabs>
 
       <div className="mt-8 flex justify-end">
