@@ -251,3 +251,96 @@ function JournalEditor() {
     </div>
   );
 }
+
+const isYouTube = (url: string) => /youtube\.com|youtu\.be/.test(url);
+
+function ChapterMediaEditor({
+  media,
+  onChange,
+}: {
+  media: MediaItem[];
+  onChange: (media: MediaItem[]) => void;
+}) {
+  const imgRef = useRef<HTMLInputElement>(null);
+  const vidRef = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function uploadFiles(files: FileList | null, type: "image" | "video") {
+    if (!files || files.length === 0) return;
+    setBusy(true);
+    try {
+      const uploaded: MediaItem[] = [];
+      for (const file of Array.from(files)) {
+        const url = await uploadMedia(file);
+        uploaded.push({ type, url, caption: "" });
+      }
+      onChange([...media, ...uploaded]);
+      toast.success(`${uploaded.length} file${uploaded.length > 1 ? "s" : ""} uploaded`);
+    } catch (e: any) {
+      toast.error(e?.message ?? "Upload failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const update = (idx: number, patch: Partial<MediaItem>) =>
+    onChange(media.map((m, j) => (j === idx ? { ...m, ...patch } : m)));
+  const remove = (idx: number) => onChange(media.filter((_, j) => j !== idx));
+  const addYouTube = () => onChange([...media, { type: "video", url: "", caption: "" }]);
+
+  return (
+    <div className="rounded-lg border border-dashed border-border p-3">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <span className="text-sm font-medium">Media</span>
+        <div className="flex flex-wrap gap-2">
+          <input ref={imgRef} type="file" accept="image/*" multiple className="hidden"
+            onChange={(e) => { uploadFiles(e.target.files, "image"); e.target.value = ""; }} />
+          <input ref={vidRef} type="file" accept="video/*" className="hidden"
+            onChange={(e) => { uploadFiles(e.target.files, "video"); e.target.value = ""; }} />
+          <Button size="sm" variant="ghost" disabled={busy} onClick={() => imgRef.current?.click()}>
+            {busy ? <Loader2 className="size-4 mr-1 animate-spin" /> : <ImageIcon className="size-4 mr-1" />} Images
+          </Button>
+          <Button size="sm" variant="ghost" disabled={busy} onClick={() => vidRef.current?.click()}>
+            <Video className="size-4 mr-1" /> Video
+          </Button>
+          <Button size="sm" variant="ghost" onClick={addYouTube}>
+            <Youtube className="size-4 mr-1" /> YouTube
+          </Button>
+        </div>
+      </div>
+      {media.length === 0 && (
+        <p className="text-xs text-muted-foreground">Upload images (2+ become a gallery), upload a video file, or embed a YouTube link.</p>
+      )}
+      <div className="space-y-2">
+        {media.map((m, mi) => (
+          <div key={mi} className="flex items-center gap-2">
+            <span className="flex size-12 flex-none items-center justify-center overflow-hidden rounded bg-muted text-muted-foreground">
+              {m.type === "image" && m.url ? (
+                <img src={m.url} alt="" className="size-12 object-cover" />
+              ) : m.type === "video" ? (
+                <Video className="size-4" />
+              ) : (
+                <ImageIcon className="size-4" />
+              )}
+            </span>
+            <div className="flex-1 space-y-1">
+              {m.type === "video" && !m.url ? (
+                <Input placeholder="Paste YouTube URL" value={m.url}
+                  onChange={(e) => update(mi, { url: e.target.value })} />
+              ) : m.type === "video" && isYouTube(m.url) ? (
+                <Input value={m.url} onChange={(e) => update(mi, { url: e.target.value })} />
+              ) : (
+                <p className="truncate text-xs text-muted-foreground">{m.type === "video" ? "Uploaded video" : "Uploaded image"}</p>
+              )}
+              <Input className="h-8 text-xs" placeholder="Caption (optional)" value={m.caption ?? ""}
+                onChange={(e) => update(mi, { caption: e.target.value })} />
+            </div>
+            <Button size="icon" variant="ghost" className="size-8" onClick={() => remove(mi)}>
+              <Trash2 className="size-4 text-destructive" />
+            </Button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
