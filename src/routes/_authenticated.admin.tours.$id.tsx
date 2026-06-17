@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Plus, Trash2, ChevronLeft } from "lucide-react";
-import { ImageUploadField } from "@/components/admin/media-upload";
+import { ImageUploadField, GalleryEditor } from "@/components/admin/media-upload";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/admin/tours/$id")({
