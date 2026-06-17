@@ -181,7 +181,15 @@ function JournalEditor() {
             {chapters.map((ch, i) => (
               <div key={i} className="rounded-2xl border border-border bg-background p-4 md:p-5">
                 <div className="mb-3 flex items-center justify-between">
-                  <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Chapter {i + 1}</span>
+                  <button
+                    type="button"
+                    onClick={() => toggleCollapsed(i)}
+                    className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground"
+                  >
+                    {collapsed[i] ? <ChevronRight className="size-4" /> : <ChevronDown className="size-4" />}
+                    Chapter {i + 1}
+                    {collapsed[i] && ch.title && <span className="normal-case tracking-normal text-foreground">· {ch.title}</span>}
+                  </button>
                   <div className="flex items-center gap-1">
                     <Button size="icon" variant="ghost" className="size-8" onClick={() => moveCh(i, -1)}><ArrowUp className="size-4" /></Button>
                     <Button size="icon" variant="ghost" className="size-8" onClick={() => moveCh(i, 1)}><ArrowDown className="size-4" /></Button>
@@ -191,13 +199,11 @@ function JournalEditor() {
                   </div>
                 </div>
 
+                {!collapsed[i] && (
                 <div className="space-y-3">
                   <Input placeholder="Chapter title (optional)" value={ch.title} onChange={(e) => updateCh(i, { title: e.target.value })} />
                   <div>
                     <Textarea rows={6} placeholder="Write the chapter text. Separate paragraphs with a blank line. Use '- ' for list items and '> ' for quotes." value={ch.body} onChange={(e) => updateCh(i, { body: e.target.value })} />
-                    <Button size="sm" variant="outline" className="mt-2" disabled={polishing === i} onClick={() => runPolish(i)}>
-                      <Sparkles className="size-4 mr-1" /> {polishing === i ? "Polishing…" : "AI polish"}
-                    </Button>
                   </div>
 
                   {/* Media */}
@@ -226,6 +232,7 @@ function JournalEditor() {
                     </div>
                   </div>
                 </div>
+                )}
               </div>
             ))}
             {chapters.length === 0 && <p className="text-muted-foreground">No chapters yet. Add your first chapter.</p>}
