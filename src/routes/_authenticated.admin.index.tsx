@@ -152,20 +152,25 @@ function Dashboard() {
           {(data?.recentInquiries ?? []).length === 0 && (
             <p className="p-4 text-sm text-muted-foreground">No inquiries yet.</p>
           )}
-          {(data?.recentInquiries ?? []).map((s: any) => (
-            <div key={s.id} className="flex items-start gap-3 p-3.5">
-              <div className="grid size-10 shrink-0 place-items-center bg-muted">
-                <MessageSquare className="size-5 text-muted-foreground" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-medium text-sm truncate">{s.name || s.email || "Anonymous"}</span>
-                  <span className="text-[0.7rem] text-muted-foreground shrink-0">{timeAgo(s.created_at)}</span>
+          {(data?.recentInquiries ?? []).map((s: any) => {
+            const p = s.payload ?? {};
+            const who = p.name || p.full_name || s.email || p.email || "Anonymous";
+            const msg = p.message || p.subject || p.note || s.form_type || "—";
+            return (
+              <div key={s.id} className="flex items-start gap-3 p-3.5">
+                <div className="grid size-10 shrink-0 place-items-center bg-muted">
+                  <MessageSquare className="size-5 text-muted-foreground" />
                 </div>
-                <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{s.message || s.subject || "—"}</p>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-medium text-sm truncate">{who}</span>
+                    <span className="text-[0.7rem] text-muted-foreground shrink-0">{timeAgo(s.created_at)}</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{msg}</p>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 
