@@ -307,7 +307,7 @@ function Founder({ content }: { content: Record<string, string> }) {
             loading="lazy"
             width={1200}
             height={1500}
-            className="aspect-[4/5] w-full rounded-3xl object-cover cinematic-img"
+            className="w-full rounded-3xl object-contain"
           />
           <div className="absolute -bottom-5 -right-3 max-w-[260px] rounded-2xl bg-brand p-5 text-white shadow-xl md:-right-5">
             <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/80">Lead guide · founder</p>
