@@ -19,7 +19,8 @@ import {
 } from "lucide-react";
 import heroImg from "@/assets/hero-rider.jpg";
 import tunnelImg from "@/assets/tunnel.jpg";
-import andreaImg from "@/assets/andrea.jpg";
+import hoodieDesignAsset from "@/assets/hoodie-design.png.asset.json";
+const hoodieDesignImg = hoodieDesignAsset.url;
 import ferryImg from "@/assets/ferry.jpg";
 import konobaImg from "@/assets/konoba.jpg";
 import stillImg from "@/assets/stilllife.jpg";
@@ -301,8 +302,8 @@ function Founder({ content }: { content: Record<string, string> }) {
       <div className="container-x relative grid items-center gap-12 py-24 md:py-32 lg:grid-cols-12 lg:gap-16">
         <div className="relative lg:col-span-6">
           <img
-            src={andreaImg}
-            alt="Andrea, founder and lead guide of Funmoto ADVentures"
+            src={hoodieDesignImg}
+            alt="Vamo-Tamo hoodie design"
             loading="lazy"
             width={1200}
             height={1500}
