@@ -239,7 +239,7 @@ export const getBikeAdmin = createServerFn({ method: "GET" })
   .inputValidator((d: { id: string }) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase } = context;
-    const [bike, specs, addons] = await Promise.all([
+    const [bike, specs, addons, gallery] = await Promise.all([
       supabase.from("bikes").select("*").eq("id", data.id).single(),
       supabase.from("bike_specs").select("*").eq("bike_id", data.id).order("position"),
       supabase.from("bike_addons").select("*").eq("bike_id", data.id).order("position"),
