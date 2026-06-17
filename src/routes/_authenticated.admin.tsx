@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { getMyRoles, getAdminOverview } from "@/lib/admin.functions";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { InstallPrompt } from "@/components/admin/InstallPrompt";
 import {
   LayoutDashboard, Compass, Bike, CalendarRange, Users, Image as ImageIcon,
   FileText, Settings, LogOut, BookOpen, Mail, MoreHorizontal, ExternalLink,
