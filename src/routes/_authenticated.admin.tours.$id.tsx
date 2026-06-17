@@ -121,7 +121,7 @@ function TourEditor() {
       </div>
 
       <Tabs defaultValue="basics" className="space-y-6">
-        <TabsList className="w-full justify-start overflow-x-auto flex-nowrap">
+        <TabsList className="w-full justify-start overflow-x-auto flex-nowrap [&>*]:shrink-0">
           <TabsTrigger value="basics">Basics</TabsTrigger>
           <TabsTrigger value="itinerary">Itinerary</TabsTrigger>
           <TabsTrigger value="incl">Includes</TabsTrigger>
