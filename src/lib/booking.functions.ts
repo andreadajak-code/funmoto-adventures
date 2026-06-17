@@ -317,6 +317,35 @@ export const createBookingIntent = createServerFn({ method: "POST" })
       }
     }
 
+    // Fire-and-forget booking emails (don't block the checkout flow).
+    const fmtMoney = `${(q.total_cents / 100).toLocaleString("en-US")} ${q.currency}`;
+    const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    await invokeEmailFn("email-send", {
+      to: "info@funmoto-adventures.com",
+      replyTo: email,
+      subject: `New booking ${booking.code} — ${esc(data.customer.full_name)}`,
+      store: false,
+      html: `<h2>New booking request ${booking.code}</h2>
+        <p><strong>Customer:</strong> ${esc(data.customer.full_name)} (${esc(email)})</p>
+        <p><strong>Type:</strong> ${esc(data.quote.type)}</p>
+        <p><strong>Dates:</strong> ${esc(data.quote.startDate)} → ${esc(data.quote.endDate)}</p>
+        <p><strong>Party size:</strong> ${data.quote.partySize}</p>
+        <p><strong>Total:</strong> ${fmtMoney}</p>
+        ${data.customer.notes ? `<p><strong>Notes:</strong> ${esc(data.customer.notes)}</p>` : ""}`,
+    }).catch((e) => console.error("booking notify failed", e));
+    await invokeEmailFn("email-send", {
+      to: email,
+      subject: `Your Funmoto booking ${booking.code}`,
+      store: false,
+      html: `<p>Hi ${esc(data.customer.full_name)},</p>
+        <p>Thanks for booking with Funmoto ADVentures! Your reference is <strong>${booking.code}</strong>.</p>
+        <p><strong>Dates:</strong> ${esc(data.quote.startDate)} → ${esc(data.quote.endDate)}<br>
+        <strong>Party size:</strong> ${data.quote.partySize}<br>
+        <strong>Total:</strong> ${fmtMoney}</p>
+        <p>We'll be in touch shortly to confirm the details. Reply to this email any time.</p>
+        <p>Ride on,<br>The Funmoto crew</p>`,
+    }).catch((e) => console.error("booking confirm failed", e));
+
     return { code: booking.code, checkoutUrl };
   });
 
