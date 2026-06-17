@@ -4,6 +4,7 @@ import { MAIL, adminClient, authorize, jsonHeaders, mailPassword } from "../_sha
 interface SendBody {
   to: string | string[];
   cc?: string[];
+  replyTo?: string;
   subject: string;
   text?: string;
   html?: string;
@@ -48,6 +49,7 @@ Deno.serve(async (req) => {
       from: `${MAIL.fromName} <${MAIL.address}>`,
       to: toList,
       cc: body.cc && body.cc.length ? body.cc : undefined,
+      replyTo: body.replyTo || undefined,
       subject: body.subject,
       content: body.text ?? (body.html ? body.html.replace(/<[^>]+>/g, " ") : ""),
       html: body.html ?? undefined,
