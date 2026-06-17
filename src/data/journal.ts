@@ -5,6 +5,7 @@ export type Block =
   | { type: "quote"; text: string }
   | { type: "ul"; items: string[] }
   | { type: "img"; src: string; caption?: string | null }
+  | { type: "gallery"; images: string[] }
   | { type: "embed"; src: string };
 
 export type JournalPost = {
@@ -41,6 +42,10 @@ export const journalPosts: JournalPost[] = [
         "text": "We travelled on 2 dualsport motorcycles Chinese brand Lifan, 250cc power bought in Belize. After a month and a half of travel, we left motorcycles stored in an agency dealing with storing vehicles and goods and shipping them to Colombia upon request. We will meet our motorcycles again when we fly to Colombia from Croatia in November 2025 and continue our trip 5 months long trip towards the end of the world – Ushuaia in Argentina."
       },
       {
+        "type": "embed",
+        "src": "https://www.youtube.com/embed/GKYg573XSj8"
+      },
+      {
         "type": "p",
         "text": "How did we come up with this idea? Looking at the prices of transporting motorcycles from Europe to Central America and back, and the prices of renting motorcycles, we realized it was cheaper to buy two small motorcycles on the continent we were visiting. Not only is it cheaper, but it is also safer to travel on small motorcycles, to blend in with the surroundings, so as not to stand out with our Teneres 700 we usually travel with. It is worth mentioning also that for these 2 motorcycles, for the 200kms traveled per day, we poured an average of $12 of gas, for both. It makes the trip even more fun. More importantly, for such small, simple single-cylinder engines, parts can be found everywhere, and after riding almost 5,000km, I can say that there is no point in riding big and fast motorcycles because the roads are mostly in poor condition. Even the famous Pan-American highway, the expressway that connects Alaska with Tierra del Fuego in Argentina, is full of deep potholes and unmaintained in places, depending on the country it passes through. We mostly avoided it because it was less interesting than the local roads that give a better insight into where we were actually. We bought the motorbikes in Belize, a small country below Mexico, and the decision was helped by the fact that I have a friend there who owns a hotel and a motorbike tour agency, so that made the process easier."
       },
@@ -53,7 +58,7 @@ export const journalPosts: JournalPost[] = [
         "text": "These stories are impressions written during the travel. Everyday scenes and some special moments that marked this trip."
       },
       {
-        "type": "p",
+        "type": "h2",
         "text": "Mexico"
       },
       {
@@ -77,6 +82,23 @@ export const journalPosts: JournalPost[] = [
         "text": "Also visited one of the 7 modern wonders of the world – the Mayan temple of Chichèn Itzà. The archaeological site is not really that big in terms of area and it is full of stalls with colorful souvenirs, but it fascinates with the story and the knowledge that we are on the sacred ground of the Mayans. The temple of Kukulkan, the snake-like feathered god; a playground for playing with a ball similar to basketball, except that the ball weighs 3 kilograms and has to be thrown through a hole several meters high with the thigh or hip, and the losers are sacrificed; the reliefs on the temples of warriors – Chichèn Itzà remains recorded in our minds and checked off the list of “Things to see in life”."
       },
       {
+        "type": "embed",
+        "src": "https://www.youtube.com/embed/rX9clzR-NIg"
+      },
+      {
+        "type": "gallery",
+        "images": [
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241217_105209-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241217_120347-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241217_131059-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241217_154705-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241217_160150-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241217_160324-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241217_172233-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241217_174344-scaled.jpg"
+        ]
+      },
+      {
         "type": "p",
         "text": "Cancun – Boat ride and diving to the underwater museum"
       },
@@ -89,8 +111,25 @@ export const journalPosts: JournalPost[] = [
         "text": "We took a boat ride and dived into the world of colorful fish and slightly terrifying statues left in the depths."
       },
       {
-        "type": "p",
+        "type": "embed",
+        "src": "https://www.youtube.com/embed/gi8W74cwdt8"
+      },
+      {
+        "type": "h2",
         "text": "Belize"
+      },
+      {
+        "type": "gallery",
+        "images": [
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241220_122422-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241220_154006-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241220_151952-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241220_160445-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241220_164505-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241222_100804-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241222_100407-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241220_172338-scaled.jpg"
+        ]
       },
       {
         "type": "p",
@@ -121,12 +160,20 @@ export const journalPosts: JournalPost[] = [
         "text": "Life brought Emma to Hopkins, through social media Emma brought me to her 3 years ago, and now Boris and I have found ourselves at her place in Belize, bought motorcycles and entered a new level of our life and motorcycle travel."
       },
       {
-        "type": "p",
-        "text": "Previous"
+        "type": "embed",
+        "src": "https://www.youtube.com/embed/ebnEhF04uGg"
       },
       {
-        "type": "p",
-        "text": "Next\n\n\n\n\n\n\n\n\n\n\n\n\n \n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nGuatemala"
+        "type": "embed",
+        "src": "https://www.youtube.com/embed/m8V0v21513s"
+      },
+      {
+        "type": "h2",
+        "text": "Guatemala"
+      },
+      {
+        "type": "embed",
+        "src": "https://www.youtube.com/embed/hq2UvfIzZtI"
       },
       {
         "type": "p",
@@ -141,8 +188,56 @@ export const journalPosts: JournalPost[] = [
         "text": "We decided to go straight to Tikal, the former capital of the most powerful Mayan kingdom, today the largest Mayan archaeological site. Along with Chichèn Itzà, it forms the two most important archaeological zones in Central America. Entrance fee is only $20 and there is a 17km ride to the main square where you enter the site. Hotels are next to the entrance, there are various activities, but we only came to visit the temples and in the afternoon when there are the fewest people, like everywhere. Since we were visiting the site in the afternoon, there was almost no people in the site and no traffic riding to it. When in Guatemala, do it like the locals… So we rode towards Tikal with no helmets after a long time in our lifes, soaking up the smells of moist soil and feeling the jungle air on our face."
       },
       {
+        "type": "gallery",
+        "images": [
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241224_140542-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241224_140948-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241224_143156-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241224_143207-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241224_144109-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241224_153331-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241224_145451-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241224_152718-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241224_153735-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241224_164553-scaled.jpg"
+        ]
+      },
+      {
         "type": "p",
         "text": "Along the way, we saw “tiendas” or small shops and instant coffee cafes, coffee fields, roadside eateries, farm animals across the road and knee-high policemen lying down, and then we understood why everyone was driving slowly. At the end of the road in a small village, we stopped to buy a spark plug, and the small shop was amazingly full of parts, the selection was like a big store back home, if not better. We almost bought an Akrapovič exhaust for $90, but we pulled ourselves together. There are so many motorcycles here that there must be parts everywhere! There are small tiendas everywhere and they all sell the same thing, and the selection is limited to canned goods, juices, snacks and some hygiene supplies. The only difference is the price. Fruit and vegetables are bought exclusively at the market, and bread is bought at the bakery and it is hard to find because tacos are the thing here, and it is baked in every corner, even at the market where handbags are sold or in the courtyard to people while they are sitting in front of their houses. But you can buy a motorbike, a washing machine or a TV in a bank, and a paper mill is actually a laundromat. That’s why I like these less organized countries, because the flexibility of the people shows what kind of lifestyle they have and everything is solvable, people will always at least try to help. Let’s not fool ourselves, every house in larger populated areas has bars or high courtyard walls. The low standard of living encourages people to come up with all sorts of ideas, but not to beg, because we have only experienced that twice, and in larger places. Big cities are always the most dangerous, and we prefer nature and country roads anyway. Knee-high speed bumps clarified for us why everyone was driving slowly. But by our standards, we drive slowly too because our engines are not too strong, and that’s ideal for where we are."
+      },
+      {
+        "type": "gallery",
+        "images": [
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241224_093227-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241224_103350-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241224_104034-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241224_104141-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241224_104516-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241224_105023-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241224_112006-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241224_113021-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241224_113552-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241224_121413.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241225_164959-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241225_165828-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241226_113210-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241226_113300-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241226_124428-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/gpMediaMetadata_1735798482973.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/gpMediaMetadata_1735798497020-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/gpMediaMetadata_1735799185428.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/gpMediaMetadata_1735799215321-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/gpMediaMetadata_1735799322445.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/gpMediaMetadata_1735799452920.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/gpMediaMetadata_1735799547934.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/gpMediaMetadata_1735800263578.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/gpMediaMetadata_1735800485959.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/gpMediaMetadata_1735800598725.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/gpMediaMetadata_1735800616860-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/gpMediaMetadata_1735800754369-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241228_104350-scaled.jpg"
+        ]
       },
       {
         "type": "p",
@@ -161,12 +256,32 @@ export const journalPosts: JournalPost[] = [
         "text": "Central and South America love fireworks, so at midnight on Christmas Eve it looked like a state of war because the shooting didn’t stop for more than half an hour. It reminded me of how it used to be in our country, but it also got boring after a while because we wanted to sleep so that tomorrow we could set off fresh for the south of Guatemala."
       },
       {
+        "type": "gallery",
+        "images": [
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250104_113513-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250104_112531-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250102_075544-1-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241231_131829-1-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241230_141636-1-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241227_131854-1-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241226_144433-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241226_134743-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241231_145832-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241231_145820-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241227_131916-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241227_131404-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241226_170035-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241227_125519-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241225_122558-scaled.jpg"
+        ]
+      },
+      {
         "type": "p",
         "text": "We are travelling with “Chang Shlang” engines – Lifan Meilun 250cc made in China."
       },
       {
         "type": "img",
-        "src": "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241230_120311-1-1024x621.jpg"
+        "src": "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241230_120311-1.jpg"
       },
       {
         "type": "p",
@@ -189,6 +304,15 @@ export const journalPosts: JournalPost[] = [
         "text": "A small act from them but really a big one for us, which enabled us to continue out trip on that day of Christmas, altering our plans just a little bit so that evening we slept in a town along the way significantly called – La Libertad."
       },
       {
+        "type": "gallery",
+        "images": [
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241225_130109-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241225_151151-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241226_140959-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241227_092157-scaled.jpg"
+        ]
+      },
+      {
         "type": "p",
         "text": "Lake Atitlan"
       },
@@ -205,6 +329,23 @@ export const journalPosts: JournalPost[] = [
         "text": "The lake has always attracted pilgrims and travelers, it has a certain mysticism in it and its own magical energy precisely because it is almost entirely surrounded by volcanoes. From all over Guatemala, various seances, retreats take place here and it is the center of those who are looking for something higher and deeper, or just looking for themselves. We didn’t come to find ourselves, but volcanoes, as an introduction to what awaits us throughout Central America. We managed to see them, take a ride around the lake, visit small towns and the huge coffee plantations that surround it. Since it was the holiday season, everything was lit up, music was playing at every corner until late at night, and there was a certain liveliness. Sometimes for 18 dollars you get a shady-look-like hostel and sometimes for 23 dollars you find a hostel on a lake with rooms with a private bathroom and even hot water. That was a hit and the relaxed pleasure of life on the lake."
       },
       {
+        "type": "gallery",
+        "images": [
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241230_180811-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241229_115534-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241230_124932-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241229_133429-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241229_144936-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241228_144313-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241228_141435-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241230_124149-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241228_140147-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241228_145916-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241231_095744-1-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241230_124556-scaled.jpg"
+        ]
+      },
+      {
         "type": "p",
         "text": "Volcano spotting"
       },
@@ -218,7 +359,11 @@ export const journalPosts: JournalPost[] = [
       },
       {
         "type": "img",
-        "src": "https://funmoto-adventures.com/wp-content/uploads/2025/04/IMG-20250110-WA0001-771x1024.jpg"
+        "src": "https://funmoto-adventures.com/wp-content/uploads/2025/04/IMG-20250110-WA0001.jpg"
+      },
+      {
+        "type": "embed",
+        "src": "https://www.youtube.com/embed/oDEFLqje5yo"
       },
       {
         "type": "p",
@@ -241,6 +386,23 @@ export const journalPosts: JournalPost[] = [
         "text": "A six-hour steep climb. We took the cheapest tour – for about $50 you get transportation from the city of Antigua, sleeping in a small wooden house behind a glass wall facing Fuego with about 10 other people, dinner, breakfast and drinks in the morning, a sleeping bag, a warm jacket and gloves, and entrance to the volcano nature park. It’s worth the money, every cent. And it’s also worth the 6 hours of difficult climb from 2300m to 3700m above the sea level. It’s worth the experience of a lifetime. You can hike up to the top yourself, sleep in your own tent or rent one already set up, and pay for a vehicle to transport you most of the way. But this walking alone turns out to be hiking with some higher personal goal. We walked the whole way up in fog, and it rained briefly when we reached base camp, which further diminished the experience. Until when at half past midnight a huge explosion rumbled and knocked us all out of bed. And I didn’t go back to sleep because it couldn’t be missed. The eruption lasted a full 20 minutes, which isn’t very often."
       },
       {
+        "type": "gallery",
+        "images": [
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250102_131140-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250103_042952-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250103_043434-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250103_061343-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250103_063352-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250103_063812-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250103_064716-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250103_080308-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250103_081640-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250103_082257-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250103_081333-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250103_082322-scaled.jpg"
+        ]
+      },
+      {
         "type": "p",
         "text": "Even Acantenango is an active volcano that last erupted in 1986, but it’s been quiet since then, so it’s like an okay, safe and peaceful area now. All of that, knowing where you are and what surrounds you, the possibility that a stronger explosion could happen right then and there and cover everything, makes you think about life and leaves a mark. You carry with you the thought that you are very fragile, easily erased. You don’t know if your steps are easier or harder because of that, whether it makes sense to consider yourself someone who leaves any mark at all. In the long run, no, in the short run, counting human time, yes, because that’s what drives us forward – our own existence and the materialization of the universe in our form. Existence for the sake of existence and happening. Both us and the volcano. That thought somehow connects you to every eruption and you realize again that you are actually an important part of this colorful ball in which everything makes sense even though nothing seems to make sense."
       },
@@ -249,8 +411,12 @@ export const journalPosts: JournalPost[] = [
         "text": "After this essay about the volcano and a sleepless night staring at the top of the volcano, I can only add that each and every muscle was aching 5 days afterwards, but at least we knew why, and we will remember."
       },
       {
-        "type": "p",
+        "type": "h2",
         "text": "El Salvador"
+      },
+      {
+        "type": "embed",
+        "src": "https://www.youtube.com/embed/Z6y4EZqwngo"
       },
       {
         "type": "p",
@@ -273,12 +439,45 @@ export const journalPosts: JournalPost[] = [
         "text": "I won’t even talk about hygiene in roadside and hostel toilets. Very often there is a bucket of water that you have to pour into the toilet, it’s great when there is water to wash your hands in the sink. I’m talking about facilities along the road and in rural areas. I don’t know of any better because I’m not interested in it on the road, honestly, and if I had more money I wouldn’t need much more to rest my bones and take a shower. And yes, after we left the heights of Guatemala, there are no hot showers everywhere because they simply not needed. Now it’s winter for them too, it’s a little cold, but the water in the pipes warms up during the day so that little bit of warmth is welcome. We drove around the capital, San Salvador, in search of filters, oil and small items for motorcycles, and it doesn’t look like the above description of everything that isn’t a city, don’t be fooled. As soon as we entered the country, we immediately noticed that everyone was wearing helmets, unlike Guatemala, which immediately indicated that order had been introduced here. People are still shy, they look at you and greet you, without any sidethought, minding their own business, except for the thought of where do you come from to their small country."
       },
       {
+        "type": "gallery",
+        "images": [
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250104_163143-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250105_111323-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250105_124713-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250105_133642.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250105_153850-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250105_154642-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250105_164111-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250105_194100-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250106_123253-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250106_133138-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250106_094155-1-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250107_110631-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250107_125245-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250107_165153-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250107_170020-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250107_174140-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250108_120627-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250109_075317-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250109_080849-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250109_090656-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250109_062529-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250109_095329-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250109_100723-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250108_110423-1-scaled.jpg"
+        ]
+      },
+      {
+        "type": "embed",
+        "src": "https://www.youtube.com/embed/8Qy2za5BNJc"
+      },
+      {
         "type": "p",
         "text": "This photo shows a motorcycle shop in the small town of Ahuachapan in El Salvador."
       },
       {
         "type": "img",
-        "src": "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250105_101720-1024x732.jpg"
+        "src": "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250105_101720.jpg"
       },
       {
         "type": "p",
@@ -309,8 +508,16 @@ export const journalPosts: JournalPost[] = [
         "text": "Certainly the most expensive place to sleep in a (your own) tent in El Salvador – $11 per person. But it’s worth it. Every bump of huge round volcanic rocks on the sometimes 15% climb that the Lifan’s shock absorbers absorbed. It’s worth watching the sun rise over the Pacific at dawn. And the islands of El Salvador, Honduras, and Nicaragua in the distance."
       },
       {
-        "type": "p",
+        "type": "embed",
+        "src": "https://www.youtube.com/embed/xWlDJ_HP3Xo"
+      },
+      {
+        "type": "h2",
         "text": "Honduras"
+      },
+      {
+        "type": "embed",
+        "src": "https://www.youtube.com/embed/N6dRNXldj3E"
       },
       {
         "type": "p",
@@ -329,12 +536,32 @@ export const journalPosts: JournalPost[] = [
         "text": "After we got our passports stamped upon entering Honduras, all the border offices lost power just as it was our turn for the TIP, so the officer had to drive back to the El Salvador border to print out the documents and return after about 40 minutes with the process completed. He apologized several times, explaining that someone had cut the wires in all the offices. Then we understood why the police had entered the office and suddenly startled all the officers present, waking them up from their afternoon nap after lunch. Quickly, the standard slowness that prevails in every part of the day and process disappeared. We left the border following partly Pan American highway, an intercontinental highway actually mostly in poor condition in Central American countries, full of potholes and bumps, making everyone drive slower so the little Lifans proved to be a very smart choice again."
       },
       {
-        "type": "p",
+        "type": "gallery",
+        "images": [
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250109_132743-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250109_155022-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250109_164918-scaled.jpg"
+        ]
+      },
+      {
+        "type": "h2",
         "text": "Nicaragua"
+      },
+      {
+        "type": "embed",
+        "src": "https://www.youtube.com/embed/56bFUZSInaA"
       },
       {
         "type": "p",
         "text": "There comes a moment when social media actually serves its purpose, which is to bring people together. Communicating through the Facebook page of Pan American passengers, we received an invitation to stop in Antigua, Guatemala at a pizzeria run by another Pan Am passenger, who treats all motorcycle passengers and shares his travel experiences. There we met people, travelers, and also a motorcycle traveler Vincenzo from Italy who is also going to Ushuaia with his Africa Twin. We also accepted another invitation, which was to come to a hostel on the Pacific coast of Nicaragua. That hostel is run by the Italian Adriano, a motorcyclist who has traveled a lot in his life and decided to open a surfer/motorcycle hostel in Nicaragua because he liked the relaxed attitude of the people and the flexibility of starting a business and checks/givings when you first open something. Something that is lost in Italy, and in most of Europe, so after 37 years of working as a chef in Italy, he decided to go where everything is somehow more human."
+      },
+      {
+        "type": "gallery",
+        "images": [
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/Messenger_creation_DFAAB96A-E2F4-4CC2-97ED-50F59D73B01E.jpeg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20241231_234953-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250111_192931-scaled.jpg"
+        ]
       },
       {
         "type": "p",
@@ -347,6 +574,22 @@ export const journalPosts: JournalPost[] = [
       {
         "type": "p",
         "text": "We also met bikers from Nicaragua, the whole world of their motorcycle culture, and there are even more sub-types of motorcycle clubs within them than we have in Croatia – in addition to the well-known MC and something like our MK, there is also RK (riders’ club), SK (sports motorcycle drivers’ club), etc… because I couldn’t remember all of them. And in addition, we joined the world organization of bikers, and with that Boris and I became the first Croatians to join the organization! We are involved in events, questions, help, and we are here for all bikers who pass through our part of the globe, just like before, but it’s nice to be connected with bikers on another, higher level."
+      },
+      {
+        "type": "gallery",
+        "images": [
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250111_204000-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250112_110804-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250112_110817-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250112_132723-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250112_171444-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250112_171650-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250112_173726-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250112_1750120-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250112_194210-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250114_212606-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250114_214101-scaled.jpg"
+        ]
       },
       {
         "type": "p",
@@ -381,6 +624,32 @@ export const journalPosts: JournalPost[] = [
         "text": "I never count trips, or short journeys, in kilometers, but in what they bring."
       },
       {
+        "type": "gallery",
+        "images": [
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250111_102836-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250111_110937-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250111_111155-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250111_111708-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250111_112844-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250111_112940-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250111_141643-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250111_142622-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250111_151515-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250111_162824.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250113_085654-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250113_085722-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250113_091508-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250113_132618-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250113_135829-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250113_142156.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250113_171332-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250111_165740-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250111_173944-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250113_142302-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250111_151507-scaled.jpg"
+        ]
+      },
+      {
         "type": "p",
         "text": "Volcano boarding"
       },
@@ -399,6 +668,23 @@ export const journalPosts: JournalPost[] = [
       {
         "type": "p",
         "text": "I gotta say it wasn’t so funny when we looked down the hill, down an almost vertical slope, and take it as normal that you would descend on a board without any brakes. But, come on, if those before us survived, then so could’ve we. Now that we’ve done it, I really want to board down one more time, but this time fully relaxed and with no braking… Jeez, I just need to be sent and I’ll go wherever!"
+      },
+      {
+        "type": "embed",
+        "src": "https://www.youtube.com/embed/ycPmf7EXdtk"
+      },
+      {
+        "type": "gallery",
+        "images": [
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250113_103037-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250113_104030-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250113_104425-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250113_105705-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250113_110005-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250113_113953-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250113_114435-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250113_104841-scaled.jpg"
+        ]
       },
       {
         "type": "p",
@@ -429,8 +715,25 @@ export const journalPosts: JournalPost[] = [
         "text": "There is a high probability that the whole pouch fell out of his leg bag because we were hungry and rushed to get ready before the ferry, showing our documents and repacking. Or maybe they were masterfully stolen from his leg bag because he hadn’t closed it properly in all the rush. Half an hour after we got back to the hostel, the same guy started sending messages if we were up for scoring some cocaine, crack and even women, so it all became funny, brought tears of laugher to us. Tears of relief after the whole day of just contemplating on what to do. What exactly happened will forever remain a mystery, and the whole event will be a memory for us for life, and man, what a memory."
       },
       {
-        "type": "p",
+        "type": "gallery",
+        "images": [
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250116_141441-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250116_143105-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250116_145042-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250116_161926-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250116_171346-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250117_134329-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250117_190147-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250117_224016-scaled.jpg"
+        ]
+      },
+      {
+        "type": "h2",
         "text": "Costa Rica"
+      },
+      {
+        "type": "embed",
+        "src": "https://www.youtube.com/embed/4htVsRctwK8"
       },
       {
         "type": "p",
@@ -438,7 +741,7 @@ export const journalPosts: JournalPost[] = [
       },
       {
         "type": "img",
-        "src": "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250118_145013-1024x626.jpg"
+        "src": "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250118_145013.jpg"
       },
       {
         "type": "p",
@@ -461,8 +764,12 @@ export const journalPosts: JournalPost[] = [
         "text": "It was the only time on the entire trip that we slept “wild” in a tent. We felt somehow safer with our friends nearby, even though there were a lot of trucks that use the gas station as a standard sleeping stop before or after the border. But we were the only ones in the tent, and Costa Rica, the richest of all these countries, is actually the most dangerous. Not only that, but we had finally understood what Emma was explaining to us about why there is no wild camping in Central America – absolutely all private land is fenced off with wire for various reasons, and where the land is not private, it is such a jungle that you can’t even set foot on it, let alone put a tent in all that vegetation and who knows what animals. If the bushes aren’t tall, you can’t approach it from the road on a motorbike because of the high drains. It was hard for us to understand until we saw it, but now we understand."
       },
       {
+        "type": "embed",
+        "src": "https://www.youtube.com/embed/ai8z1RHZH20"
+      },
+      {
         "type": "img",
-        "src": "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250118_211857-1024x577.jpg"
+        "src": "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250118_211857.jpg"
       },
       {
         "type": "p",
@@ -475,6 +782,15 @@ export const journalPosts: JournalPost[] = [
       {
         "type": "p",
         "text": "Costa Rica is an expensive country, prices in stores are almost the same as in our country, and everything else is more or less the same price, especially in tourist destinations where there is pizza, burgers and espresso coffee at every turn. We managed to find a camp for locals because, of course – it was the cheapest!"
+      },
+      {
+        "type": "gallery",
+        "images": [
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250119_153342-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250119_163152-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250119_163308-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250119_181159-scaled.jpg"
+        ]
       },
       {
         "type": "p",
@@ -491,6 +807,15 @@ export const journalPosts: JournalPost[] = [
       {
         "type": "p",
         "text": "As we rode deeper into the country, we noticed that a lot of things are actually different here. Costa Rica is a vacation and retirement country for North Americans, so we saw a lot of completely typical northern American scenery of people mowing their perfect lawns of the beautiful houses they have settled into to enjoy their retirement days. Everyone is mowing so much that we thought everyone was doing that and nothing else! Every blade of grass is in its place, nothing stands out, no unfinished parts, no faded paint on the walls. Everything is so organized, almost perfect, just like in movies. We were sorry because we realized that we had already stepped into a less authentic and exotic world in terms of old fashioned lifestyle. We began to smell capitalism and heavy modernism."
+      },
+      {
+        "type": "gallery",
+        "images": [
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250120_111258-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250120_141019-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250120_143549-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250120_144150-scaled.jpg"
+        ]
       },
       {
         "type": "p",
@@ -517,6 +842,23 @@ export const journalPosts: JournalPost[] = [
         "text": "And as far as nature and tourism are concerned, Costa Rica is a paradise."
       },
       {
+        "type": "gallery",
+        "images": [
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250121_092413-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250121_103536-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250121_145129-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250121_104628-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250121_134905-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250122_142334-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250122_143054-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250122_143235-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250122_142436-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250122_152414-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250122_163020-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250124_173007-scaled.jpg"
+        ]
+      },
+      {
         "type": "p",
         "text": "A walk through the chocolate plantations."
       },
@@ -537,8 +879,16 @@ export const journalPosts: JournalPost[] = [
         "text": "It’s called the food of the gods."
       },
       {
-        "type": "p",
+        "type": "embed",
+        "src": "https://www.youtube.com/embed/D99JeGkAexw"
+      },
+      {
+        "type": "h2",
         "text": "Panamá"
+      },
+      {
+        "type": "embed",
+        "src": "https://www.youtube.com/embed/ktx3f-MRa_Q"
       },
       {
         "type": "p",
@@ -573,6 +923,20 @@ export const journalPosts: JournalPost[] = [
         "text": "It’s interesting how in one country you are a legend when they see you as a passenger on a motorcycle from afar, and in another you are a dirty bum."
       },
       {
+        "type": "gallery",
+        "images": [
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250125_124004.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250125_111843-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250124_145033-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250124_105141-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250126_141706-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250126_141401-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250126_140546-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250126_140031-scaled.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250126_135925-scaled.jpg"
+        ]
+      },
+      {
         "type": "p",
         "text": "Panamá city – The last stop on this trip."
       },
@@ -601,6 +965,20 @@ export const journalPosts: JournalPost[] = [
         "text": "A must-see in the area is the Panamá Canal, which deserves its own section."
       },
       {
+        "type": "gallery",
+        "images": [
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250126_140014-scaled.jpg"
+        ]
+      },
+      {
+        "type": "embed",
+        "src": "https://www.youtube.com/embed/zBk_xzA_Q3U"
+      },
+      {
+        "type": "embed",
+        "src": "https://www.youtube.com/embed/M3p-gH_z7jo"
+      },
+      {
         "type": "p",
         "text": "The Panamá Canal."
       },
@@ -626,14 +1004,6 @@ export const journalPosts: JournalPost[] = [
       },
       {
         "type": "p",
-        "text": "Previous"
-      },
-      {
-        "type": "p",
-        "text": "Next"
-      },
-      {
-        "type": "p",
         "text": "End of the journey… FOR NOW!"
       },
       {
@@ -653,6 +1023,17 @@ export const journalPosts: JournalPost[] = [
         "text": "Upon our request, the agency will send the motorbikes to Colombia where we will buy them and embark on a South American adventure."
       },
       {
+        "type": "embed",
+        "src": "https://www.youtube.com/embed/vNAT6J7w1SQ"
+      },
+      {
+        "type": "gallery",
+        "images": [
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250128_125213.jpg",
+          "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250128_141213-scaled.jpg"
+        ]
+      },
+      {
         "type": "h2",
         "text": "Tips and useful information"
       },
@@ -670,7 +1051,7 @@ export const journalPosts: JournalPost[] = [
       },
       {
         "type": "img",
-        "src": "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250111_110327-1024x576.jpg"
+        "src": "https://funmoto-adventures.com/wp-content/uploads/2025/04/20250111_110327.jpg"
       }
     ]
   },
@@ -681,6 +1062,14 @@ export const journalPosts: JournalPost[] = [
     "cover": "https://funmoto-adventures.com/wp-content/uploads/2023/11/tete-petrolete-2021.jpg",
     "excerpt": "First big only women’s ride in Croatia. https://youtu.be/nayUAPGhPhg First big only women’s ride in Croatia. As a part of official worldwide Petrolettes ride, Croatia participated with women applying in two of the biggest Croatian cities – Zagreb and Split. This is a short presentation of an only women’s ride across the region of Dalmatia, starting…",
     "blocks": [
+      {
+        "type": "p",
+        "text": "First big only women’s ride in Croatia."
+      },
+      {
+        "type": "embed",
+        "src": "https://www.youtube.com/embed/nayUAPGhPhg"
+      },
       {
         "type": "p",
         "text": "First big only women’s ride in Croatia."
@@ -723,6 +1112,10 @@ export const journalPosts: JournalPost[] = [
     "excerpt": "Old town of Vis on Vis island  @Funmoto-ADVentures riding through the narrow streets of the old town of Vis on Vis island, Croatia. Not something you can usually do, as there is no traffic for vehicles in this narrow living area, but locals do tend to use it off the tourist season. So don’t try this…",
     "blocks": [
       {
+        "type": "embed",
+        "src": "https://www.youtube.com/embed/xF4o0TfLT24"
+      },
+      {
         "type": "p",
         "text": "Old town of Vis on Vis island"
       },
@@ -743,6 +1136,10 @@ export const journalPosts: JournalPost[] = [
     "cover": "https://funmoto-adventures.com/wp-content/uploads/2023/11/Brac-tura-cesta.jpg",
     "excerpt": "@Funmoto-ADVentures sightseeing offroad tour on Brač island. Brač is the island of olive groves and a natural phenomena Golden Horn. Tennis championship and worldwide appreciated limestone quarries. The highest of all Croatian islands and a lot of offroad. 40kms in length and 12kms in average width, but the word is there is around 200kms of offroads….",
     "blocks": [
+      {
+        "type": "embed",
+        "src": "https://www.youtube.com/embed/0uqq5zigyqA"
+      },
       {
         "type": "p",
         "text": "@Funmoto-ADVentures sightseeing offroad tour on Brač island."
@@ -802,7 +1199,7 @@ export const journalPosts: JournalPost[] = [
       },
       {
         "type": "img",
-        "src": "https://funmoto-adventures.com/wp-content/uploads/2023/03/Majstorska-508x1024.jpg"
+        "src": "https://funmoto-adventures.com/wp-content/uploads/2023/03/Majstorska.jpg"
       },
       {
         "type": "p",
@@ -866,7 +1263,7 @@ export const journalPosts: JournalPost[] = [
       },
       {
         "type": "img",
-        "src": "https://funmoto-adventures.com/wp-content/uploads/2023/03/Karolina-548x1024.jpg"
+        "src": "https://funmoto-adventures.com/wp-content/uploads/2023/03/Karolina.jpg"
       },
       {
         "type": "h2",
@@ -898,7 +1295,7 @@ export const journalPosts: JournalPost[] = [
       },
       {
         "type": "img",
-        "src": "https://funmoto-adventures.com/wp-content/uploads/2023/03/Jozefina-506x1024.jpg"
+        "src": "https://funmoto-adventures.com/wp-content/uploads/2023/03/Jozefina.jpg"
       },
       {
         "type": "p",
@@ -998,10 +1395,6 @@ export const journalPosts: JournalPost[] = [
           "The best time to ride TET is spring, summer, autumn. Bear in mind that spring and autumn season can be shifty with the weather so pay attention to the forecast before you decide to ride.",
           "It’s illegal to wild camp, but in practice it’s allowed if you do not bother others, leave litter or light a fire. The coastline is very arid so lighting a fire is strictly forbidden while camping. Private land is not always fenced, so be careful where you set the camp for the night."
         ]
-      },
-      {
-        "type": "img",
-        "src": "https://funmoto-adventures.com/wp-content/uploads/2023/03/tet-croatia-funmoto-adventures-1-1024x576.jpeg"
       }
     ]
   },
@@ -1038,7 +1431,7 @@ export const journalPosts: JournalPost[] = [
       },
       {
         "type": "img",
-        "src": "https://funmoto-adventures.com/wp-content/uploads/2023/03/old-roads-croatia-austro-hungarian-funmoto-adventures-enduro-motorcycle-tours-omis-gigapixel-standard-scale-4_00x-1024x576.jpeg"
+        "src": "https://funmoto-adventures.com/wp-content/uploads/2023/03/old-roads-croatia-austro-hungarian-funmoto-adventures-enduro-motorcycle-tours-omis-gigapixel-standard-scale-4_00x.jpeg"
       }
     ]
   },
@@ -1103,7 +1496,7 @@ export const journalPosts: JournalPost[] = [
       },
       {
         "type": "img",
-        "src": "https://funmoto-adventures.com/wp-content/uploads/2023/03/peljeski-most-1024x683.jpg"
+        "src": "https://funmoto-adventures.com/wp-content/uploads/2023/03/peljeski-most.jpg"
       }
     ]
   },
@@ -1132,11 +1525,11 @@ export const journalPosts: JournalPost[] = [
       },
       {
         "type": "img",
-        "src": "https://funmoto-adventures.com/wp-content/uploads/2023/03/Funmoto-ADVentures-Honda-FMX650-Biokovo-mountain-road-1024x576.jpeg"
+        "src": "https://funmoto-adventures.com/wp-content/uploads/2023/03/Funmoto-ADVentures-Honda-FMX650-Biokovo-mountain-road.jpeg"
       },
       {
         "type": "img",
-        "src": "https://funmoto-adventures.com/wp-content/uploads/2023/03/o_18051856_1024-1024x576.jpg"
+        "src": "https://funmoto-adventures.com/wp-content/uploads/2023/03/o_18051856_1024.jpg"
       },
       {
         "type": "p",
@@ -1242,15 +1635,15 @@ export const journalPosts: JournalPost[] = [
       },
       {
         "type": "img",
-        "src": "https://funmoto-adventures.com/wp-content/uploads/2022/04/Funmoto-ADVentures-motorcycle-tours-and-rental-vis-island-boat-1024x576.jpeg"
+        "src": "https://funmoto-adventures.com/wp-content/uploads/2022/04/Funmoto-ADVentures-motorcycle-tours-and-rental-vis-island-boat.jpeg"
       },
       {
         "type": "img",
-        "src": "https://funmoto-adventures.com/wp-content/uploads/2022/04/Funmoto-ADVentures-motorcycle-tours-and-rental-vis-island-srebrna-beach-1024x576.jpg"
+        "src": "https://funmoto-adventures.com/wp-content/uploads/2022/04/Funmoto-ADVentures-motorcycle-tours-and-rental-vis-island-srebrna-beach.jpg"
       },
       {
         "type": "img",
-        "src": "https://funmoto-adventures.com/wp-content/uploads/2022/04/Funmoto-ADVentures-motorcycle-tours-and-rental-vis-island-komiza-1024x576.jpeg"
+        "src": "https://funmoto-adventures.com/wp-content/uploads/2022/04/Funmoto-ADVentures-motorcycle-tours-and-rental-vis-island-komiza.jpeg"
       },
       {
         "type": "p",
@@ -1266,11 +1659,11 @@ export const journalPosts: JournalPost[] = [
       },
       {
         "type": "img",
-        "src": "https://funmoto-adventures.com/wp-content/uploads/2022/04/Funmoto-ADVentures-motorcycle-tours-and-rental-vis-island-komiza-houses-1024x768.jpeg"
+        "src": "https://funmoto-adventures.com/wp-content/uploads/2022/04/Funmoto-ADVentures-motorcycle-tours-and-rental-vis-island-komiza-houses.jpeg"
       },
       {
         "type": "img",
-        "src": "https://funmoto-adventures.com/wp-content/uploads/2022/04/Funmoto-ADVentures-motorcycle-tours-and-rental-vis-island-komiza-window-view-1024x765.jpeg"
+        "src": "https://funmoto-adventures.com/wp-content/uploads/2022/04/Funmoto-ADVentures-motorcycle-tours-and-rental-vis-island-komiza-window-view.jpeg"
       },
       {
         "type": "p",
@@ -1286,7 +1679,7 @@ export const journalPosts: JournalPost[] = [
       },
       {
         "type": "img",
-        "src": "https://funmoto-adventures.com/wp-content/uploads/2022/04/Funmoto-ADVentures-motorcycle-tours-and-rental-vis-island-arthemidas-head-statue-725x1024.jpeg"
+        "src": "https://funmoto-adventures.com/wp-content/uploads/2022/04/Funmoto-ADVentures-motorcycle-tours-and-rental-vis-island-arthemidas-head-statue.jpeg"
       },
       {
         "type": "p",
@@ -1298,7 +1691,7 @@ export const journalPosts: JournalPost[] = [
       },
       {
         "type": "img",
-        "src": "https://funmoto-adventures.com/wp-content/uploads/2022/04/Funmoto-ADVentures-motorcycle-tours-and-rental-vis-island-stupisce-military-station-1024x576.jpg"
+        "src": "https://funmoto-adventures.com/wp-content/uploads/2022/04/Funmoto-ADVentures-motorcycle-tours-and-rental-vis-island-stupisce-military-station.jpg"
       },
       {
         "type": "p",
@@ -1322,15 +1715,15 @@ export const journalPosts: JournalPost[] = [
       },
       {
         "type": "img",
-        "src": "https://funmoto-adventures.com/wp-content/uploads/2022/03/IMG_20200611_131431-1024x576.jpg"
+        "src": "https://funmoto-adventures.com/wp-content/uploads/2022/03/IMG_20200611_131431.jpg"
       },
       {
         "type": "img",
-        "src": "https://funmoto-adventures.com/wp-content/uploads/2022/04/Funmoto-ADVentures-motorcycle-tours-and-rental-vis-island-bisevo-1024x576.jpeg"
+        "src": "https://funmoto-adventures.com/wp-content/uploads/2022/04/Funmoto-ADVentures-motorcycle-tours-and-rental-vis-island-bisevo.jpeg"
       },
       {
         "type": "img",
-        "src": "https://funmoto-adventures.com/wp-content/uploads/2022/04/Funmoto-ADVentures-motorcycle-tours-and-rental-vis-island-komiza-beach-1024x576.jpeg"
+        "src": "https://funmoto-adventures.com/wp-content/uploads/2022/04/Funmoto-ADVentures-motorcycle-tours-and-rental-vis-island-komiza-beach.jpeg"
       },
       {
         "type": "p",
@@ -1350,27 +1743,27 @@ export const journalPosts: JournalPost[] = [
       },
       {
         "type": "img",
-        "src": "https://funmoto-adventures.com/wp-content/uploads/2022/04/Funmoto-ADVentures-motorcycle-tours-and-rental-vis-island-submarine-tunnel-1024x576.jpeg"
+        "src": "https://funmoto-adventures.com/wp-content/uploads/2022/04/Funmoto-ADVentures-motorcycle-tours-and-rental-vis-island-submarine-tunnel.jpeg"
       },
       {
         "type": "img",
-        "src": "https://funmoto-adventures.com/wp-content/uploads/2022/04/Funmoto-ADVentures-motorcycle-tours-and-rental-vis-island-stupisce-military-stations-1024x576.jpg"
+        "src": "https://funmoto-adventures.com/wp-content/uploads/2022/04/Funmoto-ADVentures-motorcycle-tours-and-rental-vis-island-stupisce-military-stations.jpg"
       },
       {
         "type": "img",
-        "src": "https://funmoto-adventures.com/wp-content/uploads/2022/04/Funmoto-ADVentures-motorcycle-tours-and-rental-vis-island-stupisce-military-vehicle-shelter-1024x576.jpg"
+        "src": "https://funmoto-adventures.com/wp-content/uploads/2022/04/Funmoto-ADVentures-motorcycle-tours-and-rental-vis-island-stupisce-military-vehicle-shelter.jpg"
       },
       {
         "type": "img",
-        "src": "https://funmoto-adventures.com/wp-content/uploads/2022/03/IMG_20200610_175120-1024x576.jpg"
+        "src": "https://funmoto-adventures.com/wp-content/uploads/2022/03/IMG_20200610_175120.jpg"
       },
       {
         "type": "img",
-        "src": "https://funmoto-adventures.com/wp-content/uploads/2022/04/Funmoto-ADVentures-motorcycle-tours-and-rental-vis-island-1024x576.jpeg"
+        "src": "https://funmoto-adventures.com/wp-content/uploads/2022/04/Funmoto-ADVentures-motorcycle-tours-and-rental-vis-island.jpeg"
       },
       {
         "type": "img",
-        "src": "https://funmoto-adventures.com/wp-content/uploads/2022/04/Funmoto-ADVentures-motorcycle-tours-and-rental-vis-island-military-tour-1-1024x576.jpeg"
+        "src": "https://funmoto-adventures.com/wp-content/uploads/2022/04/Funmoto-ADVentures-motorcycle-tours-and-rental-vis-island-military-tour-1.jpeg"
       },
       {
         "type": "p",
@@ -1398,15 +1791,15 @@ export const journalPosts: JournalPost[] = [
       },
       {
         "type": "img",
-        "src": "https://funmoto-adventures.com/wp-content/uploads/2022/04/Funmoto-ADVentures-motorcycle-tours-and-rental-vis-island-vis-1024x576.jpg"
+        "src": "https://funmoto-adventures.com/wp-content/uploads/2022/04/Funmoto-ADVentures-motorcycle-tours-and-rental-vis-island-vis.jpg"
       },
       {
         "type": "img",
-        "src": "https://funmoto-adventures.com/wp-content/uploads/2022/03/20230228_134914-1024x576.jpg"
+        "src": "https://funmoto-adventures.com/wp-content/uploads/2022/03/20230228_134914.jpg"
       },
       {
         "type": "img",
-        "src": "https://funmoto-adventures.com/wp-content/uploads/2022/04/Funmoto-ADVentures-motorcycle-tours-and-rental-vis-island-komiza-riva-1024x576.jpeg"
+        "src": "https://funmoto-adventures.com/wp-content/uploads/2022/04/Funmoto-ADVentures-motorcycle-tours-and-rental-vis-island-komiza-riva.jpeg"
       },
       {
         "type": "p",
@@ -1422,7 +1815,7 @@ export const journalPosts: JournalPost[] = [
       },
       {
         "type": "img",
-        "src": "https://funmoto-adventures.com/wp-content/uploads/2022/04/Funmoto-ADVentures-motorcycle-tours-and-rental-vis-island-wineyard-1024x576.jpg"
+        "src": "https://funmoto-adventures.com/wp-content/uploads/2022/04/Funmoto-ADVentures-motorcycle-tours-and-rental-vis-island-wineyard.jpg"
       },
       {
         "type": "img",
@@ -1430,7 +1823,11 @@ export const journalPosts: JournalPost[] = [
       },
       {
         "type": "img",
-        "src": "https://funmoto-adventures.com/wp-content/uploads/2022/04/Funmoto-ADVentures-motorcycle-tours-and-rental-vis-island-komiza-view-1024x576.jpg"
+        "src": "https://funmoto-adventures.com/wp-content/uploads/2022/04/Funmoto-ADVentures-motorcycle-tours-and-rental-vis-island-komiza-view.jpg"
+      },
+      {
+        "type": "embed",
+        "src": "https://www.youtube.com/embed/xF4o0TfLT24"
       }
     ]
   },
