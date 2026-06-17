@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import heroImg from "@/assets/hero-rider.jpg";
 import tunnelImg from "@/assets/tunnel.jpg";
-import andreaImg from "@/assets/andrea.jpg";
+import andreaImg from "@/assets/hoodie-design.png.asset.json";
 import ferryImg from "@/assets/ferry.jpg";
 import konobaImg from "@/assets/konoba.jpg";
 import stillImg from "@/assets/stilllife.jpg";
