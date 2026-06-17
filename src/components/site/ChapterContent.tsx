@@ -13,10 +13,14 @@ export type Chapter = {
 function toEmbed(url: string) {
   const yt = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([\w-]{6,})/);
   if (yt) return `https://www.youtube.com/embed/${yt[1]}`;
+  const vimeo = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+  if (vimeo) return `https://player.vimeo.com/video/${vimeo[1]}`;
   return url;
 }
 
-const isYouTube = (url: string) => /youtube\.com|youtu\.be/.test(url);
+// An uploaded video file (served from our storage / ends in a video extension)
+// should play inline; anything else is treated as an external embed link.
+const isUploadedVideoFile = (url: string) => /\.(mp4|webm|ogg|mov|m4v)(\?|$)/i.test(url);
 
 function BodyText({ body }: { body: string }) {
   const blocks = body.split(/\n{2,}/).map((b) => b.trim()).filter(Boolean);
@@ -60,10 +64,10 @@ function MediaBlock({ media }: { media: ChapterMedia[] }) {
     <>
       {videos.map((v, i) => (
         <div key={`v${i}`} className="my-10 aspect-video overflow-hidden rounded-2xl border border-border">
-          {isYouTube(v.url) ? (
-            <iframe src={toEmbed(v.url)} title={v.caption ?? `video-${i}`} className="h-full w-full" allowFullScreen loading="lazy" />
-          ) : (
+          {isUploadedVideoFile(v.url) ? (
             <video src={v.url} controls className="h-full w-full" preload="metadata" />
+          ) : (
+            <iframe src={toEmbed(v.url)} title={v.caption ?? `video-${i}`} className="h-full w-full" allowFullScreen loading="lazy" />
           )}
         </div>
       ))}
