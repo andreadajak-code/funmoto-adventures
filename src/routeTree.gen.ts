@@ -37,6 +37,7 @@ import { Route as AuthenticatedAdminBikesIndexRouteImport } from './routes/_auth
 import { Route as ApiPublicWebhooksStripeRouteImport } from './routes/api/public/webhooks/stripe'
 import { Route as AuthenticatedAdminToursIdRouteImport } from './routes/_authenticated.admin.tours.$id'
 import { Route as AuthenticatedAdminPagesSlugRouteImport } from './routes/_authenticated.admin.pages.$slug'
+import { Route as AuthenticatedAdminJournalIdRouteImport } from './routes/_authenticated.admin.journal.$id'
 import { Route as AuthenticatedAdminBikesIdRouteImport } from './routes/_authenticated.admin.bikes.$id'
 
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -187,6 +188,12 @@ const AuthenticatedAdminPagesSlugRoute =
     path: '/pages/$slug',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminJournalIdRoute =
+  AuthenticatedAdminJournalIdRouteImport.update({
+    id: '/journal/$id',
+    path: '/journal/$id',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminBikesIdRoute =
   AuthenticatedAdminBikesIdRouteImport.update({
     id: '/bikes/$id',
@@ -216,6 +223,7 @@ export interface FileRoutesByFullPath {
   '/book/pending/$code': typeof BookPendingCodeRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/admin/bikes/$id': typeof AuthenticatedAdminBikesIdRoute
+  '/admin/journal/$id': typeof AuthenticatedAdminJournalIdRoute
   '/admin/pages/$slug': typeof AuthenticatedAdminPagesSlugRoute
   '/admin/tours/$id': typeof AuthenticatedAdminToursIdRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
@@ -245,6 +253,7 @@ export interface FileRoutesByTo {
   '/book/pending/$code': typeof BookPendingCodeRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/admin/bikes/$id': typeof AuthenticatedAdminBikesIdRoute
+  '/admin/journal/$id': typeof AuthenticatedAdminJournalIdRoute
   '/admin/pages/$slug': typeof AuthenticatedAdminPagesSlugRoute
   '/admin/tours/$id': typeof AuthenticatedAdminToursIdRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
@@ -277,6 +286,7 @@ export interface FileRoutesById {
   '/book/pending/$code': typeof BookPendingCodeRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/admin/bikes/$id': typeof AuthenticatedAdminBikesIdRoute
+  '/_authenticated/admin/journal/$id': typeof AuthenticatedAdminJournalIdRoute
   '/_authenticated/admin/pages/$slug': typeof AuthenticatedAdminPagesSlugRoute
   '/_authenticated/admin/tours/$id': typeof AuthenticatedAdminToursIdRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
@@ -309,6 +319,7 @@ export interface FileRouteTypes {
     | '/book/pending/$code'
     | '/admin/'
     | '/admin/bikes/$id'
+    | '/admin/journal/$id'
     | '/admin/pages/$slug'
     | '/admin/tours/$id'
     | '/api/public/webhooks/stripe'
@@ -338,6 +349,7 @@ export interface FileRouteTypes {
     | '/book/pending/$code'
     | '/admin'
     | '/admin/bikes/$id'
+    | '/admin/journal/$id'
     | '/admin/pages/$slug'
     | '/admin/tours/$id'
     | '/api/public/webhooks/stripe'
@@ -369,6 +381,7 @@ export interface FileRouteTypes {
     | '/book/pending/$code'
     | '/_authenticated/admin/'
     | '/_authenticated/admin/bikes/$id'
+    | '/_authenticated/admin/journal/$id'
     | '/_authenticated/admin/pages/$slug'
     | '/_authenticated/admin/tours/$id'
     | '/api/public/webhooks/stripe'
@@ -595,6 +608,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminPagesSlugRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/journal/$id': {
+      id: '/_authenticated/admin/journal/$id'
+      path: '/journal/$id'
+      fullPath: '/admin/journal/$id'
+      preLoaderRoute: typeof AuthenticatedAdminJournalIdRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/bikes/$id': {
       id: '/_authenticated/admin/bikes/$id'
       path: '/bikes/$id'
@@ -612,6 +632,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminSettingsRoute: typeof AuthenticatedAdminSettingsRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedAdminBikesIdRoute: typeof AuthenticatedAdminBikesIdRoute
+  AuthenticatedAdminJournalIdRoute: typeof AuthenticatedAdminJournalIdRoute
   AuthenticatedAdminPagesSlugRoute: typeof AuthenticatedAdminPagesSlugRoute
   AuthenticatedAdminToursIdRoute: typeof AuthenticatedAdminToursIdRoute
   AuthenticatedAdminBikesIndexRoute: typeof AuthenticatedAdminBikesIndexRoute
@@ -627,6 +648,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminSettingsRoute: AuthenticatedAdminSettingsRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   AuthenticatedAdminBikesIdRoute: AuthenticatedAdminBikesIdRoute,
+  AuthenticatedAdminJournalIdRoute: AuthenticatedAdminJournalIdRoute,
   AuthenticatedAdminPagesSlugRoute: AuthenticatedAdminPagesSlugRoute,
   AuthenticatedAdminToursIdRoute: AuthenticatedAdminToursIdRoute,
   AuthenticatedAdminBikesIndexRoute: AuthenticatedAdminBikesIndexRoute,
