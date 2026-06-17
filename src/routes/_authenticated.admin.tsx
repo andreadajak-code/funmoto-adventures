@@ -87,6 +87,7 @@ function AdminLayout() {
 
   return (
     <div className="min-h-[100dvh] bg-muted/30">
+      <InstallPrompt />
       {/* ===== Desktop sidebar (md+) ===== */}
       <aside className="hidden md:flex md:flex-col md:fixed md:inset-y-0 md:left-0 md:w-60 border-r bg-background z-30">
         <div className="flex h-16 items-center px-6 border-b">
