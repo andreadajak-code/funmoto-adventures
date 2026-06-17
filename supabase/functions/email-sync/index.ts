@@ -5,14 +5,7 @@ import { MAIL, adminClient, authorize, jsonHeaders, mailPassword } from "../_sha
 // Pull new messages from the IMAP INBOX into the `emails` table.
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
-  if (!authorize(req)) {
-    console.log("AUTH FAIL", {
-      hasHeader: !!req.headers.get("x-internal-secret"),
-      hasKey: !!Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"),
-      match: req.headers.get("x-internal-secret") === Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"),
-    });
-    return new Response("Unauthorized", { status: 401 });
-  }
+  if (!authorize(req)) return new Response("Unauthorized", { status: 401 });
 
   const supabase = adminClient();
   const client = new ImapClient(MAIL.imapHost, MAIL.imapPort, MAIL.address, mailPassword());
