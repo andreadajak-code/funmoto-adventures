@@ -11,16 +11,17 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as LoginRouteImport } from './routes/login'
-import { Route as JournalRouteImport } from './routes/journal'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ToursIndexRouteImport } from './routes/tours.index'
 import { Route as RentIndexRouteImport } from './routes/rent.index'
+import { Route as JournalIndexRouteImport } from './routes/journal.index'
 import { Route as BookIndexRouteImport } from './routes/book.index'
 import { Route as ToursTourIdRouteImport } from './routes/tours.$tourId'
 import { Route as RentBikeSlugRouteImport } from './routes/rent.$bikeSlug'
+import { Route as JournalSlugRouteImport } from './routes/journal.$slug'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated.admin'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated.admin.index'
 import { Route as BookPendingCodeRouteImport } from './routes/book.pending.$code'
@@ -45,11 +46,6 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const JournalRoute = JournalRouteImport.update({
-  id: '/journal',
-  path: '/journal',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -81,6 +77,11 @@ const RentIndexRoute = RentIndexRouteImport.update({
   path: '/rent/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const JournalIndexRoute = JournalIndexRouteImport.update({
+  id: '/journal/',
+  path: '/journal/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BookIndexRoute = BookIndexRouteImport.update({
   id: '/book/',
   path: '/book/',
@@ -94,6 +95,11 @@ const ToursTourIdRoute = ToursTourIdRouteImport.update({
 const RentBikeSlugRoute = RentBikeSlugRouteImport.update({
   id: '/rent/$bikeSlug',
   path: '/rent/$bikeSlug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JournalSlugRoute = JournalSlugRouteImport.update({
+  id: '/journal/$slug',
+  path: '/journal/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
@@ -185,13 +191,14 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/contact': typeof ContactRoute
-  '/journal': typeof JournalRoute
   '/login': typeof LoginRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
+  '/journal/$slug': typeof JournalSlugRoute
   '/rent/$bikeSlug': typeof RentBikeSlugRoute
   '/tours/$tourId': typeof ToursTourIdRoute
   '/book/': typeof BookIndexRoute
+  '/journal/': typeof JournalIndexRoute
   '/rent/': typeof RentIndexRoute
   '/tours/': typeof ToursIndexRoute
   '/admin/bookings': typeof AuthenticatedAdminBookingsRoute
@@ -213,12 +220,13 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/contact': typeof ContactRoute
-  '/journal': typeof JournalRoute
   '/login': typeof LoginRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/journal/$slug': typeof JournalSlugRoute
   '/rent/$bikeSlug': typeof RentBikeSlugRoute
   '/tours/$tourId': typeof ToursTourIdRoute
   '/book': typeof BookIndexRoute
+  '/journal': typeof JournalIndexRoute
   '/rent': typeof RentIndexRoute
   '/tours': typeof ToursIndexRoute
   '/admin/bookings': typeof AuthenticatedAdminBookingsRoute
@@ -242,13 +250,14 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/about': typeof AboutRoute
   '/contact': typeof ContactRoute
-  '/journal': typeof JournalRoute
   '/login': typeof LoginRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
+  '/journal/$slug': typeof JournalSlugRoute
   '/rent/$bikeSlug': typeof RentBikeSlugRoute
   '/tours/$tourId': typeof ToursTourIdRoute
   '/book/': typeof BookIndexRoute
+  '/journal/': typeof JournalIndexRoute
   '/rent/': typeof RentIndexRoute
   '/tours/': typeof ToursIndexRoute
   '/_authenticated/admin/bookings': typeof AuthenticatedAdminBookingsRoute
@@ -272,13 +281,14 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/contact'
-    | '/journal'
     | '/login'
     | '/sitemap.xml'
     | '/admin'
+    | '/journal/$slug'
     | '/rent/$bikeSlug'
     | '/tours/$tourId'
     | '/book/'
+    | '/journal/'
     | '/rent/'
     | '/tours/'
     | '/admin/bookings'
@@ -300,12 +310,13 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/contact'
-    | '/journal'
     | '/login'
     | '/sitemap.xml'
+    | '/journal/$slug'
     | '/rent/$bikeSlug'
     | '/tours/$tourId'
     | '/book'
+    | '/journal'
     | '/rent'
     | '/tours'
     | '/admin/bookings'
@@ -328,13 +339,14 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/about'
     | '/contact'
-    | '/journal'
     | '/login'
     | '/sitemap.xml'
     | '/_authenticated/admin'
+    | '/journal/$slug'
     | '/rent/$bikeSlug'
     | '/tours/$tourId'
     | '/book/'
+    | '/journal/'
     | '/rent/'
     | '/tours/'
     | '/_authenticated/admin/bookings'
@@ -358,12 +370,13 @@ export interface RootRouteChildren {
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   AboutRoute: typeof AboutRoute
   ContactRoute: typeof ContactRoute
-  JournalRoute: typeof JournalRoute
   LoginRoute: typeof LoginRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  JournalSlugRoute: typeof JournalSlugRoute
   RentBikeSlugRoute: typeof RentBikeSlugRoute
   ToursTourIdRoute: typeof ToursTourIdRoute
   BookIndexRoute: typeof BookIndexRoute
+  JournalIndexRoute: typeof JournalIndexRoute
   RentIndexRoute: typeof RentIndexRoute
   ToursIndexRoute: typeof ToursIndexRoute
   BookConfirmedCodeRoute: typeof BookConfirmedCodeRoute
@@ -385,13 +398,6 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/journal': {
-      id: '/journal'
-      path: '/journal'
-      fullPath: '/journal'
-      preLoaderRoute: typeof JournalRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -436,6 +442,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RentIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/journal/': {
+      id: '/journal/'
+      path: '/journal'
+      fullPath: '/journal/'
+      preLoaderRoute: typeof JournalIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/book/': {
       id: '/book/'
       path: '/book'
@@ -455,6 +468,13 @@ declare module '@tanstack/react-router' {
       path: '/rent/$bikeSlug'
       fullPath: '/rent/$bikeSlug'
       preLoaderRoute: typeof RentBikeSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/journal/$slug': {
+      id: '/journal/$slug'
+      path: '/journal/$slug'
+      fullPath: '/journal/$slug'
+      preLoaderRoute: typeof JournalSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin': {
@@ -613,12 +633,13 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   AboutRoute: AboutRoute,
   ContactRoute: ContactRoute,
-  JournalRoute: JournalRoute,
   LoginRoute: LoginRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  JournalSlugRoute: JournalSlugRoute,
   RentBikeSlugRoute: RentBikeSlugRoute,
   ToursTourIdRoute: ToursTourIdRoute,
   BookIndexRoute: BookIndexRoute,
+  JournalIndexRoute: JournalIndexRoute,
   RentIndexRoute: RentIndexRoute,
   ToursIndexRoute: ToursIndexRoute,
   BookConfirmedCodeRoute: BookConfirmedCodeRoute,
