@@ -58,7 +58,7 @@ function About() {
 
       <section className="container-x grid items-start gap-12 py-16 md:py-24 lg:grid-cols-12">
         <div className="lg:col-span-7">
-          <img src={andrea} alt="Andrea, founder of Funmoto ADVentures, in her Split workshop" loading="lazy" className="w-full rounded-3xl object-cover cinematic-img aspect-[4/5]" />
+          <img src={andrea} alt="Andrea, founder of Funmoto ADVentures, in her Split workshop" loading="lazy" className="w-full rounded-3xl object-contain cinematic-img" />
         </div>
         <div className="lg:col-span-5 lg:sticky lg:top-28">
           <p className="eyebrow">{c("founder_name", "Andrea")} · {c("founder_role", "founder & lead guide")}</p>
