@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getJournalAdmin, saveJournalAdmin, polishChapterAi } from "@/lib/admin.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,8 +11,7 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ChapterContent, type Chapter } from "@/components/site/ChapterContent";
 import { ImageUploadField, uploadMedia } from "@/components/admin/media-upload";
-import { ArrowLeft, ArrowUp, ArrowDown, Plus, Trash2, Sparkles, Image as ImageIcon, Video, Link2, Eye, Upload, Loader2, Youtube } from "lucide-react";
-import { useRef } from "react";
+import { ArrowLeft, ArrowUp, ArrowDown, Plus, Trash2, Sparkles, Image as ImageIcon, Video, Link2, Eye, Loader2, Youtube } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/admin/journal/$id")({
