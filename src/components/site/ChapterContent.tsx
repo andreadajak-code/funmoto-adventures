@@ -16,6 +16,8 @@ function toEmbed(url: string) {
   return url;
 }
 
+const isYouTube = (url: string) => /youtube\.com|youtu\.be/.test(url);
+
 function BodyText({ body }: { body: string }) {
   const blocks = body.split(/\n{2,}/).map((b) => b.trim()).filter(Boolean);
   return (
@@ -58,7 +60,11 @@ function MediaBlock({ media }: { media: ChapterMedia[] }) {
     <>
       {videos.map((v, i) => (
         <div key={`v${i}`} className="my-10 aspect-video overflow-hidden rounded-2xl border border-border">
-          <iframe src={toEmbed(v.url)} title={v.caption ?? `video-${i}`} className="h-full w-full" allowFullScreen loading="lazy" />
+          {isYouTube(v.url) ? (
+            <iframe src={toEmbed(v.url)} title={v.caption ?? `video-${i}`} className="h-full w-full" allowFullScreen loading="lazy" />
+          ) : (
+            <video src={v.url} controls className="h-full w-full" preload="metadata" />
+          )}
         </div>
       ))}
       {images.length === 1 && (

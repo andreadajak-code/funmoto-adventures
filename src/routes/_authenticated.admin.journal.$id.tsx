@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getJournalAdmin, saveJournalAdmin, polishChapterAi } from "@/lib/admin.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,7 +10,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ChapterContent, type Chapter } from "@/components/site/ChapterContent";
-import { ArrowLeft, ArrowUp, ArrowDown, Plus, Trash2, Sparkles, Image as ImageIcon, Video, Link2, Eye } from "lucide-react";
+import { ImageUploadField, uploadMedia } from "@/components/admin/media-upload";
+import { ArrowLeft, ArrowUp, ArrowDown, Plus, Trash2, Sparkles, Image as ImageIcon, Video, Link2, Eye, Loader2, Youtube } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/admin/journal/$id")({
@@ -165,8 +166,8 @@ function JournalEditor() {
               </div>
             </div>
             <div className="space-y-2">
-              <Label>Cover image URL</Label>
-              <Input value={form.cover_url} onChange={(e) => set("cover_url", e.target.value)} placeholder="https://…" />
+              <Label>Cover image</Label>
+              <ImageUploadField value={form.cover_url} onChange={(v) => set("cover_url", v)} label="Cover" />
             </div>
             <div className="space-y-2">
               <Label>Excerpt</Label>
@@ -177,7 +178,8 @@ function JournalEditor() {
               <div className="mt-3 space-y-3">
                 <Input value={form.seo_title} onChange={(e) => set("seo_title", e.target.value)} placeholder="SEO title" />
                 <Textarea rows={2} value={form.seo_description} onChange={(e) => set("seo_description", e.target.value)} placeholder="SEO description" />
-                <Input value={form.og_image_url} onChange={(e) => set("og_image_url", e.target.value)} placeholder="Social share image URL" />
+                <Label className="text-xs text-muted-foreground">Social share image</Label>
+                <ImageUploadField value={form.og_image_url} onChange={(v) => set("og_image_url", v)} label="Social share" />
               </div>
             </details>
           </div>
@@ -214,34 +216,7 @@ function JournalEditor() {
                   </div>
 
                   {/* Media */}
-                  <div className="rounded-lg border border-dashed border-border p-3">
-                    <div className="mb-2 flex items-center justify-between">
-                      <span className="text-sm font-medium">Media</span>
-                      <div className="flex gap-2">
-                        <Button size="sm" variant="ghost" onClick={() => updateCh(i, { media: [...ch.media, { type: "image", url: "", caption: "" }] })}>
-                          <ImageIcon className="size-4 mr-1" /> Image
-                        </Button>
-                        <Button size="sm" variant="ghost" onClick={() => updateCh(i, { media: [...ch.media, { type: "video", url: "", caption: "" }] })}>
-                          <Video className="size-4 mr-1" /> Video
-                        </Button>
-                      </div>
-                    </div>
-                    {ch.media.length === 0 && <p className="text-xs text-muted-foreground">Add images (2+ become a gallery) or a YouTube link for video.</p>}
-                    <div className="space-y-2">
-                      {ch.media.map((m, mi) => (
-                        <div key={mi} className="flex items-center gap-2">
-                          <span className="flex size-8 flex-none items-center justify-center rounded bg-muted text-muted-foreground">
-                            {m.type === "video" ? <Video className="size-4" /> : <ImageIcon className="size-4" />}
-                          </span>
-                          <Input className="flex-1" placeholder={m.type === "video" ? "YouTube URL" : "Image URL"} value={m.url}
-                            onChange={(e) => updateCh(i, { media: ch.media.map((x, j) => (j === mi ? { ...x, url: e.target.value } : x)) })} />
-                          <Button size="icon" variant="ghost" className="size-8" onClick={() => updateCh(i, { media: ch.media.filter((_, j) => j !== mi) })}>
-                            <Trash2 className="size-4 text-destructive" />
-                          </Button>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
+                  <ChapterMediaEditor media={ch.media} onChange={(media) => updateCh(i, { media })} />
 
                   {/* Links */}
                   <div className="rounded-lg border border-dashed border-border p-3">
@@ -272,6 +247,99 @@ function JournalEditor() {
           </div>
         </>
       )}
+    </div>
+  );
+}
+
+const isYouTube = (url: string) => /youtube\.com|youtu\.be/.test(url);
+
+function ChapterMediaEditor({
+  media,
+  onChange,
+}: {
+  media: MediaItem[];
+  onChange: (media: MediaItem[]) => void;
+}) {
+  const imgRef = useRef<HTMLInputElement>(null);
+  const vidRef = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function uploadFiles(files: FileList | null, type: "image" | "video") {
+    if (!files || files.length === 0) return;
+    setBusy(true);
+    try {
+      const uploaded: MediaItem[] = [];
+      for (const file of Array.from(files)) {
+        const url = await uploadMedia(file);
+        uploaded.push({ type, url, caption: "" });
+      }
+      onChange([...media, ...uploaded]);
+      toast.success(`${uploaded.length} file${uploaded.length > 1 ? "s" : ""} uploaded`);
+    } catch (e: any) {
+      toast.error(e?.message ?? "Upload failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const update = (idx: number, patch: Partial<MediaItem>) =>
+    onChange(media.map((m, j) => (j === idx ? { ...m, ...patch } : m)));
+  const remove = (idx: number) => onChange(media.filter((_, j) => j !== idx));
+  const addYouTube = () => onChange([...media, { type: "video", url: "", caption: "" }]);
+
+  return (
+    <div className="rounded-lg border border-dashed border-border p-3">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <span className="text-sm font-medium">Media</span>
+        <div className="flex flex-wrap gap-2">
+          <input ref={imgRef} type="file" accept="image/*" multiple className="hidden"
+            onChange={(e) => { uploadFiles(e.target.files, "image"); e.target.value = ""; }} />
+          <input ref={vidRef} type="file" accept="video/*" className="hidden"
+            onChange={(e) => { uploadFiles(e.target.files, "video"); e.target.value = ""; }} />
+          <Button size="sm" variant="ghost" disabled={busy} onClick={() => imgRef.current?.click()}>
+            {busy ? <Loader2 className="size-4 mr-1 animate-spin" /> : <ImageIcon className="size-4 mr-1" />} Images
+          </Button>
+          <Button size="sm" variant="ghost" disabled={busy} onClick={() => vidRef.current?.click()}>
+            <Video className="size-4 mr-1" /> Video
+          </Button>
+          <Button size="sm" variant="ghost" onClick={addYouTube}>
+            <Youtube className="size-4 mr-1" /> YouTube
+          </Button>
+        </div>
+      </div>
+      {media.length === 0 && (
+        <p className="text-xs text-muted-foreground">Upload images (2+ become a gallery), upload a video file, or embed a YouTube link.</p>
+      )}
+      <div className="space-y-2">
+        {media.map((m, mi) => (
+          <div key={mi} className="flex items-center gap-2">
+            <span className="flex size-12 flex-none items-center justify-center overflow-hidden rounded bg-muted text-muted-foreground">
+              {m.type === "image" && m.url ? (
+                <img src={m.url} alt="" className="size-12 object-cover" />
+              ) : m.type === "video" ? (
+                <Video className="size-4" />
+              ) : (
+                <ImageIcon className="size-4" />
+              )}
+            </span>
+            <div className="flex-1 space-y-1">
+              {m.type === "video" && !m.url ? (
+                <Input placeholder="Paste YouTube URL" value={m.url}
+                  onChange={(e) => update(mi, { url: e.target.value })} />
+              ) : m.type === "video" && isYouTube(m.url) ? (
+                <Input value={m.url} onChange={(e) => update(mi, { url: e.target.value })} />
+              ) : (
+                <p className="truncate text-xs text-muted-foreground">{m.type === "video" ? "Uploaded video" : "Uploaded image"}</p>
+              )}
+              <Input className="h-8 text-xs" placeholder="Caption (optional)" value={m.caption ?? ""}
+                onChange={(e) => update(mi, { caption: e.target.value })} />
+            </div>
+            <Button size="icon" variant="ghost" className="size-8" onClick={() => remove(mi)}>
+              <Trash2 className="size-4 text-destructive" />
+            </Button>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
