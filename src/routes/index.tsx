@@ -302,8 +302,8 @@ function Founder({ content }: { content: Record<string, string> }) {
       <div className="container-x relative grid items-center gap-12 py-24 md:py-32 lg:grid-cols-12 lg:gap-16">
         <div className="relative lg:col-span-6">
           <img
-            src={andreaImg}
-            alt="Andrea, founder and lead guide of Funmoto ADVentures"
+            src={hoodieDesignImg}
+            alt="Vamo-Tamo hoodie design"
             loading="lazy"
             width={1200}
             height={1500}
