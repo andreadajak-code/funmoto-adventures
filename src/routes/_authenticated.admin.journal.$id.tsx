@@ -167,8 +167,8 @@ function JournalEditor() {
               </div>
             </div>
             <div className="space-y-2">
-              <Label>Cover image URL</Label>
-              <Input value={form.cover_url} onChange={(e) => set("cover_url", e.target.value)} placeholder="https://…" />
+              <Label>Cover image</Label>
+              <ImageUploadField value={form.cover_url} onChange={(v) => set("cover_url", v)} label="Cover" />
             </div>
             <div className="space-y-2">
               <Label>Excerpt</Label>
@@ -179,7 +179,8 @@ function JournalEditor() {
               <div className="mt-3 space-y-3">
                 <Input value={form.seo_title} onChange={(e) => set("seo_title", e.target.value)} placeholder="SEO title" />
                 <Textarea rows={2} value={form.seo_description} onChange={(e) => set("seo_description", e.target.value)} placeholder="SEO description" />
-                <Input value={form.og_image_url} onChange={(e) => set("og_image_url", e.target.value)} placeholder="Social share image URL" />
+                <Label className="text-xs text-muted-foreground">Social share image</Label>
+                <ImageUploadField value={form.og_image_url} onChange={(v) => set("og_image_url", v)} label="Social share" />
               </div>
             </details>
           </div>
