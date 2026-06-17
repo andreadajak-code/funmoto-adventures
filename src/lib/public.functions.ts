@@ -1,6 +1,58 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { invokeEmailFn } from "./email.server";
+
+const esc = (s: string) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/* =========================================================================
+ * Contact form → store + email notification + autoreply
+ * =======================================================================*/
+
+const ContactInput = z.object({
+  name: z.string().trim().min(1).max(120),
+  email: z.string().trim().email().max(255),
+  dates: z.string().trim().max(200).optional().or(z.literal("")),
+  message: z.string().trim().min(1).max(5000),
+});
+
+export const submitContactForm = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => ContactInput.parse(d))
+  .handler(async ({ data }) => {
+    await supabaseAdmin.from("form_submissions").insert({
+      form_type: "contact",
+      email: data.email,
+      payload: data,
+      status: "new",
+    });
+
+    // Notify the team inbox.
+    await invokeEmailFn("email-send", {
+      to: "info@funmoto-adventures.com",
+      replyTo: data.email,
+      subject: `New contact form — ${data.name}`,
+      store: false,
+      html: `<h2>New contact request</h2>
+        <p><strong>Name:</strong> ${esc(data.name)}</p>
+        <p><strong>Email:</strong> ${esc(data.email)}</p>
+        <p><strong>Dates:</strong> ${esc(data.dates || "—")}</p>
+        <p><strong>Message:</strong></p>
+        <p>${esc(data.message).replace(/\n/g, "<br>")}</p>`,
+    }).catch((e) => console.error("contact notify failed", e));
+
+    // Autoreply to the sender.
+    await invokeEmailFn("email-send", {
+      to: data.email,
+      subject: "We got your message — Funmoto ADVentures",
+      store: false,
+      html: `<p>Hi ${esc(data.name)},</p>
+        <p>Thanks for reaching out to Funmoto ADVentures. We've received your message and Andrea will get back to you personally — usually within 24 hours.</p>
+        <p>Ride on,<br>The Funmoto crew</p>`,
+    }).catch((e) => console.error("contact autoreply failed", e));
+
+    return { ok: true };
+  });
 
 const difficultyLabel: Record<string, "Beginner-friendly" | "Intermediate" | "Advanced"> = {
   beginner: "Beginner-friendly",
