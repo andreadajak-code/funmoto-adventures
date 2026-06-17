@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Plus, Trash2, ChevronLeft } from "lucide-react";
+import { ImageUploadField } from "@/components/admin/media-upload";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/admin/tours/$id")({
@@ -120,7 +121,7 @@ function TourEditor() {
       </div>
 
       <Tabs defaultValue="basics" className="space-y-6">
-        <TabsList className="grid grid-cols-5 w-full md:w-auto">
+        <TabsList className="w-full justify-start overflow-x-auto flex-nowrap">
           <TabsTrigger value="basics">Basics</TabsTrigger>
           <TabsTrigger value="itinerary">Itinerary</TabsTrigger>
           <TabsTrigger value="incl">Includes</TabsTrigger>
@@ -161,7 +162,7 @@ function TourEditor() {
             <Field label="Min age"><Input type="number" value={t.min_age ?? ""} onChange={(e) => update("min_age", e.target.value)} /></Field>
             <Field label="Position"><Input type="number" value={t.position} onChange={(e) => update("position", e.target.value)} /></Field>
           </Row>
-          <Field label="Hero image URL"><Input value={t.hero_image_url ?? ""} onChange={(e) => update("hero_image_url", e.target.value)} /></Field>
+          <Field label="Hero image"><ImageUploadField value={t.hero_image_url ?? ""} onChange={(v) => update("hero_image_url", v)} label="Hero" /></Field>
         </TabsContent>
 
         <TabsContent value="itinerary" className="bg-background border border-border p-6">
@@ -239,7 +240,7 @@ function TourEditor() {
         <TabsContent value="seo" className="space-y-5 bg-background border border-border p-6">
           <Field label="SEO title"><Input value={t.seo_title ?? ""} onChange={(e) => update("seo_title", e.target.value)} /></Field>
           <Field label="SEO description"><Textarea rows={3} value={t.seo_description ?? ""} onChange={(e) => update("seo_description", e.target.value)} /></Field>
-          <Field label="OG image URL"><Input value={t.og_image_url ?? ""} onChange={(e) => update("og_image_url", e.target.value)} /></Field>
+          <Field label="Social share image"><ImageUploadField value={t.og_image_url ?? ""} onChange={(v) => update("og_image_url", v)} label="Social share" /></Field>
         </TabsContent>
       </Tabs>
 
