@@ -127,7 +127,9 @@ function AdminLayout() {
 
       {/* ===== Mobile top bar ===== */}
       <header className="md:hidden sticky top-0 z-30 flex items-center justify-between px-4 h-14 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
-        <Link to="/admin" className="font-serif text-lg">Funmoto</Link>
+        <Link to="/admin" className="flex items-center">
+          <img src="/logo.svg" alt="Funmoto" className="h-7 w-auto" />
+        </Link>
         <a
           href="/"
           className="flex items-center gap-1.5 text-xs text-muted-foreground px-3 py-2 -mr-2"
