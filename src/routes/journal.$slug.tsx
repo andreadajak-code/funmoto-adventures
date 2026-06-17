@@ -71,6 +71,30 @@ function renderBlock(b: Block, i: number) {
           ) : null}
         </figure>
       );
+    case "gallery":
+      return (
+        <div
+          key={i}
+          className="my-10 grid grid-cols-2 gap-3 sm:grid-cols-3"
+        >
+          {b.images.map((src, j) => (
+            <a
+              key={j}
+              href={src}
+              target="_blank"
+              rel="noreferrer"
+              className="group block overflow-hidden rounded-xl border border-border bg-card"
+            >
+              <img
+                src={src}
+                alt=""
+                loading="lazy"
+                className="aspect-square w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+            </a>
+          ))}
+        </div>
+      );
     case "embed":
       return (
         <div key={i} className="my-10 aspect-video overflow-hidden rounded-2xl border border-border">
@@ -115,7 +139,7 @@ function Post() {
             <ArrowLeft className="h-4 w-4" />
             All stories
           </Link>
-          {post.blocks.map((b, i) => renderBlock(b, i))}
+          {post.blocks.map((b: Block, i: number) => renderBlock(b, i))}
         </div>
       </article>
 
