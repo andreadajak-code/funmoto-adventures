@@ -90,6 +90,16 @@ export const PAGE_DEFAULTS: Record<string, Record<string, string>> = {
     address: "Put Sv. Lovre 3, 21000 Split, Croatia",
     season: "March → November",
   },
+
+  faq: {
+    hero_eyebrow: "Help centre",
+    hero_title: "Frequently Asked Questions",
+    hero_intro:
+      "Everything you need to know before renting a motorcycle or joining an expedition with us in Croatia.",
+    nav_eyebrow: "On this page",
+    cta_eyebrow: "Ready to ride",
+    cta_title: "The road is waiting. So are we.",
+  },
 };
 
 export function defaultFor(slug: string, key: string): string {
