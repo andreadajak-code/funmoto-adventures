@@ -127,8 +127,6 @@ export const Route = createFileRoute("/rent/$bikeSlug")({
 
 const bookingSchema = z
   .object({
-    pickup: z.string().trim().min(1, "Pick-up location required").max(80),
-    dropoff: z.string().trim().min(1, "Drop-off location required").max(80),
     startDate: z.string().min(1, "Start date required"),
     endDate: z.string().min(1, "End date required"),
     quantity: z.number().int().min(1).max(4),
@@ -146,8 +144,6 @@ const bookingSchema = z
   );
 
 type BookingState = {
-  pickup: string;
-  dropoff: string;
   startDate: string;
   endDate: string;
   quantity: number;
@@ -164,8 +160,6 @@ function BikeDetail() {
   const today = new Date().toISOString().slice(0, 10);
 
   const [form, setForm] = useState<BookingState>({
-    pickup: "Split",
-    dropoff: "Split",
     startDate: "",
     endDate: "",
     quantity: 1,
@@ -209,8 +203,6 @@ function BikeDetail() {
       `Funmoto ADVentures — booking request`,
       ``,
       `Bike:     ${bike.name}`,
-      `Pick-up:  ${form.pickup}`,
-      `Drop-off: ${form.dropoff}`,
       `Dates:    ${form.startDate} → ${form.endDate} (${days} day${days === 1 ? "" : "s"})`,
       `Quantity: ${form.quantity}`,
       `Total:    €${total}`,
@@ -297,13 +289,6 @@ function BikeDetail() {
               </div>
             ) : (
               <form onSubmit={onSubmit} className="mt-6 space-y-5" noValidate>
-                <Field label="Pick-up from" error={errors.pickup}>
-                  <input type="text" value={form.pickup} onChange={(e) => update("pickup", e.target.value)} maxLength={80} placeholder="Split" className="form-input" />
-                </Field>
-                <Field label="Drop-off to" error={errors.dropoff}>
-                  <input type="text" value={form.dropoff} onChange={(e) => update("dropoff", e.target.value)} maxLength={80} placeholder="Split" className="form-input" />
-                </Field>
-
                 <div className="grid grid-cols-2 gap-4">
                   <Field label="Start" error={errors.startDate}>
                     <input type="date" value={form.startDate} min={today} onChange={(e) => update("startDate", e.target.value)} className="form-input" />
