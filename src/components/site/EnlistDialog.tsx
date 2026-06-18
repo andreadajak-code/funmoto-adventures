@@ -39,8 +39,6 @@ const addDays = (iso: string, days: number) => {
 const STEPS = [
   { id: "date", label: "Choose the date", Icon: CalendarDays },
   { id: "bike", label: "Riders & bike", Icon: Bike },
-  { id: "diet", label: "Diet", Icon: Salad },
-  { id: "gear", label: "Riding gear", Icon: Shield },
   { id: "extra", label: "Extra info", Icon: MessageSquare },
 ] as const;
 
