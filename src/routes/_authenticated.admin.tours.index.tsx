@@ -3,14 +3,14 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { listToursAdmin, createTourAdmin, deleteTourAdmin } from "@/lib/admin.functions";
+import { listToursAdmin, createTourAdmin, deleteTourAdmin, duplicateTourAdmin } from "@/lib/admin.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter,
 } from "@/components/ui/dialog";
-import { Plus, Trash2, Pencil } from "lucide-react";
+import { Plus, Trash2, Pencil, Copy } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/admin/tours/")({
@@ -21,6 +21,7 @@ function ToursAdmin() {
   const fetchTours = useServerFn(listToursAdmin);
   const createTour = useServerFn(createTourAdmin);
   const deleteTour = useServerFn(deleteTourAdmin);
+  const duplicateTour = useServerFn(duplicateTourAdmin);
   const qc = useQueryClient();
   const navigate = useNavigate();
   const { data, isLoading } = useQuery({ queryKey: ["admin-tours"], queryFn: () => fetchTours() });
@@ -46,6 +47,16 @@ function ToursAdmin() {
       qc.invalidateQueries({ queryKey: ["admin-tours"] });
     },
     onError: (e: any) => toast.error(e?.message ?? "Failed to delete"),
+  });
+
+  const duplicateMut = useMutation({
+    mutationFn: (id: string) => duplicateTour({ data: { id } }),
+    onSuccess: ({ id }) => {
+      toast.success("Tour duplicated — edit the copy");
+      qc.invalidateQueries({ queryKey: ["admin-tours"] });
+      navigate({ to: "/admin/tours/$id", params: { id } });
+    },
+    onError: (e: any) => toast.error(e?.message ?? "Failed to duplicate"),
   });
 
   return (
@@ -126,6 +137,14 @@ function ToursAdmin() {
                       <Link to="/admin/tours/$id" params={{ id: t.id }}>
                         <Pencil className="size-3 mr-1" /> Edit
                       </Link>
+                    </Button>
+                    <Button
+                      variant="outline" size="sm"
+                      disabled={duplicateMut.isPending}
+                      onClick={() => duplicateMut.mutate(t.id)}
+                      title="Duplicate this tour"
+                    >
+                      <Copy className="size-3 mr-1" /> Duplicate
                     </Button>
                     <Button
                       variant="ghost" size="sm"
