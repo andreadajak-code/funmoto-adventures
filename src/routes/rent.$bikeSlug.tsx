@@ -262,16 +262,7 @@ function BikeDetail() {
             ))}
           </div>
 
-          {bike.specs?.length > 0 && (
-            <dl className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-4">
-              {bike.specs.map((s: { label: string; value: string }) => (
-                <div key={s.label} className="rounded-xl border border-border bg-card p-4">
-                  <dt className="font-mono text-[11px] uppercase tracking-[0.15em] text-muted-foreground">{s.label}</dt>
-                  <dd className="mt-1 font-display text-lg font-bold">{s.value}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
+          {bike.specs?.length > 0 && <SpecSheet specs={bike.specs} />}
         </div>
 
         <aside className="lg:col-span-5 lg:sticky lg:top-28">
