@@ -1,26 +1,119 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Compass, MapPin } from "lucide-react";
+import "leaflet/dist/leaflet.css";
 
 type Pin = {
   id: string;
   label: string;
   sub: string;
-  x: number; // %
-  y: number; // %
+  lat: number;
+  lng: number;
   blurb: string;
 };
 
+// Split is base camp — every route radiates from here.
+const BASE: [number, number] = [43.5081, 16.4402];
+
 const pins: Pin[] = [
-  { id: "split", label: "Split", sub: "Base camp", x: 38, y: 58, blurb: "Where every expedition begins. Coffee at sunrise, dust by noon." },
-  { id: "brac", label: "Brač", sub: "1 day · island gravel", x: 47, y: 66, blurb: "White stone roads through abandoned villages. Vidova Gora summit." },
-  { id: "vis",  label: "Vis",   sub: "2 days · military ruins", x: 38, y: 78, blurb: "Forgotten Yugoslav tunnels, secret coves, fishermen's wine." },
-  { id: "dalmatia", label: "Dalmatia Hinterland", sub: "2 days", x: 58, y: 48, blurb: "Karst plateaus, lavender, Austro-Hungarian dirt roads." },
-  { id: "velebit", label: "Velebit", sub: "7 days · highlands", x: 30, y: 22, blurb: "Croatia's mountain spine. Switchbacks above the clouds." },
-  { id: "biokovo", label: "Biokovo", sub: "Day ride", x: 60, y: 64, blurb: "Sea-to-summit climb. The wind decides if you make it." },
+  { id: "split", label: "Split", sub: "Base camp", lat: 43.5081, lng: 16.4402, blurb: "Where every expedition begins. Coffee at sunrise, dust by noon." },
+  { id: "brac", label: "Brač", sub: "1 day · island gravel", lat: 43.31, lng: 16.62, blurb: "White stone roads through abandoned villages. Vidova Gora summit." },
+  { id: "vis", label: "Vis", sub: "2 days · military ruins", lat: 43.06, lng: 16.18, blurb: "Forgotten Yugoslav tunnels, secret coves, fishermen's wine." },
+  { id: "dalmatia", label: "Dalmatia Hinterland", sub: "2 days", lat: 43.78, lng: 16.72, blurb: "Karst plateaus, lavender, Austro-Hungarian dirt roads." },
+  { id: "velebit", label: "Velebit", sub: "7 days · highlands", lat: 44.46, lng: 15.36, blurb: "Croatia's mountain spine. Switchbacks above the clouds." },
+  { id: "biokovo", label: "Biokovo", sub: "Day ride", lat: 43.33, lng: 17.05, blurb: "Sea-to-summit climb. The wind decides if you make it." },
 ];
 
 export function ExpeditionMap() {
   const [active, setActive] = useState<Pin>(pins[2]);
+  const activeRef = useRef(active);
+  activeRef.current = active;
+
+  const containerRef = useRef<HTMLDivElement>(null);
+  const markersRef = useRef<Record<string, { el: HTMLElement }>>({});
+
+  useEffect(() => {
+    let map: import("leaflet").Map | null = null;
+    let cancelled = false;
+
+    (async () => {
+      const L = (await import("leaflet")).default;
+      if (cancelled || !containerRef.current) return;
+
+      map = L.map(containerRef.current, {
+        center: [43.7, 16.4],
+        zoom: 8,
+        zoomControl: false,
+        scrollWheelZoom: false,
+        attributionControl: false,
+        dragging: true,
+        doubleClickZoom: false,
+        keyboard: false,
+      });
+
+      // Stylised dark basemap (no API key required).
+      L.tileLayer(
+        "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+        { maxZoom: 19, subdomains: "abcd" }
+      ).addTo(map);
+
+      L.control
+        .attribution({ prefix: false, position: "bottomright" })
+        .addAttribution("© OpenStreetMap · CARTO")
+        .addTo(map);
+
+      // Animated routes from base camp to every destination.
+      pins
+        .filter((p) => p.id !== "split")
+        .forEach((p, i) => {
+          const line = L.polyline([BASE, [p.lat, p.lng]], {
+            color: "#e23b2e",
+            weight: 2,
+            opacity: 0.9,
+            lineCap: "round",
+            className: "exp-route",
+          }).addTo(map!);
+          const path = (line as unknown as { _path?: SVGPathElement })._path;
+          if (path) path.style.animationDelay = `${0.15 * i}s`;
+        });
+
+      // Custom diamond markers.
+      pins.forEach((p) => {
+        const icon = L.divIcon({
+          className: "exp-marker-wrap",
+          html: `
+            <span class="exp-marker" data-id="${p.id}">
+              <span class="exp-marker__dot"></span>
+              <span class="exp-marker__label">${p.label}</span>
+            </span>`,
+          iconSize: [14, 14],
+          iconAnchor: [7, 7],
+        });
+        const marker = L.marker([p.lat, p.lng], { icon, keyboard: false }).addTo(map!);
+        marker.on("add", () => {
+          const el = marker.getElement()?.querySelector(".exp-marker") as HTMLElement | null;
+          if (!el) return;
+          markersRef.current[p.id] = { el };
+          el.classList.toggle("is-active", activeRef.current.id === p.id);
+          const select = () => setActive(p);
+          el.addEventListener("mouseenter", select);
+          el.addEventListener("click", select);
+        });
+      });
+    })();
+
+    return () => {
+      cancelled = true;
+      map?.remove();
+      markersRef.current = {};
+    };
+  }, []);
+
+  // Reflect active state onto the DOM markers.
+  useEffect(() => {
+    Object.entries(markersRef.current).forEach(([id, { el }]) => {
+      el.classList.toggle("is-active", id === active.id);
+    });
+  }, [active]);
 
   return (
     <div className="grid items-stretch gap-8 lg:grid-cols-12 lg:gap-16">
@@ -36,18 +129,26 @@ export function ExpeditionMap() {
           </p>
         </div>
 
-        <div className="mt-10 rounded-2xl border border-border bg-card p-6">
-          <p className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-brand">
-            <MapPin className="h-3.5 w-3.5" />
-            {active.sub}
-          </p>
-          <h3 className="mt-2 font-display text-3xl font-extrabold">{active.label}</h3>
-          <p className="mt-3 max-w-sm text-sm text-muted-foreground">{active.blurb}</p>
+        <div className="mt-10 overflow-hidden rounded-2xl border border-border bg-card">
+          <div className="h-1 w-full bg-brand" />
+          <div className="p-6">
+            <p className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-brand">
+              <MapPin className="h-3.5 w-3.5" />
+              {active.sub}
+            </p>
+            <h3 className="mt-2 font-display text-3xl font-extrabold">{active.label}</h3>
+            <p className="mt-3 max-w-sm text-sm text-muted-foreground">{active.blurb}</p>
+            <p className="mt-4 font-mono text-[10px] uppercase tracking-widest text-foreground/40">
+              {active.lat.toFixed(4)}° N · {active.lng.toFixed(4)}° E
+            </p>
+          </div>
         </div>
       </div>
 
       <div className="relative lg:col-span-8">
-        <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-border bg-card">
+        <div className="exp-map-frame relative aspect-[4/3] overflow-hidden rounded-3xl border border-border bg-card">
+          <div ref={containerRef} className="absolute inset-0 h-full w-full" />
+
           {/* corner registration marks */}
           {[
             { t: "12px", l: "12px" }, { t: "12px", r: "12px" },
@@ -55,56 +156,15 @@ export function ExpeditionMap() {
           ].map((pos, i) => (
             <div
               key={i}
-              className="absolute h-3 w-3 border border-foreground/30"
+              className="pointer-events-none absolute z-[500] h-3 w-3 border border-foreground/40"
               style={{ top: pos.t as string, left: pos.l as string, right: pos.r as string, bottom: pos.b as string }}
             />
           ))}
 
-          <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full" preserveAspectRatio="none">
-            {/* Stylised Croatian coastline */}
-            <path
-              d="M 22,8 Q 28,16 26,22 Q 22,28 28,34 Q 34,38 32,46 Q 30,52 38,58 Q 46,62 50,68 Q 54,74 60,72 Q 66,70 70,76 Q 74,82 80,84 Q 88,86 92,92"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="0.4"
-              className="text-foreground/30"
-              strokeDasharray="0.6 0.4"
-            />
-            {/* Hand-drawn routes */}
-            <path d="M 38,58 C 42,60 46,64 47,66 S 44,72 38,78" fill="none" stroke="var(--brand)" strokeWidth="0.6" strokeLinecap="round" strokeDasharray="1.2 0.8" className="draw-path" style={{ ["--len" as string]: "60" }} />
-            <path d="M 38,58 C 46,54 54,50 58,48 S 54,38 50,30 S 36,24 30,22" fill="none" stroke="var(--brand)" strokeWidth="0.6" strokeLinecap="round" strokeDasharray="1.2 0.8" className="draw-path" style={{ ["--len" as string]: "80", animationDelay: "0.3s" }} />
-            <path d="M 38,58 C 48,60 56,62 60,64" fill="none" stroke="var(--brand)" strokeWidth="0.6" strokeLinecap="round" strokeDasharray="1.2 0.8" className="draw-path" style={{ ["--len" as string]: "30", animationDelay: "0.6s" }} />
-          </svg>
-
-          {pins.map((p) => (
-            <button
-              key={p.id}
-              onMouseEnter={() => setActive(p)}
-              onClick={() => setActive(p)}
-              className="group absolute -translate-x-1/2 -translate-y-1/2"
-              style={{ left: `${p.x}%`, top: `${p.y}%` }}
-            >
-              <span
-                className={`block h-3 w-3 rotate-45 border-2 transition-all ${
-                  active.id === p.id
-                    ? "scale-125 border-brand bg-brand"
-                    : "border-foreground bg-background group-hover:border-brand"
-                }`}
-              />
-              <span
-                className={`absolute left-4 top-1/2 -translate-y-1/2 whitespace-nowrap font-mono text-[11px] uppercase tracking-wider transition-colors ${
-                  active.id === p.id ? "text-brand" : "text-foreground/80"
-                }`}
-              >
-                {p.label}
-              </span>
-            </button>
-          ))}
-
-          <div className="absolute bottom-3 left-3 font-mono text-[10px] uppercase tracking-widest text-foreground/50">
+          <div className="pointer-events-none absolute bottom-3 left-3 z-[500] rounded bg-background/70 px-2 py-1 font-mono text-[10px] uppercase tracking-widest text-foreground/60 backdrop-blur">
             sheet 04 / Dalmatia · 1 : 250 000
           </div>
-          <div className="absolute right-3 top-3 inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-widest text-foreground/50">
+          <div className="pointer-events-none absolute right-3 top-3 z-[500] inline-flex items-center gap-1 rounded bg-background/70 px-2 py-1 font-mono text-[10px] uppercase tracking-widest text-foreground/60 backdrop-blur">
             <Compass className="h-3.5 w-3.5" />
             N
           </div>
