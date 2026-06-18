@@ -127,8 +127,6 @@ export function EnlistDialog({
     setPartySize(1);
     setBikeIds([""]);
     setCustomer({ full_name: "", email: "", phone: "" });
-    setDiet("");
-    setGear("");
     setExtra("");
   }
 
@@ -150,13 +148,7 @@ export function EnlistDialog({
     if (!canQuote) return;
     setSubmitting(true);
     try {
-      const notes = [
-        diet.trim() && `Diet restrictions: ${diet.trim()}`,
-        gear.trim() && `Riding gear: ${gear.trim()}`,
-        extra.trim() && `Extra: ${extra.trim()}`,
-      ]
-        .filter(Boolean)
-        .join("\n");
+      const notes = extra.trim() ? `Extra: ${extra.trim()}` : "";
       const res = await submit({
         data: {
           quote: quoteInput,
@@ -322,34 +314,6 @@ export function EnlistDialog({
             </div>
           )}
 
-          {/* Step 2 — Diet */}
-          {step === 2 && (
-            <div className="space-y-2">
-              <label className="block text-sm font-semibold">Any dietary restrictions or allergies?</label>
-              <textarea
-                rows={4}
-                value={diet}
-                onChange={(e) => setDiet(e.target.value)}
-                placeholder="Vegetarian, gluten-free, allergies…"
-                className="w-full border border-border bg-background px-3 py-2.5 text-sm outline-none focus:border-brand"
-              />
-            </div>
-          )}
-
-          {/* Step 3 — Gear */}
-          {step === 3 && (
-            <div className="space-y-2">
-              <label className="block text-sm font-semibold">Riding gear sizing</label>
-              <p className="text-xs text-muted-foreground">Height, weight, jacket/boot size — so we can prep the right gear.</p>
-              <textarea
-                rows={4}
-                value={gear}
-                onChange={(e) => setGear(e.target.value)}
-                placeholder="e.g. 182cm, 80kg, jacket L, boots EU 44"
-                className="w-full border border-border bg-background px-3 py-2.5 text-sm outline-none focus:border-brand"
-              />
-            </div>
-          )}
 
           {/* Step 4 — Extra + summary */}
           {step === 4 && (
