@@ -5,7 +5,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { listBookableInventoryPublic } from "@/lib/public.functions";
 import { quoteBooking, createBookingIntent } from "@/lib/booking.functions";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { ArrowRight, ArrowLeft, Check, X, CalendarDays, Bike, Salad, Shield, MessageSquare } from "lucide-react";
+import { ArrowRight, ArrowLeft, Check, X, CalendarDays, Bike, MessageSquare } from "lucide-react";
 import { toast } from "sonner";
 
 type TourLite = {
