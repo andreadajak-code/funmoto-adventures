@@ -60,7 +60,7 @@ export function EnlistDialog({
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [partySize, setPartySize] = useState(1);
-  const [bikeId, setBikeId] = useState<string>("");
+  const [bikeIds, setBikeIds] = useState<string[]>([""]);
   const [customer, setCustomer] = useState({ full_name: "", email: "", phone: "" });
   const [diet, setDiet] = useState("");
   const [gear, setGear] = useState("");
@@ -84,7 +84,21 @@ export function EnlistDialog({
     return endDate;
   }, [startDate, endDate, fixedDuration, durationDays]);
 
-  const withRental = Boolean(bikeId);
+  // Keep the per-rider bike list in sync with the rider count
+  const riderBikes = useMemo(
+    () => Array.from({ length: partySize }, (_, i) => bikeIds[i] ?? ""),
+    [bikeIds, partySize],
+  );
+
+  const bikesAgg = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const id of riderBikes) {
+      if (id) counts[id] = (counts[id] ?? 0) + 1;
+    }
+    return Object.entries(counts).map(([bikeId, units]) => ({ bikeId, units }));
+  }, [riderBikes]);
+
+  const withRental = bikesAgg.length > 0;
   const quoteInput = useMemo(
     () => ({
       type: (withRental ? "tour_with_rental" : "tour") as "tour" | "tour_with_rental",
@@ -92,10 +106,10 @@ export function EnlistDialog({
       startDate,
       endDate: resolvedEnd,
       partySize,
-      bikes: withRental ? [{ bikeId, units: partySize }] : [],
+      bikes: bikesAgg,
       addons: [] as { kind: "tour" | "bike"; addonId: string; qty: number }[],
     }),
-    [withRental, tour.id, startDate, resolvedEnd, partySize, bikeId],
+    [withRental, tour.id, startDate, resolvedEnd, partySize, bikesAgg],
   );
 
   const canQuote = Boolean(startDate && resolvedEnd && new Date(resolvedEnd) >= new Date(startDate));
@@ -115,7 +129,7 @@ export function EnlistDialog({
     setStartDate("");
     setEndDate("");
     setPartySize(1);
-    setBikeId("");
+    setBikeIds([""]);
     setCustomer({ full_name: "", email: "", phone: "" });
     setDiet("");
     setGear("");
@@ -283,20 +297,31 @@ export function EnlistDialog({
                   className="w-28 border border-border bg-background px-3 py-2.5 text-sm outline-none focus:border-brand"
                 />
               </div>
-              <div>
-                <label className="mb-1.5 block text-sm font-semibold">Rent a bike? <span className="font-normal text-muted-foreground">(optional)</span></label>
-                <select
-                  value={bikeId}
-                  onChange={(e) => setBikeId(e.target.value)}
-                  className="w-full border border-border bg-background px-3 py-2.5 text-sm outline-none focus:border-brand"
-                >
-                  <option value="">No bike — I'll bring my own</option>
-                  {(inv?.bikes ?? []).map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {b.name} — {fmt(b.daily_rate_cents, b.currency)} / day
-                    </option>
-                  ))}
-                </select>
+              <div className="space-y-3">
+                <label className="block text-sm font-semibold">Rent a bike? <span className="font-normal text-muted-foreground">(optional, per rider)</span></label>
+                {riderBikes.map((id, i) => (
+                  <div key={i}>
+                    <label className="mb-1 block text-xs font-medium text-muted-foreground">Rider {i + 1}</label>
+                    <select
+                      value={id}
+                      onChange={(e) =>
+                        setBikeIds((prev) => {
+                          const next = Array.from({ length: partySize }, (_, j) => prev[j] ?? "");
+                          next[i] = e.target.value;
+                          return next;
+                        })
+                      }
+                      className="w-full border border-border bg-background px-3 py-2.5 text-sm outline-none focus:border-brand"
+                    >
+                      <option value="">No bike — I'll bring my own</option>
+                      {(inv?.bikes ?? []).map((b) => (
+                        <option key={b.id} value={b.id}>
+                          {b.name} — {fmt(b.daily_rate_cents, b.currency)} / day
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                ))}
               </div>
             </div>
           )}
