@@ -60,8 +60,6 @@ export function EnlistDialog({
   const [partySize, setPartySize] = useState(1);
   const [bikeIds, setBikeIds] = useState<string[]>([""]);
   const [customer, setCustomer] = useState({ full_name: "", email: "", phone: "" });
-  const [diet, setDiet] = useState("");
-  const [gear, setGear] = useState("");
   const [extra, setExtra] = useState("");
 
   const durationDays = tour.durationDays && tour.durationDays > 0 ? tour.durationDays : null;
