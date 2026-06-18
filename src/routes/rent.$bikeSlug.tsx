@@ -230,25 +230,39 @@ function BikeDetail() {
     <div className="min-h-screen bg-background text-foreground">
       <Header />
 
-      <section className="container-x pt-28 md:pt-32">
-        <Link to="/rent" className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-brand">
-          <ArrowLeft className="h-4 w-4" /> The escadrille
-        </Link>
-      </section>
+      {/* Cinematic full-bleed hero */}
+      <section className="relative h-[72vh] min-h-[520px] w-full overflow-hidden bg-charcoal">
+        <img
+          src={resolveAsset(bike.image)}
+          alt={bike.name}
+          className="absolute inset-0 h-full w-full scale-105 object-cover cinematic-img"
+        />
+        {/* Layered overlays give the rugged, graded-photo feel */}
+        <div className="absolute inset-0 bg-gradient-to-t from-charcoal via-charcoal/55 to-charcoal/10" />
+        <div className="absolute inset-0 bg-gradient-to-r from-charcoal/80 via-charcoal/10 to-transparent" />
+        <div className="absolute inset-0 [box-shadow:inset_0_0_180px_60px_rgba(0,0,0,0.55)]" />
 
-      <section className="container-x mt-6 grid items-start gap-10 lg:grid-cols-12 lg:gap-16">
-        <div className="lg:col-span-7">
-          <div className="card-media aspect-[4/3] overflow-hidden rounded-3xl border border-border">
-            <img src={resolveAsset(bike.image)} alt={bike.name} className="h-full w-full object-cover cinematic-img" />
-            <span className="absolute left-4 top-4 chip chip-glass">{bike.no} · {bike.category}</span>
+        <div className="container-x absolute inset-x-0 bottom-0 pb-10 md:pb-16">
+          <Link
+            to="/rent"
+            className="inline-flex items-center gap-2 text-sm font-medium text-white/65 transition-colors hover:text-white"
+          >
+            <ArrowLeft className="h-4 w-4" /> The escadrille
+          </Link>
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <span className="chip chip-glass">{bike.no} · {bike.category}</span>
+            <span className="chip chip-red">€{bike.pricePerDay} / day</span>
           </div>
-
-          <h1 className="mt-8 font-display text-4xl font-extrabold leading-[0.95] tracking-tight md:text-5xl">
+          <h1 className="mt-5 max-w-4xl font-display text-5xl font-extrabold uppercase leading-[0.9] tracking-tight text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.5)] md:text-7xl">
             {bike.name}
           </h1>
-          <p className="mt-4 max-w-xl text-lg italic text-muted-foreground">{bike.tagline}</p>
+          <p className="mt-5 max-w-xl text-lg italic text-white/80 md:text-xl">{bike.tagline}</p>
+        </div>
+      </section>
 
-          <div className="mt-8 max-w-xl space-y-5">
+      <section className="container-x mt-14 grid items-start gap-10 lg:grid-cols-12 lg:gap-16">
+        <div className="lg:col-span-7">
+          <div className="max-w-xl space-y-5">
             {bike.blurb.map((p: string, i: number) => (
               <p key={i} className="leading-relaxed text-foreground/85">{p}</p>
             ))}
@@ -257,7 +271,7 @@ function BikeDetail() {
           {bike.specs?.length > 0 && <SpecSheet specs={bike.specs} />}
         </div>
 
-        <aside className="lg:col-span-5 lg:sticky lg:top-28">
+        <aside className="lg:col-span-5 lg:sticky lg:top-24">
           <div className="rounded-3xl border border-border bg-white p-6 shadow-[0_20px_50px_-30px_rgba(15,23,42,0.4)] md:p-8">
             <p className="eyebrow eyebrow-plain">Reserve this bike</p>
             <div className="mt-2 flex items-baseline gap-2">
