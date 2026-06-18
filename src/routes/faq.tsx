@@ -113,6 +113,35 @@ const SECTIONS: FaqSection[] = [
   { title: "Booking & Cancellation", icon: HelpCircle, items: CANCEL_FAQS },
 ];
 
+function AccordionItem({ q, a }: FaqItem) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="border-b border-border last:border-b-0">
+      <button
+        onClick={() => setOpen(!open)}
+        className="flex w-full items-center justify-between py-6 text-left transition-colors hover:text-brand"
+      >
+        <h3 className="font-display text-lg font-bold leading-snug pr-4">
+          {q}
+        </h3>
+        <ChevronDown
+          className={`shrink-0 text-muted-foreground transition-transform duration-300 ${open ? "rotate-180" : ""}`}
+          size={20}
+        />
+      </button>
+      <div
+        className={`grid overflow-hidden transition-[grid-template-rows] duration-300 ease-out ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+      >
+        <div className="min-h-0">
+          <p className="pb-6 leading-relaxed text-muted-foreground">
+            {a}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Faq() {
   const { content } = Route.useLoaderData() as { content: Record<string, string> };
   const D = PAGE_DEFAULTS.faq ?? {};
