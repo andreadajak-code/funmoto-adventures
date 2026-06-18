@@ -64,6 +64,68 @@ function parseEmails(s: string): string[] {
     .filter((x) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));
 }
 
+function splitHtmlAtQuotedReply(html: string) {
+  const patterns = [
+    /<[^>]+class=["'][^"']*(gmail_quote|yahoo_quoted|protonmail_quote|moz-cite-prefix)[^"']*["'][^>]*>/i,
+    /<blockquote\b[^>]*>/i,
+    /<div[^>]+type=["']cite["'][^>]*>/i,
+    /<hr\b[^>]*>/i,
+    /<(p|div)[^>]*>\s*On\s.+?wrote:\s*<\/\1>/i,
+  ];
+  const index = patterns
+    .map((pattern) => html.search(pattern))
+    .filter((i) => i > 24)
+    .sort((a, b) => a - b)[0];
+
+  if (!index) return null;
+  const current = html.slice(0, index).trim();
+  const quoted = html.slice(index).trim();
+  return current && quoted ? { current, quoted } : null;
+}
+
+function splitTextAtQuotedReply(text: string) {
+  const lines = text.split(/\r?\n/);
+  const index = lines.findIndex((line, i) => {
+    if (i < 2) return false;
+    return /^>/.test(line.trim()) || /^On .+wrote:\s*$/i.test(line.trim()) || /^-{2,}\s*Original Message/i.test(line.trim());
+  });
+
+  if (index < 0) return null;
+  const current = lines.slice(0, index).join("\n").trim();
+  const quoted = lines.slice(index).join("\n").trim();
+  return current && quoted ? { current, quoted } : null;
+}
+
+function buildEmailDocument(bodyHtml: string) {
+  const split = splitHtmlAtQuotedReply(bodyHtml);
+  const bodyClass = split ? "has-trimmed" : "";
+  const body = split
+    ? `<div class="desktop-body">${bodyHtml}</div><div class="mobile-body">${split.current}<details class="quoted-thread"><summary><span>•••</span></summary><div class="quoted-content">${split.quoted}</div></details></div>`
+    : bodyHtml;
+
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><base target="_blank"><style>html,body{max-width:100%;overflow-x:hidden}body{font-family:system-ui,-apple-system,sans-serif;color:#111;background:#fff;margin:0;padding:14px;font-size:15px;line-height:1.5;word-break:break-word;overflow-wrap:anywhere}*{max-width:100%!important;box-sizing:border-box;min-width:0!important}img,video{height:auto!important}a{color:#2563eb;word-break:break-word}table{width:100%!important;table-layout:fixed!important;border-collapse:collapse}td,th{word-break:break-word;overflow-wrap:anywhere}pre,code{white-space:pre-wrap;word-break:break-word}blockquote{margin:10px 0 10px 10px;padding-left:10px;border-left:3px solid #dadce0;color:#5f6368}.desktop-body{display:block}.mobile-body{display:none}.quoted-thread{margin-top:12px}.quoted-thread>summary{display:inline-flex;cursor:pointer;list-style:none}.quoted-thread>summary::-webkit-details-marker{display:none}.quoted-thread>summary span{display:inline-grid;height:24px;width:38px;place-items:center;border-radius:999px;background:#e8eaed;color:#5f6368;font-weight:700;letter-spacing:1px}.quoted-content{margin-top:12px;border-left:3px solid #dadce0;padding-left:10px;color:#5f6368}@media (max-width:640px){body{padding:12px;font-size:15px}.has-trimmed .desktop-body{display:none}.has-trimmed .mobile-body{display:block}body:not(.has-trimmed) .gmail_quote,body:not(.has-trimmed) .yahoo_quoted,body:not(.has-trimmed) .protonmail_quote,body:not(.has-trimmed) blockquote blockquote{display:none!important}.quoted-content blockquote{margin-left:4px;padding-left:8px}}</style></head><body class="${bodyClass}">${body}</body></html>`;
+}
+
+function PlainEmailBody({ text }: { text: string }) {
+  const split = splitTextAtQuotedReply(text);
+  if (!split) {
+    return <pre className="whitespace-pre-wrap break-words p-4 font-sans text-[15px] leading-relaxed">{text}</pre>;
+  }
+
+  return (
+    <>
+      <pre className="hidden whitespace-pre-wrap break-words p-4 font-sans text-[15px] leading-relaxed md:block">{text}</pre>
+      <div className="p-4 font-sans text-[15px] leading-relaxed md:hidden">
+        <pre className="whitespace-pre-wrap break-words font-sans">{split.current}</pre>
+        <details className="mt-3">
+          <summary className="inline-grid h-6 w-10 cursor-pointer list-none place-items-center rounded-full bg-muted text-sm font-bold text-muted-foreground [&::-webkit-details-marker]:hidden">•••</summary>
+          <pre className="mt-3 whitespace-pre-wrap break-words border-l-2 border-border pl-3 font-sans text-muted-foreground">{split.quoted}</pre>
+        </details>
+      </div>
+    </>
+  );
+}
+
 function MailClient() {
   const qc = useQueryClient();
   const [folder, setFolder] = useState<Folder>("inbox");
@@ -159,7 +221,7 @@ function MailClient() {
 
   const htmlDoc = useMemo(() => {
     if (!detail?.body_html) return null;
-    return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><base target="_blank"><style>html,body{max-width:100%;overflow-x:hidden}body{font-family:system-ui,-apple-system,sans-serif;color:#111;margin:0;padding:12px;font-size:15px;line-height:1.5;word-break:break-word;overflow-wrap:anywhere}*{max-width:100%;box-sizing:border-box}img{height:auto}a{color:#2563eb}table{width:100%!important;table-layout:fixed}pre{white-space:pre-wrap;word-break:break-word}blockquote{margin:8px 0 8px 8px;padding-left:10px;border-left:3px solid #d1d5db;color:#444}</style></head><body>${detail.body_html}</body></html>`;
+    return buildEmailDocument(detail.body_html);
   }, [detail]);
 
   return (
@@ -286,7 +348,7 @@ function MailClient() {
                 {htmlDoc ? (
                   <iframe title="email" sandbox="" srcDoc={htmlDoc} className="h-[60vh] w-full max-w-full rounded-lg" />
                 ) : (
-                  <pre className="whitespace-pre-wrap break-words p-4 font-sans text-[15px] leading-relaxed">{detail.body_text || detail.snippet}</pre>
+                  <PlainEmailBody text={detail.body_text || detail.snippet || ""} />
                 )}
               </div>
 
