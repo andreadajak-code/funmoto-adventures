@@ -551,7 +551,7 @@ export const duplicateTourAdmin = createServerFn({ method: "POST" })
         const { id, created_at, updated_at, ...keep } = r;
         return { ...keep, tour_id: newId };
       });
-      const { error: cErr } = await supabase.from(table).insert(cloned);
+      const { error: cErr } = await supabase.from(table).insert(cloned as any);
       if (cErr) throw new Error(cErr.message);
     };
 
