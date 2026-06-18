@@ -5,7 +5,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { listBookableInventoryPublic } from "@/lib/public.functions";
 import { quoteBooking, createBookingIntent } from "@/lib/booking.functions";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { ArrowRight, ArrowLeft, Check, X, CalendarDays, Bike, Salad, Shield, MessageSquare } from "lucide-react";
+import { ArrowRight, ArrowLeft, Check, X, CalendarDays, Bike, MessageSquare } from "lucide-react";
 import { toast } from "sonner";
 
 type TourLite = {
@@ -39,8 +39,6 @@ const addDays = (iso: string, days: number) => {
 const STEPS = [
   { id: "date", label: "Choose the date", Icon: CalendarDays },
   { id: "bike", label: "Riders & bike", Icon: Bike },
-  { id: "diet", label: "Diet", Icon: Salad },
-  { id: "gear", label: "Riding gear", Icon: Shield },
   { id: "extra", label: "Extra info", Icon: MessageSquare },
 ] as const;
 
@@ -62,8 +60,6 @@ export function EnlistDialog({
   const [partySize, setPartySize] = useState(1);
   const [bikeIds, setBikeIds] = useState<string[]>([""]);
   const [customer, setCustomer] = useState({ full_name: "", email: "", phone: "" });
-  const [diet, setDiet] = useState("");
-  const [gear, setGear] = useState("");
   const [extra, setExtra] = useState("");
 
   const durationDays = tour.durationDays && tour.durationDays > 0 ? tour.durationDays : null;
@@ -131,8 +127,6 @@ export function EnlistDialog({
     setPartySize(1);
     setBikeIds([""]);
     setCustomer({ full_name: "", email: "", phone: "" });
-    setDiet("");
-    setGear("");
     setExtra("");
   }
 
@@ -154,13 +148,7 @@ export function EnlistDialog({
     if (!canQuote) return;
     setSubmitting(true);
     try {
-      const notes = [
-        diet.trim() && `Diet restrictions: ${diet.trim()}`,
-        gear.trim() && `Riding gear: ${gear.trim()}`,
-        extra.trim() && `Extra: ${extra.trim()}`,
-      ]
-        .filter(Boolean)
-        .join("\n");
+      const notes = extra.trim() ? `Extra: ${extra.trim()}` : "";
       const res = await submit({
         data: {
           quote: quoteInput,
@@ -326,37 +314,9 @@ export function EnlistDialog({
             </div>
           )}
 
-          {/* Step 2 — Diet */}
+
+          {/* Step 2 — Extra + summary */}
           {step === 2 && (
-            <div className="space-y-2">
-              <label className="block text-sm font-semibold">Any dietary restrictions or allergies?</label>
-              <textarea
-                rows={4}
-                value={diet}
-                onChange={(e) => setDiet(e.target.value)}
-                placeholder="Vegetarian, gluten-free, allergies…"
-                className="w-full border border-border bg-background px-3 py-2.5 text-sm outline-none focus:border-brand"
-              />
-            </div>
-          )}
-
-          {/* Step 3 — Gear */}
-          {step === 3 && (
-            <div className="space-y-2">
-              <label className="block text-sm font-semibold">Riding gear sizing</label>
-              <p className="text-xs text-muted-foreground">Height, weight, jacket/boot size — so we can prep the right gear.</p>
-              <textarea
-                rows={4}
-                value={gear}
-                onChange={(e) => setGear(e.target.value)}
-                placeholder="e.g. 182cm, 80kg, jacket L, boots EU 44"
-                className="w-full border border-border bg-background px-3 py-2.5 text-sm outline-none focus:border-brand"
-              />
-            </div>
-          )}
-
-          {/* Step 4 — Extra + summary */}
-          {step === 4 && (
             <div className="space-y-5">
               <div className="space-y-2">
                 <label className="block text-sm font-semibold">Anything else we should know?</label>
@@ -368,6 +328,9 @@ export function EnlistDialog({
                   className="w-full border border-border bg-background px-3 py-2.5 text-sm outline-none focus:border-brand"
                 />
               </div>
+              <p className="text-xs text-muted-foreground">
+                Dietary restrictions and riding-gear sizing will be collected in a separate form once your booking is approved.
+              </p>
               {quote && (
                 <div className="border border-border bg-muted/30 p-4 text-sm">
                   <p className="eyebrow eyebrow-plain">Summary</p>
