@@ -56,6 +56,7 @@ export function Footer() {
               ["/rent", "Rent a bike"],
               ["/about", "The Crew"],
               ["/journal", "Journal"],
+              ["/faq", "FAQ"],
               ["/contact", "Contact"],
             ].map(([to, label]) => (
               <li key={to}>
