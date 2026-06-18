@@ -159,7 +159,7 @@ function MailClient() {
 
   const htmlDoc = useMemo(() => {
     if (!detail?.body_html) return null;
-    return `<!doctype html><html><head><meta charset="utf-8"><base target="_blank"><style>body{font-family:system-ui,-apple-system,sans-serif;color:#111;margin:0;padding:12px;font-size:15px;line-height:1.5}img{max-width:100%;height:auto}a{color:#2563eb}</style></head><body>${detail.body_html}</body></html>`;
+    return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><base target="_blank"><style>html,body{max-width:100%;overflow-x:hidden}body{font-family:system-ui,-apple-system,sans-serif;color:#111;margin:0;padding:12px;font-size:15px;line-height:1.5;word-break:break-word;overflow-wrap:anywhere}*{max-width:100%;box-sizing:border-box}img{height:auto}a{color:#2563eb}table{width:100%!important;table-layout:fixed}pre{white-space:pre-wrap;word-break:break-word}blockquote{margin:8px 0 8px 8px;padding-left:10px;border-left:3px solid #d1d5db;color:#444}</style></head><body>${detail.body_html}</body></html>`;
   }, [detail]);
 
   return (
@@ -284,7 +284,7 @@ function MailClient() {
 
               <div className="rounded-lg border bg-background">
                 {htmlDoc ? (
-                  <iframe title="email" sandbox="" srcDoc={htmlDoc} className="h-[60vh] w-full rounded-lg" />
+                  <iframe title="email" sandbox="" srcDoc={htmlDoc} className="h-[60vh] w-full max-w-full rounded-lg" />
                 ) : (
                   <pre className="whitespace-pre-wrap break-words p-4 font-sans text-[15px] leading-relaxed">{detail.body_text || detail.snippet}</pre>
                 )}
