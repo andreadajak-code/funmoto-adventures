@@ -137,6 +137,29 @@ const GROUPS: Record<string, Group[]> = {
       ],
     },
   ],
+  faq: [
+    {
+      title: "Hero",
+      items: [
+        { key: "hero_eyebrow", label: "Eyebrow" },
+        { key: "hero_title", label: "Title" },
+        { key: "hero_intro", label: "Intro paragraph", long: true },
+      ],
+    },
+    {
+      title: "Sidebar",
+      items: [
+        { key: "nav_eyebrow", label: "Sidebar eyebrow" },
+      ],
+    },
+    {
+      title: "Closing CTA",
+      items: [
+        { key: "cta_eyebrow", label: "Eyebrow" },
+        { key: "cta_title", label: "Title" },
+      ],
+    },
+  ],
 };
 
 function PageEditor() {
