@@ -297,20 +297,31 @@ export function EnlistDialog({
                   className="w-28 border border-border bg-background px-3 py-2.5 text-sm outline-none focus:border-brand"
                 />
               </div>
-              <div>
-                <label className="mb-1.5 block text-sm font-semibold">Rent a bike? <span className="font-normal text-muted-foreground">(optional)</span></label>
-                <select
-                  value={bikeId}
-                  onChange={(e) => setBikeId(e.target.value)}
-                  className="w-full border border-border bg-background px-3 py-2.5 text-sm outline-none focus:border-brand"
-                >
-                  <option value="">No bike — I'll bring my own</option>
-                  {(inv?.bikes ?? []).map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {b.name} — {fmt(b.daily_rate_cents, b.currency)} / day
-                    </option>
-                  ))}
-                </select>
+              <div className="space-y-3">
+                <label className="block text-sm font-semibold">Rent a bike? <span className="font-normal text-muted-foreground">(optional, per rider)</span></label>
+                {riderBikes.map((id, i) => (
+                  <div key={i}>
+                    <label className="mb-1 block text-xs font-medium text-muted-foreground">Rider {i + 1}</label>
+                    <select
+                      value={id}
+                      onChange={(e) =>
+                        setBikeIds((prev) => {
+                          const next = Array.from({ length: partySize }, (_, j) => prev[j] ?? "");
+                          next[i] = e.target.value;
+                          return next;
+                        })
+                      }
+                      className="w-full border border-border bg-background px-3 py-2.5 text-sm outline-none focus:border-brand"
+                    >
+                      <option value="">No bike — I'll bring my own</option>
+                      {(inv?.bikes ?? []).map((b) => (
+                        <option key={b.id} value={b.id}>
+                          {b.name} — {fmt(b.daily_rate_cents, b.currency)} / day
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                ))}
               </div>
             </div>
           )}
