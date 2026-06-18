@@ -216,16 +216,9 @@ function Faq() {
                 <h2 className="font-display text-2xl font-extrabold md:text-3xl">
                   {section.title}
                 </h2>
-                <div className="mt-8 space-y-0 divide-y divide-border">
+                <div className="mt-6">
                   {section.items.map((item, idx) => (
-                    <div key={idx} className="py-6 first:pt-0">
-                      <h3 className="font-display text-lg font-bold leading-snug">
-                        {item.q}
-                      </h3>
-                      <p className="mt-3 leading-relaxed text-muted-foreground">
-                        {item.a}
-                      </p>
-                    </div>
+                    <AccordionItem key={idx} q={item.q} a={item.a} />
                   ))}
                 </div>
               </div>
