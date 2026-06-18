@@ -6,7 +6,51 @@ import { Footer } from "@/components/site/Footer";
 import { getBikeBySlugPublic, listBikesPublic } from "@/lib/public.functions";
 import { resolveAsset } from "@/lib/asset-map";
 import { PhotoGallery } from "@/components/PhotoGallery";
-import { ArrowRight, ArrowLeft, CheckCircle2, ShieldCheck } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowLeft,
+  CheckCircle2,
+  ShieldCheck,
+  Gauge,
+  Zap,
+  Cog,
+  Flame,
+  Fuel,
+  Droplets,
+  Weight,
+  Ruler,
+  ArrowUpDown,
+  Disc,
+  Waves,
+  CircleDot,
+  Luggage,
+  Power,
+  Wrench,
+  Mountain,
+} from "lucide-react";
+
+// Maps a free-text spec label to a representative icon so the table reads
+// visually instead of as a wall of text.
+function specIcon(label: string) {
+  const l = label.toLowerCase();
+  if (l.includes("engine")) return Cog;
+  if (l.includes("bore")) return Ruler;
+  if (l.includes("compression")) return Flame;
+  if (l.includes("power")) return Zap;
+  if (l.includes("torque")) return Gauge;
+  if (l.includes("fuelling") || l.includes("fueling") || l.includes("injection")) return Wrench;
+  if (l.includes("starter")) return Power;
+  if (l.includes("weight")) return Weight;
+  if (l.includes("seat")) return ArrowUpDown;
+  if (l.includes("tank")) return Fuel;
+  if (l.includes("consumption")) return Droplets;
+  if (l.includes("ground") || l.includes("clearance")) return Mountain;
+  if (l.includes("brake")) return Disc;
+  if (l.includes("suspension") || l.includes("fork")) return Waves;
+  if (l.includes("tyre") || l.includes("tire") || l.includes("wheel")) return CircleDot;
+  if (l.includes("luggage")) return Luggage;
+  return Gauge;
+}
 
 export const Route = createFileRoute("/rent/$bikeSlug")({
   loader: async ({ params }) => {
