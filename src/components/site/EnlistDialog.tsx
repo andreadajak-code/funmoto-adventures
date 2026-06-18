@@ -315,8 +315,8 @@ export function EnlistDialog({
           )}
 
 
-          {/* Step 4 — Extra + summary */}
-          {step === 4 && (
+          {/* Step 2 — Extra + summary */}
+          {step === 2 && (
             <div className="space-y-5">
               <div className="space-y-2">
                 <label className="block text-sm font-semibold">Anything else we should know?</label>
@@ -328,6 +328,9 @@ export function EnlistDialog({
                   className="w-full border border-border bg-background px-3 py-2.5 text-sm outline-none focus:border-brand"
                 />
               </div>
+              <p className="text-xs text-muted-foreground">
+                Dietary restrictions and riding-gear sizing will be collected in a separate form once your booking is approved.
+              </p>
               {quote && (
                 <div className="border border-border bg-muted/30 p-4 text-sm">
                   <p className="eyebrow eyebrow-plain">Summary</p>
