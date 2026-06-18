@@ -391,6 +391,64 @@ function BikeDetail() {
   );
 }
 
+type Spec = { label: string; value: string };
+
+function SpecSheet({ specs }: { specs: Spec[] }) {
+  // Pull the four headline numbers for a visual hero strip if present.
+  const pick = (kw: string) => specs.find((s) => s.label.toLowerCase().includes(kw));
+  const highlights = [
+    { spec: pick("power"), icon: Zap, fallback: "Power" },
+    { spec: pick("torque"), icon: Gauge, fallback: "Torque" },
+    { spec: pick("weight"), icon: Weight, fallback: "Weight" },
+    { spec: pick("seat"), icon: ArrowUpDown, fallback: "Seat" },
+  ].filter((h) => h.spec) as { spec: Spec; icon: typeof Zap; fallback: string }[];
+
+  return (
+    <div className="mt-12">
+      <div className="flex items-center gap-3">
+        <span className="h-px flex-1 bg-border" />
+        <p className="eyebrow eyebrow-plain whitespace-nowrap">Technical sheet</p>
+        <span className="h-px flex-1 bg-border" />
+      </div>
+
+      {highlights.length > 0 && (
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {highlights.map(({ spec, icon: Icon }) => (
+            <div
+              key={spec.label}
+              className="relative overflow-hidden rounded-2xl border border-brand/20 bg-brand/5 p-5"
+            >
+              <Icon className="absolute -right-3 -top-3 h-16 w-16 text-brand/10" strokeWidth={1.5} />
+              <Icon className="h-5 w-5 text-brand" />
+              <p className="mt-3 font-display text-2xl font-extrabold leading-tight">{spec.value}</p>
+              <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+                {spec.label}
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <dl className="mt-6 grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2">
+        {specs.map((s) => {
+          const Icon = specIcon(s.label);
+          return (
+            <div key={s.label} className="flex items-center gap-4 bg-card p-4 transition-colors hover:bg-muted/50">
+              <span className="grid h-10 w-10 flex-none place-items-center rounded-xl bg-brand/10 text-brand">
+                <Icon className="h-5 w-5" />
+              </span>
+              <div className="min-w-0">
+                <dt className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">{s.label}</dt>
+                <dd className="mt-0.5 font-display text-base font-bold leading-snug">{s.value}</dd>
+              </div>
+            </div>
+          );
+        })}
+      </dl>
+    </div>
+  );
+}
+
 function Field({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
   return (
     <label className="block">
