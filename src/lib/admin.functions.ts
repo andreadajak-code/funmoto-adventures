@@ -495,6 +495,76 @@ export const deleteTourAdmin = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+export const duplicateTourAdmin = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabase } = context;
+    await assertCanEdit(supabase, context.userId);
+
+    // Load the source tour and its child collections
+    const { data: src, error: srcErr } = await supabase
+      .from("tours")
+      .select("*")
+      .eq("id", data.id)
+      .single();
+    if (srcErr) throw new Error(srcErr.message);
+
+    // Strip identity / timestamp columns; clone the rest
+    const { id: _id, created_at: _c, updated_at: _u, slug, title, position, ...rest } =
+      src as Record<string, any>;
+
+    // Build a unique slug and title for the copy
+    const base = `${slug ?? "tour"}-copy`;
+    let newSlug = base;
+    for (let i = 2; i < 100; i++) {
+      const { data: clash } = await supabase
+        .from("tours")
+        .select("id")
+        .eq("slug", newSlug)
+        .maybeSingle();
+      if (!clash) break;
+      newSlug = `${base}-${i}`;
+    }
+
+    const { data: created, error: insErr } = await supabase
+      .from("tours")
+      .insert({
+        ...rest,
+        slug: newSlug,
+        title: `${title} (Copy)`,
+        published: false,
+      })
+      .select("id")
+      .single();
+    if (insErr) throw new Error(insErr.message);
+    const newId = created.id as string;
+
+    // Copy child collections (everything except gallery media bindings is plain text)
+    const copyChildren = async (
+      table: "tour_itinerary_items" | "tour_inclusions" | "tour_faqs" | "tour_addons" | "tour_gallery" | "tour_compatible_bikes",
+    ) => {
+      const { data: rows, error } = await supabase.from(table).select("*").eq("tour_id", data.id);
+      if (error) throw new Error(error.message);
+      if (!rows?.length) return;
+      const cloned = rows.map((r: Record<string, any>) => {
+        const { id, created_at, updated_at, ...keep } = r;
+        return { ...keep, tour_id: newId };
+      });
+      const { error: cErr } = await supabase.from(table).insert(cloned as any);
+      if (cErr) throw new Error(cErr.message);
+    };
+
+    await copyChildren("tour_itinerary_items");
+    await copyChildren("tour_inclusions");
+    await copyChildren("tour_faqs");
+    await copyChildren("tour_addons");
+    await copyChildren("tour_gallery");
+    await copyChildren("tour_compatible_bikes");
+
+    return { id: newId };
+  });
+
 export const createBikeAdmin = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
