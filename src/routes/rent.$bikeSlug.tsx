@@ -6,7 +6,51 @@ import { Footer } from "@/components/site/Footer";
 import { getBikeBySlugPublic, listBikesPublic } from "@/lib/public.functions";
 import { resolveAsset } from "@/lib/asset-map";
 import { PhotoGallery } from "@/components/PhotoGallery";
-import { ArrowRight, ArrowLeft, CheckCircle2, ShieldCheck } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowLeft,
+  CheckCircle2,
+  ShieldCheck,
+  Gauge,
+  Zap,
+  Cog,
+  Flame,
+  Fuel,
+  Droplets,
+  Weight,
+  Ruler,
+  ArrowUpDown,
+  Disc,
+  Waves,
+  CircleDot,
+  Luggage,
+  Power,
+  Wrench,
+  Mountain,
+} from "lucide-react";
+
+// Maps a free-text spec label to a representative icon so the table reads
+// visually instead of as a wall of text.
+function specIcon(label: string) {
+  const l = label.toLowerCase();
+  if (l.includes("engine")) return Cog;
+  if (l.includes("bore")) return Ruler;
+  if (l.includes("compression")) return Flame;
+  if (l.includes("power")) return Zap;
+  if (l.includes("torque")) return Gauge;
+  if (l.includes("fuelling") || l.includes("fueling") || l.includes("injection")) return Wrench;
+  if (l.includes("starter")) return Power;
+  if (l.includes("weight")) return Weight;
+  if (l.includes("seat")) return ArrowUpDown;
+  if (l.includes("tank")) return Fuel;
+  if (l.includes("consumption")) return Droplets;
+  if (l.includes("ground") || l.includes("clearance")) return Mountain;
+  if (l.includes("brake")) return Disc;
+  if (l.includes("suspension") || l.includes("fork")) return Waves;
+  if (l.includes("tyre") || l.includes("tire") || l.includes("wheel")) return CircleDot;
+  if (l.includes("luggage")) return Luggage;
+  return Gauge;
+}
 
 export const Route = createFileRoute("/rent/$bikeSlug")({
   loader: async ({ params }) => {
@@ -83,8 +127,6 @@ export const Route = createFileRoute("/rent/$bikeSlug")({
 
 const bookingSchema = z
   .object({
-    pickup: z.string().trim().min(1, "Pick-up location required").max(80),
-    dropoff: z.string().trim().min(1, "Drop-off location required").max(80),
     startDate: z.string().min(1, "Start date required"),
     endDate: z.string().min(1, "End date required"),
     quantity: z.number().int().min(1).max(4),
@@ -102,8 +144,6 @@ const bookingSchema = z
   );
 
 type BookingState = {
-  pickup: string;
-  dropoff: string;
   startDate: string;
   endDate: string;
   quantity: number;
@@ -120,8 +160,6 @@ function BikeDetail() {
   const today = new Date().toISOString().slice(0, 10);
 
   const [form, setForm] = useState<BookingState>({
-    pickup: "Split",
-    dropoff: "Split",
     startDate: "",
     endDate: "",
     quantity: 1,
@@ -165,8 +203,6 @@ function BikeDetail() {
       `Funmoto ADVentures — booking request`,
       ``,
       `Bike:     ${bike.name}`,
-      `Pick-up:  ${form.pickup}`,
-      `Drop-off: ${form.dropoff}`,
       `Dates:    ${form.startDate} → ${form.endDate} (${days} day${days === 1 ? "" : "s"})`,
       `Quantity: ${form.quantity}`,
       `Total:    €${total}`,
@@ -218,16 +254,7 @@ function BikeDetail() {
             ))}
           </div>
 
-          {bike.specs?.length > 0 && (
-            <dl className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-4">
-              {bike.specs.map((s: { label: string; value: string }) => (
-                <div key={s.label} className="rounded-xl border border-border bg-card p-4">
-                  <dt className="font-mono text-[11px] uppercase tracking-[0.15em] text-muted-foreground">{s.label}</dt>
-                  <dd className="mt-1 font-display text-lg font-bold">{s.value}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
+          {bike.specs?.length > 0 && <SpecSheet specs={bike.specs} />}
         </div>
 
         <aside className="lg:col-span-5 lg:sticky lg:top-28">
@@ -262,13 +289,6 @@ function BikeDetail() {
               </div>
             ) : (
               <form onSubmit={onSubmit} className="mt-6 space-y-5" noValidate>
-                <Field label="Pick-up from" error={errors.pickup}>
-                  <input type="text" value={form.pickup} onChange={(e) => update("pickup", e.target.value)} maxLength={80} placeholder="Split" className="form-input" />
-                </Field>
-                <Field label="Drop-off to" error={errors.dropoff}>
-                  <input type="text" value={form.dropoff} onChange={(e) => update("dropoff", e.target.value)} maxLength={80} placeholder="Split" className="form-input" />
-                </Field>
-
                 <div className="grid grid-cols-2 gap-4">
                   <Field label="Start" error={errors.startDate}>
                     <input type="date" value={form.startDate} min={today} onChange={(e) => update("startDate", e.target.value)} className="form-input" />
@@ -352,6 +372,64 @@ function BikeDetail() {
       )}
 
       <Footer />
+    </div>
+  );
+}
+
+type Spec = { label: string; value: string };
+
+function SpecSheet({ specs }: { specs: Spec[] }) {
+  // Pull the four headline numbers for a visual hero strip if present.
+  const pick = (kw: string) => specs.find((s) => s.label.toLowerCase().includes(kw));
+  const highlights = [
+    { spec: pick("power"), icon: Zap, fallback: "Power" },
+    { spec: pick("torque"), icon: Gauge, fallback: "Torque" },
+    { spec: pick("weight"), icon: Weight, fallback: "Weight" },
+    { spec: pick("seat"), icon: ArrowUpDown, fallback: "Seat" },
+  ].filter((h) => h.spec) as { spec: Spec; icon: typeof Zap; fallback: string }[];
+
+  return (
+    <div className="mt-12">
+      <div className="flex items-center gap-3">
+        <span className="h-px flex-1 bg-border" />
+        <p className="eyebrow eyebrow-plain whitespace-nowrap">Technical sheet</p>
+        <span className="h-px flex-1 bg-border" />
+      </div>
+
+      {highlights.length > 0 && (
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {highlights.map(({ spec, icon: Icon }) => (
+            <div
+              key={spec.label}
+              className="relative overflow-hidden rounded-2xl border border-brand/20 bg-brand/5 p-5"
+            >
+              <Icon className="absolute -right-3 -top-3 h-16 w-16 text-brand/10" strokeWidth={1.5} />
+              <Icon className="h-5 w-5 text-brand" />
+              <p className="mt-3 font-display text-2xl font-extrabold leading-tight">{spec.value}</p>
+              <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+                {spec.label}
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <dl className="mt-6 grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2">
+        {specs.map((s) => {
+          const Icon = specIcon(s.label);
+          return (
+            <div key={s.label} className="flex items-center gap-4 bg-card p-4 transition-colors hover:bg-muted/50">
+              <span className="grid h-10 w-10 flex-none place-items-center rounded-xl bg-brand/10 text-brand">
+                <Icon className="h-5 w-5" />
+              </span>
+              <div className="min-w-0">
+                <dt className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">{s.label}</dt>
+                <dd className="mt-0.5 font-display text-base font-bold leading-snug">{s.value}</dd>
+              </div>
+            </div>
+          );
+        })}
+      </dl>
     </div>
   );
 }
