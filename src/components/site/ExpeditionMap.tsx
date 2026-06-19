@@ -115,7 +115,7 @@ export function ExpeditionMap() {
           iconSize: [16, 16],
           iconAnchor: [8, 8],
         });
-        const marker = L.marker([p.lat, p.lng], { icon, keyboard: false }).addTo(map!);
+        const marker = L.marker([p.lat, p.lng], { icon, keyboard: false, interactive: true });
         marker.on("add", () => {
           const el = marker.getElement()?.querySelector(".exp-marker") as HTMLElement | null;
           if (!el) return;
@@ -125,6 +125,7 @@ export function ExpeditionMap() {
           el.addEventListener("mouseenter", select);
           el.addEventListener("click", select);
         });
+        marker.addTo(map!);
       });
 
       applyActive(activeRef.current.id);
