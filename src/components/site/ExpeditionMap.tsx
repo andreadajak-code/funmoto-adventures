@@ -68,9 +68,13 @@ export function ExpeditionMap() {
       const L = (await import("leaflet")).default;
       if (cancelled || !containerRef.current) return;
 
+      const isMobile = window.innerWidth < 1024;
+      const center: [number, number] = isMobile ? [43.9, 16.45] : [43.65, 16.45];
+      const zoom = isMobile ? 7 : 8;
+
       map = L.map(containerRef.current, {
-        center: [43.65, 16.45],
-        zoom: 8,
+        center,
+        zoom,
         zoomControl: false,
         scrollWheelZoom: false,
         attributionControl: false,
