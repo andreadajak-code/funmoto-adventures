@@ -425,6 +425,7 @@
   background: color-mix(in oklab, var(--brand) 22%, transparent);
   opacity: 0;
   transition: opacity 0.25s ease;
+  pointer-events: none;
 }
 .exp-marker.is-active .exp-marker__glow {
   opacity: 1;
@@ -440,6 +441,7 @@
   top: 50%;
   transform: translateY(-50%);
   white-space: nowrap;
+  pointer-events: none;
   font-family: ui-monospace, monospace;
   font-size: 11px;
   text-transform: uppercase;
