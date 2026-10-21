@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { getPageContentPublic } from "@/lib/public.functions";
 import { submitContactForm } from "@/lib/public.functions";
 import { PAGE_DEFAULTS } from "@/lib/page-defaults";
-import { ArrowRight, Mail, MapPin, CalendarDays, CheckCircle2, Loader2 } from "lucide-react";
+import { ArrowRight, Mail, MapPin, CalendarDays, CheckCircle2, Loader2, Phone } from "lucide-react";
 
 export const Route = createFileRoute("/contact")({
   loader: () => getPageContentPublic({ data: { slug: "contact" } }),
@@ -54,6 +54,7 @@ function Contact() {
 
   const details: Array<[typeof Mail, string, string, string?]> = [
     [Mail, "Email", c("email", "info@funmoto-adventures.com"), `mailto:${c("email", "info@funmoto-adventures.com")}`],
+    [Phone, "Phone · WhatsApp", "+385 91 545 3696", "https://wa.me/385915453696"],
     [MapPin, "Base", c("address", "Dubrovačka 26, 21000 Split, Croatia")],
     [CalendarDays, "Season", c("season", "March → November")],
   ];
@@ -148,6 +149,15 @@ function Contact() {
             </>
           )}
         </form>
+        <div className="rounded-3xl border border-border bg-card p-8 lg:col-span-6 lg:col-start-7">
+          <p className="eyebrow eyebrow-plain">Company details</p>
+          <dl className="mt-4 grid gap-3 text-sm">
+            <div><dt className="text-muted-foreground">Company</dt><dd className="font-medium">Funmoto ADVentures</dd></div>
+            <div><dt className="text-muted-foreground">Address</dt><dd className="font-medium">Dubrovačka 26, 21000 Split, Croatia</dd></div>
+            <div><dt className="text-muted-foreground">Email</dt><dd className="font-medium">info@funmoto-adventures.com</dd></div>
+            <div><dt className="text-muted-foreground">Phone</dt><dd className="font-medium">+385 91 545 3696</dd></div>
+          </dl>
+        </div>
       </section>
       <Footer />
     </div>

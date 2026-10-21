@@ -98,6 +98,8 @@ function Index() {
       <Founder content={content} />
       <NotTourism content={content} />
       <SignatureTours tours={tours} content={content} />
+      <AboutIntro />
+      <Reviews />
       <Feeling content={content} />
       <CTA content={content} />
       <Footer />
@@ -107,10 +109,10 @@ function Index() {
 
 function Hero({ content }: { content: Record<string, string> }) {
   const stats = [
-    { icon: Mountain, value: "47", label: "Routes mapped" },
-    { icon: Users, value: "2–6", label: "Riders per group" },
-    { icon: CalendarDays, value: "8 yrs", label: "On the road" },
-    { icon: Compass, value: "100%", label: "Off the asphalt" },
+    { icon: Compass, value: "", label: "Another way to experience Croatia" },
+    { icon: Mountain, value: "", label: "Tailor made and self-guided tours" },
+    { icon: Users, value: "", label: "Dualsport motorcycles for rent" },
+    { icon: CalendarDays, value: "", label: "Beginner offroad training course" },
   ];
   return (
     <section className="relative flex min-h-[100svh] flex-col overflow-hidden">
@@ -151,8 +153,7 @@ function Hero({ content }: { content: Record<string, string> }) {
           {stats.map((s) => (
             <div key={s.label} className="glass-tile p-4 md:p-5">
               <s.icon className="h-5 w-5 text-brand" />
-              <div className="mt-3 font-display text-3xl font-extrabold text-white md:text-4xl">{s.value}</div>
-              <div className="mt-1 text-sm font-medium text-white/75">{s.label}</div>
+              <div className="mt-3 font-display text-base font-bold leading-snug text-white md:text-lg">{s.label}</div>
             </div>
           ))}
         </div>
@@ -405,6 +406,74 @@ function CTA({ content }: { content: Record<string, string> }) {
             {stripArrow(c(content, "cta_secondary_label"))}
             <ArrowUpRight />
           </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function AboutIntro() {
+  const items = [
+    ["Another way to discover Croatia", "Guided sightseeing adventure tours. On-road and off-road. Beginner, mid-level and advanced off-road experience."],
+    ["Adventure motorcycles for rent", "The motorcycle base in Croatia to rent dual-sport and adventure motorcycles."],
+    ["Tailor-made and self-guided tours", "Want to venture but not sure where to go? Riding your own motorcycle? We'll tailor the route for you!"],
+  ];
+  return (
+    <section className="container-x py-20 md:py-28">
+      <div className="grid gap-12 lg:grid-cols-12">
+        <div className="lg:col-span-5">
+          <p className="eyebrow">06 · What we do</p>
+          <h2 className="mt-4 font-display text-4xl font-extrabold leading-[0.98] md:text-5xl">
+            All in one, and the goal is <span className="text-brand">fun.</span>
+          </h2>
+          <p className="mt-6 leading-relaxed text-muted-foreground">
+            Funmoto ADVentures is a dualsport and adventure motorcycle rental base in Croatia. On-road and off-road tours starting from Split take you around Croatia, its islands and mountains, as well as the surrounding countries — road twists and dirt trails, heritage sites and natural beauty, local gastronomy and atmosphere.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link to="/rent" className="btn btn-primary">Rent a motorcycle <ArrowRight /></Link>
+            <Link to="/contact" className="btn btn-dark">Plan a custom route</Link>
+          </div>
+        </div>
+        <div className="grid gap-4 lg:col-span-7">
+          {items.map(([t, b], i) => (
+            <div key={t} className="flex gap-5 rounded-2xl border border-border bg-card p-6 transition-colors hover:border-brand/40">
+              <span className="font-display text-3xl font-extrabold text-brand">{String(i + 1).padStart(2, "0")}</span>
+              <div>
+                <h3 className="font-display text-xl font-bold">{t}</h3>
+                <p className="mt-1.5 text-muted-foreground">{b}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const REVIEWS = [
+  ["Elke & Andreas", "Vienna", "Andrea informed us in advance about the course of the tour and responded to our wishes. She also has a great historical knowledge of her country. The motorcycles are in top condition. We took unforgettable impressions from our tour and will definitely be back."],
+  ["Margareta", "", "Andrea is a great tour guide — a cheerful personality while always showing the highest level of professionalism. There are no two same tours with her — always taking you to new locations, making it as diverse as possible."],
+  ["Karla", "", "My first ride with Andrea was 6 months into my motorcycle licence. She gave me the confidence I was missing and the experience of riding different types of roads. Even if you are not an experienced rider, she will give you amazing memories. 10/10"],
+  ["Domina", "", "Amazing tour with a friendly guide. Two days on Vis gave us the opportunity to see places that are usually hard to reach. Bikes are easy to ride even for beginners and fun for experienced riders. 10/10"],
+  ["Branka", "", "Andrea is a unique person, real biker and adventure travel lover. Wherever she takes you, it will be fun and unforgettable. Pleasant, kind and amusing!"],
+];
+
+function Reviews() {
+  return (
+    <section className="bg-muted/40 py-20 md:py-28">
+      <div className="container-x">
+        <p className="eyebrow">07 · Riders say</p>
+        <h2 className="mt-4 font-display text-4xl font-extrabold leading-[0.98] md:text-5xl">
+          Funmoto ADVentures <span className="text-brand">reviews.</span>
+        </h2>
+        <div className="mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4 [scrollbar-width:none]">
+          {REVIEWS.map(([n, w, t]) => (
+            <figure key={n} className="w-[85%] shrink-0 snap-start rounded-2xl border border-border bg-card p-7 sm:w-[420px]">
+              <div className="text-brand">★★★★★</div>
+              <blockquote className="mt-4 leading-relaxed text-foreground/85">“{t}”</blockquote>
+              <figcaption className="mt-6 font-display font-bold">{n}{w && <span className="font-normal text-muted-foreground"> · {w}</span>}</figcaption>
+            </figure>
+          ))}
         </div>
       </div>
     </section>

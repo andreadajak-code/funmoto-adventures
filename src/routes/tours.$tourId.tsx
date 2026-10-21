@@ -92,7 +92,7 @@ export const Route = createFileRoute("/tours/$tourId")({
     <div className="flex min-h-screen items-center justify-center bg-background p-6 text-center text-foreground">
       <div>
         <p className="eyebrow eyebrow-plain justify-center">Something gave out</p>
-        <h1 className="mt-3 font-display text-4xl font-extrabold">{error.message}</h1>
+        <h1 className="mt-3 font-display text-4xl font-extrabold">{(error as Error).message}</h1>
         <Link to="/tours" className="btn btn-outline mt-8">Back to expeditions<ArrowRight /></Link>
       </div>
     </div>
