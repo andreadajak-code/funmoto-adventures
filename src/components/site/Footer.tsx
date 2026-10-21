@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { Mountain, Mail, MapPin, Phone, Instagram, Youtube, Facebook, ArrowUpRight } from "lucide-react";
+import logoAsset from "@/assets/funmoto-logo.png.asset.json";
+import { Mail, MapPin, Phone, Instagram, Youtube, Facebook, ArrowUpRight } from "lucide-react";
 
 export function Footer() {
   const year = new Date().getFullYear();
@@ -10,12 +11,9 @@ export function Footer() {
       <div className="container-x relative grid gap-12 py-16 md:grid-cols-12 md:py-20">
         {/* Brand + closing line */}
         <div className="md:col-span-5">
-          <div className="flex items-center gap-2.5">
-            <span className="grid h-9 w-9 place-items-center rounded-lg bg-brand text-white">
-              <Mountain className="h-5 w-5" strokeWidth={2.4} />
-            </span>
-            <span className="font-display text-lg font-extrabold tracking-tight">FUNMOTO</span>
-          </div>
+          <Link to="/" aria-label="Funmoto Adventures — home" className="inline-flex">
+            <img src={logoAsset.url} alt="Funmoto Adventures" className="h-10 w-auto brightness-0 invert" loading="lazy" />
+          </Link>
           <h3 className="mt-6 max-w-sm font-display text-3xl font-extrabold leading-tight md:text-4xl">
             The road is <span className="text-brand">there.</span> We know the offroads. Come find them with us.
           </h3>

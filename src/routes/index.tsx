@@ -149,11 +149,11 @@ function Hero({ content }: { content: Record<string, string> }) {
         </div>
 
         {/* Glass stat tiles */}
-        <div className="grid grid-cols-2 gap-3 pb-10 md:grid-cols-4 md:gap-4">
+        <div className="grid grid-cols-2 gap-2 pb-8 sm:gap-3 md:grid-cols-4 md:gap-4 md:pb-10">
           {stats.map((s) => (
-            <div key={s.label} className="glass-tile p-4 md:p-5">
-              <s.icon className="h-5 w-5 text-brand" />
-              <div className="mt-3 font-display text-base font-bold leading-snug text-white md:text-lg">{s.label}</div>
+            <div key={s.label} className="glass-tile flex items-start gap-2.5 p-3 md:block md:p-5">
+              <s.icon className="mt-0.5 h-4 w-4 shrink-0 text-brand md:h-5 md:w-5" />
+              <div className="font-display text-sm font-bold leading-snug text-white md:mt-3 md:text-lg">{s.label}</div>
             </div>
           ))}
         </div>
