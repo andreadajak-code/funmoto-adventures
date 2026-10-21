@@ -159,7 +159,7 @@ function Hero({ content }: { content: Record<string, string> }) {
         </div>
       </div>
 
-      <div className="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-1 text-white/60">
+      <div className="absolute bottom-4 left-1/2 z-10 hidden -translate-x-1/2 sm:flex flex-col items-center gap-1 text-white/60">
         <span className="font-mono text-[10px] uppercase tracking-[0.3em]">{stripArrow(c(content, "hero_scroll"))}</span>
         <ChevronDown className="h-4 w-4 animate-bounce" />
       </div>
