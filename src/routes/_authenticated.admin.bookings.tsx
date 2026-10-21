@@ -68,7 +68,7 @@ function BookingsAdmin() {
                   </td>
                   <td className="px-4 py-3 text-muted-foreground">{new Date(b.created_at).toLocaleDateString()}</td>
                   <td className="px-4 py-3 text-right">
-                    <Link to="/admin/bookings/$id" params={{ id: b.id }} className="text-foreground underline underline-offset-4">Open</Link>
+                    <span className="text-muted-foreground">—</span>
                   </td>
                 </tr>
               ))}
