@@ -44,7 +44,7 @@ export const PAGE_DEFAULTS: Record<string, Record<string, string>> = {
     founder_cta: "Read the founder's story →",
 
     // Feeling
-    feeling_eyebrow: "06 · The feeling",
+    feeling_eyebrow: "08 · The feeling",
     feeling_title_l1: "Some things",
     feeling_title_l2: "don't translate",
     feeling_title_l3: "into a brochure.",
@@ -52,7 +52,7 @@ export const PAGE_DEFAULTS: Record<string, Record<string, string>> = {
       "Dust on the visor. Wine in a thick glass. Diesel on the ferry deck. The feeling of an island slowly getting closer. We can show you the photos — but you'll have to come for the rest.",
 
     // Closing CTA
-    cta_eyebrow: "07 · Enlist",
+    cta_eyebrow: "09 · Enlist",
     cta_title_top: "Don't book a tour.",
     cta_title_bottom: "Join the expedition.",
     cta_primary_label: "Pick your route →",
@@ -85,7 +85,7 @@ export const PAGE_DEFAULTS: Record<string, Record<string, string>> = {
     hero_title_top: "Tell us when,",
     hero_title_bottom: "we'll find the way.",
     hero_intro:
-      "Email is best. Andrea answers personally — usually within 24 hours, occasionally from a mountain pass with poor signal.",
+      "Email is best. Andrea answers personally — usually within 24 hours, occasionally from a mountain pass with poor signal. If 'pomalo' (taking it slow) doesn't work for you, reach out via WhatsApp or call and she'll answer when she turns off the bike.",
     email: "info@funmoto-adventures.com",
     address: "Dubrovačka 26, 21000 Split, Croatia",
     season: "March → November",
