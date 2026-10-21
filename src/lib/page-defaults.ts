@@ -20,21 +20,21 @@ export const PAGE_DEFAULTS: Record<string, Record<string, string>> = {
     hero_scroll: "Scroll · the road keeps going",
 
     // Manifesto
-    manifesto_eyebrow: "03 · Manifesto",
+    manifesto_eyebrow: "04 · Manifesto",
     manifesto_title_top: "This isn't",
     manifesto_title_bottom: "tourism.",
     manifesto_body:
       "We have nothing against beach umbrellas. We just don't ride to them. Funmoto exists because Croatia has a second country hidden inside the first one — and it can only be reached on two wheels and a bit of dirt.",
 
     // Signature tours
-    signature_eyebrow: "04 · Signature expeditions",
+    signature_eyebrow: "05 · Signature expeditions",
     signature_title_top: "Countless routes.",
     signature_title_mid: "Part of the world",
     signature_title_end: "you have never seen. Not this way.",
     signature_cta: "All expeditions →",
 
     // Founder
-    founder_eyebrow: "05 · The crew",
+    founder_eyebrow: "03 · The crew",
     founder_title_l1: "One woman,",
     founder_title_l2: "a few good bikes,",
     founder_title_l3: "and a stubborn idea.",
