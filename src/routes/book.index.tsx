@@ -10,6 +10,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
+import { Header } from "@/components/site/Header";
+import { Footer } from "@/components/site/Footer";
 
 const search = z.object({
   type: z.enum(["tour", "rental", "tour_with_rental"]).default("tour").catch("tour"),
@@ -137,10 +139,12 @@ function BookPage() {
   }
 
   return (
-    <main className="min-h-screen bg-background">
-      <div className="max-w-3xl mx-auto px-6 py-12 md:py-20">
-        <Link to="/" className="text-sm text-muted-foreground hover:text-foreground">← Back</Link>
-        <h1 className="font-serif text-4xl md:text-5xl mt-4">Book your ride</h1>
+    <div className="min-h-screen bg-background text-foreground">
+    <Header />
+    <main>
+      <div className="max-w-3xl mx-auto px-5 pt-28 pb-16 md:px-6 md:pt-36 md:pb-24">
+        <p className="eyebrow">Enlist</p>
+        <h1 className="mt-4 font-display text-4xl font-extrabold leading-[0.98] md:text-6xl">Book your <span className="text-brand">ride.</span></h1>
         <p className="text-muted-foreground mt-2 max-w-prose">
           Pick your dates, choose a tour or a bike, and lock it in with a deposit. We'll confirm by email within 24 hours.
         </p>
@@ -159,8 +163,8 @@ function BookPage() {
                   type="button"
                   key={val}
                   onClick={() => setType(val)}
-                  className={`border rounded-md px-4 py-3 text-sm text-left transition-colors ${
-                    type === val ? "bg-foreground text-background border-foreground" : "hover:bg-muted"
+                  className={`rounded-lg border px-4 py-3 text-sm font-medium text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                    type === val ? "border-brand bg-brand text-primary-foreground" : "border-border hover:border-brand/50"
                   }`}
                 >
                   {label}
@@ -177,7 +181,7 @@ function BookPage() {
                 id="tour"
                 value={tourId}
                 onChange={(e) => setTourId(e.target.value)}
-                className="w-full border rounded-md h-11 px-3 bg-background"
+                className="h-11 w-full rounded-md border border-input bg-background px-3"
               >
                 {inv.tours.map((t) => (
                   <option key={t.id} value={t.id}>
@@ -244,8 +248,8 @@ function BookPage() {
           )}
 
           {/* Quote */}
-          <section className="border rounded-md p-5 bg-muted/30">
-            <h2 className="font-serif text-xl mb-3">Your quote</h2>
+          <section className="rounded-2xl border border-border bg-card p-5 md:p-6">
+            <h2 className="mb-3 font-display text-xl font-bold">Your quote</h2>
             {!canQuote && (
               <p className="text-sm text-muted-foreground">Pick dates and selections to see pricing.</p>
             )}
@@ -321,5 +325,7 @@ function BookPage() {
         </form>
       </div>
     </main>
+    <Footer />
+    </div>
   );
 }

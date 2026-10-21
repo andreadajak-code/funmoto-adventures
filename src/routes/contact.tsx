@@ -79,12 +79,12 @@ function Contact() {
                 <span className="grid h-11 w-11 flex-none place-items-center rounded-xl bg-brand/10 text-brand">
                   <Icon className="h-5 w-5" />
                 </span>
-                <div>
+                <div className="min-w-0">
                   <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">{label}</p>
                   {href ? (
-                    <a href={href} className="mt-1 block font-display text-xl font-bold transition-colors hover:text-brand">{value}</a>
+                    <a href={href} className="mt-1 block break-words font-display text-lg font-bold transition-colors hover:text-brand sm:text-xl">{value}</a>
                   ) : (
-                    <p className="mt-1 font-display text-xl font-bold">{value}</p>
+                    <p className="mt-1 font-display text-lg font-bold sm:text-xl">{value}</p>
                   )}
                 </div>
               </div>
