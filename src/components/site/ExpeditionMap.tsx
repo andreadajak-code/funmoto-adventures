@@ -178,11 +178,11 @@ export function ExpeditionMap() {
   const siteNo = String(pins.findIndex((p) => p.id === active.id) + 1).padStart(2, "0");
 
   return (
-    <div className="grid items-stretch gap-8 lg:grid-cols-12 lg:gap-16">
-      <div className="flex flex-col justify-between lg:col-span-4">
+    <div className="grid min-w-0 grid-cols-1 items-stretch gap-8 lg:grid-cols-12 lg:gap-16">
+      <div className="flex min-w-0 flex-col justify-between lg:col-span-4">
         <div>
           <p className="eyebrow">02 · Field map</p>
-          <h2 className="mt-5 font-display text-5xl font-extrabold leading-[0.98] md:text-6xl">
+          <h2 className="mt-5 font-display text-4xl font-extrabold leading-[0.98] text-balance sm:text-5xl md:text-6xl">
             Routes <span className="text-brand">drawn</span> by tire, not by algorithm.
           </h2>
           <p className="mt-6 max-w-md text-lg leading-relaxed text-muted-foreground">
@@ -191,7 +191,7 @@ export function ExpeditionMap() {
           </p>
         </div>
 
-        <div className="mt-10 overflow-hidden rounded-2xl border border-border bg-card">
+        <div className="mt-10 min-w-0 overflow-hidden rounded-2xl border border-border bg-card">
           <div className="flex items-center justify-between border-b border-border px-6 py-4">
             <p className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-brand">
               <MapPin className="h-3.5 w-3.5" />
@@ -221,7 +221,7 @@ export function ExpeditionMap() {
         </div>
       </div>
 
-      <div className="relative lg:col-span-8">
+      <div className="relative min-w-0 lg:col-span-8">
         <div className="exp-map-frame relative aspect-[4/3] overflow-hidden rounded-3xl border border-border bg-card max-lg:aspect-[3/4] sm:max-lg:aspect-[4/3]">
           <div ref={containerRef} className="absolute inset-0 h-full w-full" />
 
