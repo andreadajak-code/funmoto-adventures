@@ -14,7 +14,7 @@ function PendingBookingPage() {
     <main className="min-h-screen flex items-center justify-center px-6 py-20">
       <div className="max-w-lg text-center">
         <p className="text-sm uppercase tracking-widest text-muted-foreground">Booking received</p>
-        <h1 className="font-serif text-4xl mt-3">Reservation {code}</h1>
+        <h1 className="font-display text-4xl font-extrabold mt-3">Reservation {code}</h1>
         <p className="text-muted-foreground mt-4">
           We've recorded your request. Payment isn't live yet — our team will email you within 24 hours to finalise the
           deposit and confirm your dates.

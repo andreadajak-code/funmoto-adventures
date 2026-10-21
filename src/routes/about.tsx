@@ -96,7 +96,7 @@ function About() {
             { k: "1000 km+", v: "of international routes" },
           ].map((s) => (
             <div key={s.k}>
-              <p className="font-display text-7xl font-extrabold text-brand">{s.k}</p>
+              <p className="font-display text-6xl font-extrabold leading-none text-brand xl:text-7xl">{s.k}</p>
               <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.2em] text-bone/60">{s.v}</p>
             </div>
           ))}

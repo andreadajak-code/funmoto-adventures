@@ -13,7 +13,7 @@ function ConfirmedPage() {
     <main className="min-h-screen flex items-center justify-center px-6 py-20">
       <div className="max-w-lg text-center">
         <p className="text-sm uppercase tracking-widest text-muted-foreground">Confirmed</p>
-        <h1 className="font-serif text-4xl mt-3">You're locked in.</h1>
+        <h1 className="font-display text-4xl font-extrabold mt-3">You're locked in.</h1>
         <p className="text-muted-foreground mt-4">
           Reservation <strong>{code}</strong> is confirmed. A receipt and itinerary are on the way to your inbox.
         </p>
