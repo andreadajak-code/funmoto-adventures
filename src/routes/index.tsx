@@ -431,7 +431,7 @@ function AboutIntro() {
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link to="/rent" className="btn btn-primary">Rent a motorcycle <ArrowRight /></Link>
-            <Link to="/contact" className="btn btn-outline">Plan a custom route</Link>
+            <Link to="/contact" className="btn btn-dark">Plan a custom route</Link>
           </div>
         </div>
         <div className="grid gap-4 lg:col-span-7">
