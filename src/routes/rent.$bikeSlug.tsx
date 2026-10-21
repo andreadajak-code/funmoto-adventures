@@ -216,7 +216,7 @@ function BikeDetail() {
 
     // Open the rider's email client with a prefilled message — same outcome as the
     // original WooCommerce cart, just routed through email instead of a checkout page.
-    const mailto = `mailto:hello@funmoto-adventures.com?subject=${encodeURIComponent(
+    const mailto = `mailto:info@funmoto-adventures.com?subject=${encodeURIComponent(
       `Booking — ${bike.name} (${form.startDate} → ${form.endDate})`,
     )}&body=${encodeURIComponent(summary)}`;
     window.location.href = mailto;

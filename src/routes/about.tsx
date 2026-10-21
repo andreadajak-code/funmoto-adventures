@@ -63,7 +63,7 @@ function About() {
         <div className="lg:col-span-5 lg:sticky lg:top-28">
           <p className="eyebrow">{c("founder_name", "Andrea")} · {c("founder_role", "founder & lead guide")}</p>
           <h2 className="mt-4 font-display text-4xl font-extrabold leading-tight md:text-5xl">
-            {c("founder_headline", "She rode the country before she mapped it.")}
+            {c("founder_headline", "She rode the country and mapped it through every scenery.")}
           </h2>
           <div className="mt-8 space-y-5 leading-relaxed text-foreground/85">
             {content.founder_bio ? (
@@ -72,7 +72,7 @@ function About() {
               ))
             ) : (
               <>
-                <p>Andrea grew up looking at the Adriatic from the wrong side of the cliff. She got her motorcycle license the year she got her university degree. Funmoto came later — the inevitable result of a decade of friends asking <em>"can you take us where you took us last time?"</em></p>
+                <p>Andrea grew up looking at the Adriatic from the wrong side of the cliff. She got her motorcycle licence as soon as she got into high school… and hasn't stopped ever since. Funmoto came later — the inevitable result of a decade of friends asking <em>"can you take us where you took us last time?"</em></p>
                 <p>She is, depending on the day: a guide, a mechanic, a translator, a historian of half-forgotten Yugoslav-era roads, and the woman who decides when it's time to stop and have lunch.</p>
               </>
             )}
@@ -88,11 +88,12 @@ function About() {
 
       {/* Stats band */}
       <section className="bg-charcoal py-20 text-bone md:py-24">
-        <div className="container-x grid gap-10 md:grid-cols-3">
+        <div className="container-x grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           {[
-            { k: "8", v: "years on the road" },
-            { k: "1 200+", v: "riders guided" },
-            { k: "47", v: "routes — and counting" },
+            { k: "20+", v: "years on the road" },
+            { k: "5", v: "continents on the bike" },
+            { k: "500+", v: "riders guided" },
+            { k: "1000 km+", v: "of international routes" },
           ].map((s) => (
             <div key={s.k}>
               <p className="font-display text-7xl font-extrabold text-brand">{s.k}</p>
@@ -134,7 +135,7 @@ function About() {
           <div>
             <p className="eyebrow eyebrow-plain justify-center">{c("cta_eyebrow", "Come ride")}</p>
             <h2 className="mx-auto mt-4 max-w-3xl font-display text-5xl font-extrabold leading-tight md:text-7xl">
-              The crew is <span className="text-brand">small.</span><br />The country is enormous.
+              The crew is <span className="text-brand">small.</span><br />The routes are endless.
             </h2>
             <Link to="/tours" className="btn btn-light btn-lg mt-9">
               {c("cta_label", "See the expeditions").replace(/\s*[→›»]+\s*$/u, "")}

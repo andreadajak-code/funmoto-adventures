@@ -65,7 +65,7 @@ const RENTAL_FAQS: FaqItem[] = [
   },
   {
     q: "Where is the pick-up / drop-off location?",
-    a: "Our office is at Put Sv. Lovre 3, 21000 Split — right at the entrance to the city, next to Pub & Grill 'Ventil', a popular biker meet-up spot. You can reach it by taxi or local bus; contact us if you would like a transfer arranged.",
+    a: "Our office is at Dubrovačka 26, 21000 Split — right at the entrance to the city, next to Pub & Grill 'Ventil', a popular biker meet-up spot. You can reach it by taxi or local bus; contact us if you would like a transfer arranged.",
   },
 ];
 

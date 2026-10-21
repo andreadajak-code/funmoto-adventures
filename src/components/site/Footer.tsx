@@ -17,14 +17,14 @@ export function Footer() {
             <span className="font-display text-lg font-extrabold tracking-tight">FUNMOTO</span>
           </div>
           <h3 className="mt-6 max-w-sm font-display text-3xl font-extrabold leading-tight md:text-4xl">
-            The road is still <span className="text-brand">there.</span> Come find it with us.
+            The road is <span className="text-brand">there.</span> We know the offroads. Come find them with us.
           </h3>
           <a
-            href="mailto:hello@funmoto-adventures.com"
+            href="mailto:info@funmoto-adventures.com"
             className="mt-7 inline-flex items-center gap-2 rounded-lg border border-white/20 px-4 py-3 text-sm font-medium transition-colors hover:border-brand hover:text-brand"
           >
             <Mail className="h-4 w-4" />
-            hello@funmoto-adventures.com
+            info@funmoto-adventures.com
           </a>
         </div>
 
@@ -34,11 +34,11 @@ export function Footer() {
           <ul className="mt-4 space-y-3 text-sm text-bone/75">
             <li className="flex gap-2.5">
               <MapPin className="mt-0.5 h-4 w-4 flex-none text-bone/50" />
-              <span>Put Sv. Lovre 3<br />21000 Split, Croatia</span>
+              <span>Dubrovačka 26<br />21000 Split, Croatia</span>
             </li>
             <li className="flex gap-2.5">
               <Phone className="mt-0.5 h-4 w-4 flex-none text-bone/50" />
-              <span>+385 · by request</span>
+              <span><a href="tel:+385915453696" className="hover:text-brand">+385 91 545 3696</a> · <a href="https://wa.me/385915453696" className="hover:text-brand">WhatsApp</a></span>
             </li>
             <li className="flex gap-2.5">
               <MapPin className="mt-0.5 h-4 w-4 flex-none text-bone/50" />
@@ -97,7 +97,7 @@ export function Footer() {
 
       <div className="relative border-t border-white/10 py-6 text-xs text-bone/50">
         <div className="container-x flex flex-wrap justify-between gap-4">
-          <span>© {year} Funmoto ADVentures · Made of dust &amp; diesel.</span>
+          <span>© {year} Funmoto ADVentures · Made of dust &amp; gas.</span>
           <span className="font-mono">EST. 2017 · SPLIT — DALMATIA</span>
         </div>
       </div>

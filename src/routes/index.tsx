@@ -55,10 +55,10 @@ export const Route = createFileRoute("/")({
               "@type": "Organization",
               name: "Funmoto ADVentures",
               url: "/",
-              email: "hello@funmoto-adventures.com",
+              email: "info@funmoto-adventures.com",
               address: {
                 "@type": "PostalAddress",
-                streetAddress: "Put Sv. Lovre 3",
+                streetAddress: "Dubrovačka 26",
                 postalCode: "21000",
                 addressLocality: "Split",
                 addressCountry: "HR",
@@ -312,7 +312,7 @@ function Founder({ content }: { content: Record<string, string> }) {
           <div className="absolute -bottom-5 -right-3 max-w-[260px] rounded-2xl bg-brand p-5 text-white shadow-xl md:-right-5">
             <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/80">Lead guide · founder</p>
             <p className="mt-1 font-display text-2xl font-extrabold leading-tight">Andrea</p>
-            <p className="mt-2 text-xs text-white/85">15 years in the saddle. Born within sight of the Adriatic.</p>
+            <p className="mt-2 text-xs text-white/85">Born on a motorcycle. Born to ride. Passionate to show the way.</p>
           </div>
         </div>
 
