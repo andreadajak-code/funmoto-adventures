@@ -120,7 +120,7 @@ export const Route = createFileRoute("/rent/$bikeSlug")({
   ),
   errorComponent: ({ error }) => (
     <div className="flex min-h-screen items-center justify-center bg-background">
-      <h1 className="font-display text-2xl font-bold text-muted-foreground">{error.message}</h1>
+      <h1 className="font-display text-2xl font-bold text-muted-foreground">{(error as Error).message}</h1>
     </div>
   ),
 });
