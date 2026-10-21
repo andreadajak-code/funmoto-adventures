@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Compass, MapPin } from "lucide-react";
+import { Compass, MapPin, ChevronLeft, ChevronRight } from "lucide-react";
 import "leaflet/dist/leaflet.css";
 
 type Pin = {
@@ -16,9 +16,9 @@ const BASE: [number, number] = [43.5081, 16.4402];
 
 const pins: Pin[] = [
   { id: "split", label: "Split", sub: "Base camp", lat: 43.5081, lng: 16.4402, blurb: "Where every expedition begins. Coffee at sunrise, dust by noon." },
-  { id: "brac", label: "Brač", sub: "1 day · island gravel", lat: 43.31, lng: 16.62, blurb: "White stone roads through abandoned villages. Vidova Gora summit." },
+  { id: "brac", label: "Brač", sub: "1 day · island gravel", lat: 43.31, lng: 16.62, blurb: "Olive groves, drywalls, secluded coves. Vidova Gora summit." },
   { id: "vis", label: "Vis", sub: "2 days · military ruins", lat: 43.06, lng: 16.18, blurb: "Forgotten Yugoslav tunnels, secret coves, fishermen's wine." },
-  { id: "dalmatia", label: "Dalmatia Hinterland", sub: "2 days", lat: 43.78, lng: 16.72, blurb: "Karst plateaus, lavender, Austro-Hungarian dirt roads." },
+  { id: "dalmatia", label: "Dalmatia Hinterland", sub: "2 days", lat: 43.78, lng: 16.72, blurb: "Karst plateaus, rocks for lunch, Austro-Hungarian dirt roads." },
   { id: "velebit", label: "Velebit", sub: "7 days · highlands", lat: 44.46, lng: 15.36, blurb: "Croatia's mountain spine. Switchbacks above the clouds." },
   { id: "biokovo", label: "Biokovo", sub: "Day ride", lat: 43.33, lng: 17.05, blurb: "Sea-to-summit climb. The wind decides if you make it." },
 ];
@@ -58,6 +58,7 @@ export function ExpeditionMap() {
 
   const containerRef = useRef<HTMLDivElement>(null);
   const markersRef = useRef<Record<string, { el: HTMLElement }>>({});
+  const mapRef = useRef<import("leaflet").Map | null>(null);
   const routesRef = useRef<Record<string, import("leaflet").Polyline>>({});
 
   useEffect(() => {
@@ -83,12 +84,13 @@ export function ExpeditionMap() {
         keyboard: false,
       });
 
-      // Light, editorial basemap (no API key required).
+      // Light, editorial basemap — Esri light-gray canvas, no API key needed.
       L.tileLayer(
-        "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-        { maxZoom: 19, subdomains: "abcd" }
+        "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+        { maxZoom: 16 }
       ).addTo(map);
 
+      mapRef.current = map;
       // Curved routes from base camp to every destination.
       pins
         .filter((p) => p.id !== "split")
@@ -164,7 +166,14 @@ export function ExpeditionMap() {
   // Reflect active state onto markers + routes.
   useEffect(() => {
     applyActive(active.id);
+    const m = mapRef.current;
+    if (m && active.id !== "split") {
+      m.panTo([(active.lat + BASE[0]) / 2, (active.lng + BASE[1]) / 2], { animate: true, duration: 0.8 });
+    }
   }, [active]);
+
+  const idx = pins.findIndex((p) => p.id === active.id);
+  const step = (d: number) => setActive(pins[(idx + d + pins.length) % pins.length]);
 
   const siteNo = String(pins.findIndex((p) => p.id === active.id) + 1).padStart(2, "0");
 
@@ -172,7 +181,7 @@ export function ExpeditionMap() {
     <div className="grid items-stretch gap-8 lg:grid-cols-12 lg:gap-16">
       <div className="flex flex-col justify-between lg:col-span-4">
         <div>
-          <p className="eyebrow">Field map</p>
+          <p className="eyebrow">02 · Field map</p>
           <h2 className="mt-5 font-display text-5xl font-extrabold leading-[0.98] md:text-6xl">
             Routes <span className="text-brand">drawn</span> by tire, not by algorithm.
           </h2>
@@ -194,7 +203,20 @@ export function ExpeditionMap() {
           </div>
           <div className="p-6">
             <h3 className="font-display text-3xl font-extrabold">{active.label}</h3>
-            <p className="mt-3 max-w-sm text-sm text-muted-foreground">{active.blurb}</p>
+            <p key={active.id} className="mt-3 max-w-sm text-sm text-muted-foreground animate-in fade-in slide-in-from-bottom-1 duration-500">{active.blurb}</p>
+            <div className="mt-5 flex items-center gap-2">
+              <button type="button" onClick={() => step(-1)} aria-label="Previous site" className="grid h-9 w-9 place-items-center rounded-full border border-border transition-colors hover:border-brand hover:text-brand"><ChevronLeft className="h-4 w-4" /></button>
+              <button type="button" onClick={() => step(1)} aria-label="Next site" className="grid h-9 w-9 place-items-center rounded-full border border-border transition-colors hover:border-brand hover:text-brand"><ChevronRight className="h-4 w-4" /></button>
+              <span className="ml-2 font-mono text-[11px] uppercase tracking-[0.18em] text-foreground/40">{idx + 1} / {pins.length}</span>
+            </div>
+          </div>
+          <div className="flex gap-2 overflow-x-auto border-t border-border px-6 py-4 [scrollbar-width:none]">
+            {pins.map((p) => (
+              <button key={p.id} type="button" onClick={() => setActive(p)}
+                className={`shrink-0 rounded-full border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.15em] transition-colors ${p.id === active.id ? "border-brand bg-brand text-primary-foreground" : "border-border text-foreground/60 hover:border-brand hover:text-brand"}`}>
+                {p.label}
+              </button>
+            ))}
           </div>
         </div>
       </div>
