@@ -14,7 +14,7 @@ export const PAGE_DEFAULTS: Record<string, Record<string, string>> = {
     hero_title_top: "Croatia beyond",
     hero_title_bottom: "the asphalt.",
     hero_intro:
-      "We don't run tours. We run expeditions — small, dirty, slow on purpose. Off-road motorcycles, forgotten roads, the islands the brochures skip.",
+      "We don't run tours. We run expeditions — small, dirty, slow on purpose. Off-road motorcycles, forgotten roads, the island routes the brochures skip.",
     hero_cta_primary: "See the expeditions",
     hero_cta_secondary: "Meet Andrea & the crew →",
     hero_scroll: "Scroll · the road keeps going",
@@ -28,9 +28,9 @@ export const PAGE_DEFAULTS: Record<string, Record<string, string>> = {
 
     // Signature tours
     signature_eyebrow: "04 · Signature expeditions",
-    signature_title_top: "Six routes.",
-    signature_title_mid: "One country",
-    signature_title_end: "you've never seen.",
+    signature_title_top: "Countless routes.",
+    signature_title_mid: "Part of the world",
+    signature_title_end: "you have never seen. Not this way.",
     signature_cta: "All expeditions →",
 
     // Founder
@@ -68,26 +68,26 @@ export const PAGE_DEFAULTS: Record<string, Record<string, string>> = {
       "Funmoto is small on purpose. A founder, a couple of trusted guides, a workshop full of well-loved dual-sport bikes, and a stack of paper maps marked in pencil.",
     founder_name: "Andrea",
     founder_role: "founder & lead guide",
-    founder_headline: "She rode the country before she mapped it.",
+    founder_headline: "She rode the country and mapped it through every scenery.",
     founder_bio:
-      "Andrea grew up looking at the Adriatic from the wrong side of the cliff. She got her motorcycle license the year she got her university degree. Funmoto came later — the inevitable result of a decade of friends asking \"can you take us where you took us last time?\"\n\nShe is, depending on the day: a guide, a mechanic, a translator, a historian of half-forgotten Yugoslav-era roads, and the woman who decides when it's time to stop and have lunch.",
+      "Andrea grew up looking at the Adriatic from the wrong side of the cliff. She got her motorcycle licence as soon as she got into high school… and hasn't stopped ever since. Funmoto came later — the inevitable result of a decade of friends asking \"can you take us where you took us last time?\"\n\nShe is, depending on the day: a guide, a mechanic, a translator, a historian of half-forgotten Yugoslav-era roads, and the woman who decides when it's time to stop and have lunch.",
     founder_quote:
       '"I don\'t want to be the biggest tour company in Croatia. I want to be the one you tell your friends about, quietly."',
     cta_eyebrow: "Come ride",
     cta_title_top: "The crew is",
     cta_title_mid: "small.",
-    cta_title_end: "The country is enormous.",
+    cta_title_end: "The routes are endless.",
     cta_label: "See the expeditions →",
   },
 
   contact: {
     hero_eyebrow: "Get in touch",
     hero_title_top: "Tell us when,",
-    hero_title_bottom: "we'll find the road.",
+    hero_title_bottom: "we'll find the way.",
     hero_intro:
       "Email is best. Andrea answers personally — usually within 24 hours, occasionally from a mountain pass with poor signal.",
-    email: "hello@funmoto-adventures.com",
-    address: "Put Sv. Lovre 3, 21000 Split, Croatia",
+    email: "info@funmoto-adventures.com",
+    address: "Dubrovačka 26, 21000 Split, Croatia",
     season: "March → November",
   },
 

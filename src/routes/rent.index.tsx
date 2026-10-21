@@ -36,13 +36,13 @@ function RentPage() {
             Pick a bike. <span className="text-brand">Book the days.</span>
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground text-pretty">
-            Four machines in the garage. All serviced between every ride, all set up for Croatian
+            Nine motorcycles in the garage. All serviced between every ride, all set up for Croatian
             dirt. Pick-up and drop-off in Split — or wherever your route ends, by arrangement.
           </p>
           <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-muted-foreground">
             <span className="inline-flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-brand" />Serviced between every ride</span>
             <span className="inline-flex items-center gap-2"><Bike className="h-4 w-4 text-brand" />Dual-sport &amp; adventure</span>
-            <span className="inline-flex items-center gap-2"><MapPin className="h-4 w-4 text-brand" />Pick-up in Split</span>
+            <span className="inline-flex items-center gap-2"><MapPin className="h-4 w-4 text-brand" />Pick-up &amp; drop-off in Split or delivered</span>
           </div>
         </div>
       </section>

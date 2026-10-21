@@ -27,10 +27,10 @@ export const Route = createFileRoute("/contact")({
           "@context": "https://schema.org",
           "@type": "LocalBusiness",
           name: "Funmoto ADVentures",
-          email: "hello@funmoto-adventures.com",
+          email: "info@funmoto-adventures.com",
           address: {
             "@type": "PostalAddress",
-            streetAddress: "Put Sv. Lovre 3",
+            streetAddress: "Dubrovačka 26",
             postalCode: "21000",
             addressLocality: "Split",
             addressCountry: "HR",
@@ -53,8 +53,8 @@ function Contact() {
   const c = (k: string, fallback?: string) => content[k] || D[k] || fallback || "";
 
   const details: Array<[typeof Mail, string, string, string?]> = [
-    [Mail, "Email", c("email", "hello@funmoto-adventures.com"), `mailto:${c("email", "hello@funmoto-adventures.com")}`],
-    [MapPin, "Base", c("address", "Put Sv. Lovre 3, 21000 Split, Croatia")],
+    [Mail, "Email", c("email", "info@funmoto-adventures.com"), `mailto:${c("email", "info@funmoto-adventures.com")}`],
+    [MapPin, "Base", c("address", "Dubrovačka 26, 21000 Split, Croatia")],
     [CalendarDays, "Season", c("season", "March → November")],
   ];
 
@@ -66,7 +66,7 @@ function Contact() {
           <p className="eyebrow">{c("hero_eyebrow", "Get in touch")}</p>
           <h1 className="mt-5 font-display text-[clamp(2.8rem,8vw,5.5rem)] font-extrabold leading-[0.95] tracking-tight text-balance">
             {content.hero_title_top ? content.hero_title_top : "Tell us when,"}{" "}
-            <span className="text-brand">{c("hero_title_bottom", "we'll find the road.")}</span>
+            <span className="text-brand">{c("hero_title_bottom", "we'll find the way.")}</span>
           </h1>
           <p className="mt-6 max-w-md text-lg leading-relaxed text-muted-foreground">
             {c("hero_intro", "Email is best. Andrea answers personally — usually within 24 hours, occasionally from a mountain pass with poor signal.")}
