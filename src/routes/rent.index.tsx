@@ -5,6 +5,7 @@ import { listBikesPublic } from "@/lib/public.functions";
 import { RentalIntro, RentalExtras } from "@/components/site/RentalInfo";
 import { resolveAsset } from "@/lib/asset-map";
 import { ArrowRight, Bike, ShieldCheck, MapPin } from "lucide-react";
+import rentHero from "@/assets/rent-hero.webp.asset.json";
 
 export const Route = createFileRoute("/rent/")({
   loader: () => listBikesPublic(),
@@ -30,17 +31,20 @@ function RentPage() {
     <div className="min-h-screen bg-background text-foreground">
       <Header />
 
-      <section className="border-b border-border bg-card pt-32 pb-16 md:pt-40 md:pb-20">
+      <section className="relative isolate overflow-hidden border-b border-border bg-foreground pt-32 pb-16 text-background md:pt-40 md:pb-24">
+        <img src={rentHero.url} alt="Funmoto dual-sport motorcycles on a Croatian trail" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-foreground/90 via-foreground/65 to-foreground/30" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-foreground/70 via-transparent to-transparent" />
         <div className="container-x">
           <p className="eyebrow">The escadrille</p>
           <h1 className="mt-5 max-w-4xl font-display text-[clamp(2.8rem,8vw,5.5rem)] font-extrabold leading-[0.95] tracking-tight text-balance">
             Pick a bike. <span className="text-brand">Book the days.</span>
           </h1>
-          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground text-pretty">
+          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-background/80 text-pretty">
             Nine motorcycles in the garage. All serviced between every ride, all set up for Croatian
             dirt. Pick-up and drop-off in Split — or wherever your route ends, by arrangement.
           </p>
-          <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-muted-foreground">
+          <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-background/80">
             <span className="inline-flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-brand" />Serviced between every ride</span>
             <span className="inline-flex items-center gap-2"><Bike className="h-4 w-4 text-brand" />Dual-sport &amp; adventure</span>
             <span className="inline-flex items-center gap-2"><MapPin className="h-4 w-4 text-brand" />Pick-up &amp; drop-off in Split or delivered</span>
