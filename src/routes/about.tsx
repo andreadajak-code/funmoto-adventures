@@ -1,21 +1,23 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { getPageContentPublic } from "@/lib/public.functions";
 import { PAGE_DEFAULTS } from "@/lib/page-defaults";
-import { ArrowRight, Quote, Users, Bike, Utensils, CloudSun } from "lucide-react";
+import { Quote, Youtube } from "lucide-react";
 import andrea from "@/assets/andrea.jpg";
-import still from "@/assets/stilllife.jpg";
-import mountain from "@/assets/mountain.jpg";
+import duje from "@/assets/about-duje.jpg";
+import sunset from "@/assets/about-sunset.jpg";
 
 export const Route = createFileRoute("/about")({
   loader: () => getPageContentPublic({ data: { slug: "about" } }),
   head: () => ({
     meta: [
-      { title: "The Crew — Funmoto ADVentures" },
-      { name: "description", content: "Andrea and the small Funmoto crew. Guides, mechanics, storytellers — based in Split, Croatia." },
-      { property: "og:title", content: "The Crew — Funmoto ADVentures" },
-      { property: "og:description", content: "Meet Andrea, founder and lead guide, and the small Funmoto crew running motorcycle expeditions out of Split." },
+      { title: "Your Guides — Funmoto ADVentures" },
+      { name: "description", content: "Who is your Funmoto guide? Meet Andrea Dajak, Duje Laštre and Nada Dajak — the people behind Funmoto ADVentures in Split, Croatia." },
+      { property: "og:title", content: "Your Guides — Funmoto ADVentures" },
+      { property: "og:description", content: "Meet Andrea, Duje and Nada — the Funmoto ADVentures motorcycle tour and rental crew from Split." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { property: "og:url", content: "/about" },
     ],
     links: [{ rel: "canonical", href: "/about" }],
@@ -23,17 +25,50 @@ export const Route = createFileRoute("/about")({
   component: About,
 });
 
-const FEATURES: Array<[typeof Users, string, string]> = [
-  [Users, "Small groups", "Two to six riders. Always."],
-  [Bike, "Real bikes", "Honda CRF 250/300, Yamaha Ténéré 700. Maintained in-house."],
-  [Utensils, "Real food", "We don't book restaurants. We know families."],
-  [CloudSun, "Real flexibility", "If the weather turns, the route turns with it."],
+type Guide = { role: string; name: string; tagline?: string; img?: string; alt?: string; bio: string[]; youtube?: string };
+
+const GUIDES: Guide[] = [
+  {
+    role: "Your guide",
+    name: "Andrea Dajak",
+    img: andrea,
+    alt: "Andrea Dajak, Funmoto guide",
+    bio: [
+      "The starter of Funmoto ADVentures motorcycle tours and rental. The mother of rovers. The idea and the energy of Funmoto rides.",
+      "Adventure seeker and venturess. Long life motorcycle rider and an off-road enthusiast. Life lover and knowledge messenger.",
+      "Ideas of taking people around on motorcycles showing the highlights and highgrounds of Croatia came as sparkles while riding around and exploring on her motorcycle. A passion, a hobby, now turned into a mission to share some good time on two wheels.",
+      "With a lot of dust behind her rear tyre, her riding portfolio comprises several rallies, motorcycle trips over the Balkans, South America and Western Africa and organizations of Petrolettes rally – women’s ride across Croatia.",
+    ],
+  },
+  {
+    role: "Assistant guide",
+    name: "Duje Laštre",
+    tagline: "Mr. Know-It-All",
+    img: duje,
+    alt: "Duje Laštre, Funmoto assistant guide",
+    bio: [
+      "A true sprited local of Split with 400 000 kms and plus in his back and a few broken bones and motorcycles in his portfolio.",
+      "There is no issue he won’t an opinion about or a question he won’t have an answer to. Just test him! Packed with so much knowledge and experience on road, finally he fell in love with the offroad and that’s when things were clear – we got an off-road addict!",
+      "He is wired up and a true adrenaline junkie so be ready to have some awesome time!",
+      "He is also known as ST MOTO and runs his YouTube canal with motorcycle reviews and tips so check his work:",
+    ],
+    youtube: "https://www.youtube.com/channel/UCwUT9MfaBYB4E4zQdhHK-oQ",
+  },
+  {
+    role: "Renting process guide",
+    name: "Nada Dajak",
+    bio: [
+      "Nada is your renting process guide. For now. In the future we have plans for her being our tour guide but she doesn’t know it yet!",
+      "She is the keykeeper, the rider of all on two wheels, the coolest mom ever!",
+      "She knows her ways… As all of us here!",
+    ],
+  },
 ];
 
 function About() {
   const { content } = Route.useLoaderData() as { content: Record<string, string> };
   const D = PAGE_DEFAULTS.about;
-  const c = (k: string, fallback?: string) => content[k] || D[k] || fallback || "";
+  const c = (k: string) => content[k] || D[k] || "";
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Header />
@@ -41,108 +76,64 @@ function About() {
       <section className="border-b border-border bg-card pt-32 pb-16 md:pt-40 md:pb-20">
         <div className="container-x grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <p className="eyebrow">{c("hero_eyebrow", "The crew")}</p>
-            <h1 className="mt-5 font-display text-[clamp(2.8rem,8vw,6rem)] font-extrabold leading-[0.95] tracking-tight text-balance">
-              {content.hero_title ? (
-                content.hero_title
-              ) : (
-                <>Founded in a <span className="text-brand">Split garage,</span> 2023.</>
-              )}
+            <p className="eyebrow">{c("hero_eyebrow")}</p>
+            <h1 className="mt-5 font-display text-[clamp(2.6rem,7vw,5.5rem)] font-extrabold leading-[0.95] tracking-tight text-balance">
+              Who is your <span className="text-brand">Funmoto guide?</span>
             </h1>
           </div>
           <p className="max-w-md text-lg leading-relaxed text-muted-foreground lg:col-span-5 lg:mt-auto">
-            {c("hero_intro", "Funmoto is small on purpose. A founder, a couple of trusted guides, a workshop full of well-loved dual-sport bikes, and a stack of paper maps marked in pencil.")}
+            {c("hero_intro")}
           </p>
         </div>
       </section>
 
-      <section className="container-x grid items-start gap-12 py-16 md:py-24 lg:grid-cols-12">
-        <div className="lg:col-span-7">
-          <img src={andrea} alt="Andrea, founder of Funmoto ADVentures, in her Split workshop" loading="lazy" className="w-full rounded-3xl object-contain cinematic-img" />
-        </div>
-        <div className="lg:col-span-5 lg:sticky lg:top-28">
-          <p className="eyebrow">{c("founder_name", "Andrea")} · {c("founder_role", "founder & lead guide")}</p>
-          <h2 className="mt-4 font-display text-4xl font-extrabold leading-tight md:text-5xl">
-            {c("founder_headline", "She rode the country and mapped it through every scenery.")}
-          </h2>
-          <div className="mt-8 space-y-5 leading-relaxed text-foreground/85">
-            {content.founder_bio ? (
-              content.founder_bio.split(/\n{2,}/).map((p, i) => (
-                <p key={i} className="whitespace-pre-line">{p}</p>
-              ))
-            ) : (
-              <>
-                <p>Andrea grew up looking at the Adriatic from the wrong side of the cliff. She got her motorcycle licence as soon as she got into high school… and hasn't stopped ever since. Funmoto came later — the inevitable result of a decade of friends asking <em>"can you take us where you took us last time?"</em></p>
-                <p>She is, depending on the day: a guide, a mechanic, a translator, a historian of half-forgotten Yugoslav-era roads, and the woman who decides when it's time to stop and have lunch.</p>
-              </>
-            )}
-            <blockquote className="flex gap-3 border-l-2 border-brand pl-5">
-              <Quote className="h-6 w-6 flex-none text-brand" />
-              <p className="whitespace-pre-line font-serif text-xl italic text-foreground">
-                {c("founder_quote", '"I don\'t want to be the biggest tour company in Croatia. I want to be the one you tell your friends about, quietly."')}
-              </p>
-            </blockquote>
+      <section className="container-x py-16 md:py-24">
+        <div className="mx-auto max-w-3xl">
+          <Quote className="h-10 w-10 text-brand" />
+          <div className="mt-6 space-y-6 font-serif text-xl italic leading-relaxed text-foreground/90 md:text-2xl">
+            {c("founder_story").split(/\n{2,}/).map((p, i) => (
+              <p key={i}>{p}</p>
+            ))}
           </div>
+          <p className="mt-6 font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">— Andrea Dajak</p>
         </div>
       </section>
 
-      {/* Stats band */}
-      <section className="bg-charcoal py-20 text-bone md:py-24">
-        <div className="container-x grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            { k: "20+", v: "years on the road" },
-            { k: "5", v: "continents on the bike" },
-            { k: "500+", v: "riders guided" },
-            { k: "1000 km+", v: "of international routes" },
-          ].map((s) => (
-            <div key={s.k}>
-              <p className="font-display text-6xl font-extrabold leading-none text-brand xl:text-7xl">{s.k}</p>
-              <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.2em] text-bone/60">{s.v}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* What you'll find */}
-      <section className="container-x grid gap-12 py-20 md:py-28 lg:grid-cols-12">
-        <div className="lg:col-span-5">
-          <img src={still} alt="Helmet, map, espresso" loading="lazy" className="w-full rounded-3xl object-cover cinematic-img aspect-square" />
-        </div>
-        <div className="lg:col-span-7">
-          <p className="eyebrow">What you'll find on the trip</p>
-          <h2 className="mt-4 font-display text-4xl font-extrabold leading-[0.98] md:text-5xl">
-            No clipboards. <span className="text-brand">No microphones.</span>
+      <section className="border-t border-border bg-card py-16 md:py-24">
+        <div className="container-x">
+          <p className="eyebrow">The crew</p>
+          <h2 className="mt-4 font-display text-4xl font-extrabold leading-tight md:text-6xl">
+            Your <span className="text-brand">guides</span>
           </h2>
-          <div className="mt-10 grid gap-5 sm:grid-cols-2">
-            {FEATURES.map(([Icon, k, v]) => (
-              <div key={k} className="rounded-2xl border border-border bg-card p-6 transition-colors hover:border-brand/40">
-                <span className="grid h-11 w-11 place-items-center rounded-xl bg-brand/10 text-brand">
-                  <Icon className="h-5 w-5" />
-                </span>
-                <h3 className="mt-4 font-display text-xl font-bold">{k}</h3>
-                <p className="mt-1.5 text-muted-foreground">{v}</p>
-              </div>
+          <div className="mt-12 space-y-16 md:space-y-24">
+            {GUIDES.map((g, i) => (
+              <article key={g.name} className="grid items-start gap-8 lg:grid-cols-12 lg:gap-12">
+                {g.img && (
+                  <div className={`lg:col-span-6 ${i % 2 ? "lg:order-2" : ""}`}>
+                    <img src={g.img} alt={g.alt} loading="lazy" className="w-full rounded-3xl object-contain cinematic-img" />
+                  </div>
+                )}
+                <div className={g.img ? "lg:col-span-6" : "lg:col-span-8 lg:col-start-3 rounded-3xl border border-border bg-background p-6 md:p-10"}>
+                  <p className="eyebrow">{g.role}</p>
+                  <h3 className="mt-3 font-display text-3xl font-extrabold uppercase md:text-5xl">{g.name}</h3>
+                  {g.tagline && <p className="mt-2 font-serif text-xl italic text-brand">{g.tagline}</p>}
+                  <div className="mt-6 space-y-4 leading-relaxed text-foreground/85">
+                    {g.bio.map((p, j) => <p key={j}>{p}</p>)}
+                  </div>
+                  {g.youtube && (
+                    <a href={g.youtube} target="_blank" rel="noreferrer" className="btn btn-primary mt-6">
+                      <Youtube /> Youtube
+                    </a>
+                  )}
+                </div>
+              </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Closing CTA */}
-      <section className="relative h-[60vh] min-h-[420px] overflow-hidden">
-        <img src={mountain} alt="" className="absolute inset-0 h-full w-full object-cover cinematic-img" />
-        <div className="absolute inset-0 bg-charcoal/70" />
-        <div className="relative flex h-full items-center justify-center px-6 text-center text-bone">
-          <div>
-            <p className="eyebrow eyebrow-plain justify-center">{c("cta_eyebrow", "Come ride")}</p>
-            <h2 className="mx-auto mt-4 max-w-3xl font-display text-5xl font-extrabold leading-tight md:text-7xl">
-              The crew is <span className="text-brand">small.</span><br />The routes are endless.
-            </h2>
-            <Link to="/tours" className="btn btn-light btn-lg mt-9">
-              {c("cta_label", "See the expeditions").replace(/\s*[→›»]+\s*$/u, "")}
-              <ArrowRight />
-            </Link>
-          </div>
-        </div>
+      <section className="relative">
+        <img src={sunset} alt="woman on a dualsport motorcycle at sunset" loading="lazy" className="h-[50vh] min-h-[320px] w-full object-cover cinematic-img" />
       </section>
 
       <Footer />
