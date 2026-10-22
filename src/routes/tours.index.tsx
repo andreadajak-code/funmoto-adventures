@@ -40,7 +40,7 @@ function ToursPage() {
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-foreground/92 via-foreground/78 to-foreground/45" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-foreground/70 via-transparent to-transparent" />
         <div className="container-x">
-          <p className="eyebrow">Field directory</p>
+          <p className="eyebrow text-background">Field directory</p>
           <h1 className="mt-5 max-w-4xl font-display text-[clamp(2.8rem,8vw,6rem)] font-extrabold leading-[0.95] tracking-tight text-balance">
             The <span className="text-brand">expeditions.</span>
           </h1>
