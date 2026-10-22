@@ -7,6 +7,7 @@ import { Quote, Youtube } from "lucide-react";
 import andrea from "@/assets/andrea.jpg";
 import duje from "@/assets/about-duje.jpg";
 import sunset from "@/assets/about-sunset.jpg";
+import heroImg from "@/assets/hero-rider.jpg";
 
 export const Route = createFileRoute("/about")({
   loader: () => getPageContentPublic({ data: { slug: "about" } }),
@@ -73,15 +74,23 @@ function About() {
     <div className="min-h-screen bg-background text-foreground">
       <Header />
 
-      <section className="border-b border-border bg-card pt-32 pb-16 md:pt-40 md:pb-20">
+      <section className="relative isolate overflow-hidden border-b border-border bg-foreground pt-32 pb-16 md:pt-40 md:pb-20">
+        <img
+          src={heroImg}
+          alt="rider on a dualsport motorcycle on a Croatian gravel road"
+          loading="eager"
+          className="absolute inset-0 -z-20 h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-foreground/90 via-foreground/65 to-foreground/30" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-foreground/70 via-transparent to-transparent" />
         <div className="container-x grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <p className="eyebrow">{c("hero_eyebrow")}</p>
-            <h1 className="mt-5 font-display text-[clamp(2.6rem,7vw,5.5rem)] font-extrabold leading-[0.95] tracking-tight text-balance">
+            <h1 className="mt-5 font-display text-[clamp(2.6rem,7vw,5.5rem)] font-extrabold leading-[0.95] tracking-tight text-balance text-background">
               Who is your <span className="text-brand">Funmoto guide?</span>
             </h1>
           </div>
-          <p className="max-w-md text-lg leading-relaxed text-muted-foreground lg:col-span-5 lg:mt-auto">
+          <p className="max-w-md text-lg leading-relaxed text-background/80 lg:col-span-5 lg:mt-auto">
             {c("hero_intro")}
           </p>
         </div>
