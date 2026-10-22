@@ -96,7 +96,7 @@ export function Footer() {
       <div className="relative border-t border-white/10 py-6 text-xs text-bone/50">
         <div className="container-x flex flex-wrap justify-between gap-4">
           <span>© {year} Funmoto ADVentures · Made of dust &amp; gas.</span>
-          <span className="font-mono">EST. 2017 · SPLIT — DALMATIA</span>
+          <span className="font-mono">EST. 2023 · SPLIT — DALMATIA</span>
         </div>
       </div>
     </footer>
