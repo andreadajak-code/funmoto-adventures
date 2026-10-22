@@ -37,7 +37,7 @@ function ToursPage() {
           alt="Two adventure motorcycles overlooking the Dalmatian coast from a limestone plateau"
           className="absolute inset-0 -z-20 h-full w-full object-cover"
         />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-foreground/90 via-foreground/65 to-foreground/30" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-foreground/92 via-foreground/78 to-foreground/45" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-foreground/70 via-transparent to-transparent" />
         <div className="container-x">
           <p className="eyebrow">Field directory</p>
