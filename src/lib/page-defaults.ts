@@ -85,7 +85,7 @@ export const PAGE_DEFAULTS: Record<string, Record<string, string>> = {
     hero_title_top: "Tell us when,",
     hero_title_bottom: "we'll find the way.",
     hero_intro:
-      "Email is best. Andrea answers personally — usually within 24 hours, occasionally from a mountain pass with poor signal. If 'pomalo' (taking it slow) doesn't work for you, reach out via WhatsApp or call and she'll answer when she turns off the bike.",
+      "Email is best. Andrea answers personally — usually within a few hours, occasionally from a mountain pass with poor signal. If 'pomalo' (taking it slow) doesn't work for you, reach out via WhatsApp or call and she'll answer when she turns off the bike.",
     email: "info@funmoto-adventures.com",
     address: "Dubrovačka 26, 21000 Split, Croatia",
     season: "March → November",
