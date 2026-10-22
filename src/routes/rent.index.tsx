@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { listBikesPublic } from "@/lib/public.functions";
+import { RentalIntro, RentalExtras } from "@/components/site/RentalInfo";
 import { resolveAsset } from "@/lib/asset-map";
 import { ArrowRight, Bike, ShieldCheck, MapPin } from "lucide-react";
 
@@ -47,6 +48,8 @@ function RentPage() {
         </div>
       </section>
 
+      <RentalIntro />
+
       <section className="container-x py-16 md:py-24">
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {bikes.map((b) => (
@@ -75,6 +78,8 @@ function RentPage() {
           ))}
         </div>
       </section>
+
+      <RentalExtras />
 
       <Footer />
     </div>
