@@ -31,13 +31,20 @@ function ToursPage() {
     <div className="min-h-screen bg-background text-foreground">
       <Header />
 
-      <section className="border-b border-border bg-card pt-32 pb-16 md:pt-40 md:pb-20">
+      <section className="relative isolate overflow-hidden border-b border-border bg-foreground pt-32 pb-16 text-background md:pt-40 md:pb-20">
+        <img
+          src={toursHero}
+          alt="Two adventure motorcycles overlooking the Dalmatian coast from a limestone plateau"
+          className="absolute inset-0 -z-20 h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-foreground/90 via-foreground/65 to-foreground/30" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-foreground/70 via-transparent to-transparent" />
         <div className="container-x">
           <p className="eyebrow">Field directory</p>
           <h1 className="mt-5 max-w-4xl font-display text-[clamp(2.8rem,8vw,6rem)] font-extrabold leading-[0.95] tracking-tight text-balance">
             The <span className="text-brand">expeditions.</span>
           </h1>
-          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground text-pretty">
+          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-background/80 text-pretty">
             From a single day above Split to a full week along the Velebit spine. Every route is
             hand-built, group-small, and runs on weather, wine, and instinct as much as on a schedule.
           </p>
