@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import contactHero from "@/assets/contact-hero.png.asset.json";
+import { Facebook, Instagram, Youtube, Coffee, Luggage, ShowerHead, Beer } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { useState } from "react";
@@ -62,16 +64,28 @@ function Contact() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Header />
-      <section className="container-x grid gap-12 pt-32 pb-24 md:pt-40 lg:grid-cols-12">
-        <div className="lg:col-span-6">
+      <section className="relative isolate overflow-hidden bg-foreground pt-32 pb-16 text-background md:pt-44 md:pb-28">
+        <img src={contactHero.url} alt="Rider on a Funmoto motorcycle at sunset above Split and the Adriatic" className="absolute inset-0 -z-20 h-full w-full object-cover object-[40%_30%]" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-foreground/80 via-foreground/35 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 -z-10 h-1/3 bg-gradient-to-t from-foreground/60 to-transparent" />
+        <div className="container-x">
           <p className="eyebrow">{c("hero_eyebrow", "Get in touch")}</p>
-          <h1 className="mt-5 font-display text-[clamp(2.8rem,8vw,5.5rem)] font-extrabold leading-[0.95] tracking-tight text-balance">
+          <h1 className="mt-5 max-w-3xl font-display text-[clamp(2.6rem,8vw,5.5rem)] font-extrabold leading-[0.95] tracking-tight text-balance">
             {content.hero_title_top ? content.hero_title_top : "Tell us when,"}{" "}
             <span className="text-brand">{c("hero_title_bottom", "we'll find the way.")}</span>
           </h1>
-          <p className="mt-6 max-w-md text-lg leading-relaxed text-muted-foreground">
+          <p className="mt-6 max-w-md text-lg leading-relaxed text-background/80">
             {c("hero_intro", "Email is best. Andrea answers personally — usually within 24 hours, occasionally from a mountain pass with poor signal.")}
           </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <a href="#contact-form" className="btn btn-primary">Contact me <ArrowRight /></a>
+            <a href="https://wa.me/385915453696" className="btn border border-background/40 text-background hover:bg-background/10">WhatsApp</a>
+          </div>
+        </div>
+      </section>
+      <section className="container-x grid gap-12 py-16 md:py-24 lg:grid-cols-12">
+        <div className="min-w-0 lg:col-span-6">
+
 
           <div className="mt-10 space-y-4">
             {details.map(([Icon, label, value, href]) => (
@@ -149,14 +163,62 @@ function Contact() {
             </>
           )}
         </form>
-        <div className="rounded-3xl border border-border bg-card p-8 lg:col-span-6 lg:col-start-7">
+        <div className="min-w-0 rounded-3xl border border-border bg-card p-8 lg:col-span-6 lg:col-start-7">
           <p className="eyebrow eyebrow-plain">Company details</p>
-          <dl className="mt-4 grid gap-3 text-sm">
+          <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
             <div><dt className="text-muted-foreground">Company</dt><dd className="font-medium">Funmoto ADVentures</dd></div>
+            <div><dt className="text-muted-foreground">Business</dt><dd className="font-medium">Adventure Motorcycle Tours and Rent-a-Motorcycle Croatia</dd></div>
             <div><dt className="text-muted-foreground">Address</dt><dd className="font-medium">Dubrovačka 26, 21000 Split, Croatia</dd></div>
-            <div><dt className="text-muted-foreground">Email</dt><dd className="font-medium">info@funmoto-adventures.com</dd></div>
-            <div><dt className="text-muted-foreground">Phone</dt><dd className="font-medium">+385 91 545 3696</dd></div>
+            <div><dt className="text-muted-foreground">Email</dt><dd className="break-words font-medium">info@funmoto-adventures.com</dd></div>
+            <div><dt className="text-muted-foreground">Phone</dt><dd className="font-medium">+385 (0)91 545 3696</dd></div>
+            <div><dt className="text-muted-foreground">Legal entity</dt><dd className="font-medium">A.N.D. d.o.o.</dd></div>
+            <div><dt className="text-muted-foreground">Owner</dt><dd className="font-medium">Nada Dajak</dd></div>
+            <div><dt className="text-muted-foreground">MB / OIB</dt><dd className="font-medium">98448196 / 52268650152</dd></div>
+            <div className="sm:col-span-2"><dt className="text-muted-foreground">IBAN</dt><dd className="break-words font-medium">HR48 2360 0001 1030 1201 7</dd></div>
           </dl>
+          <div className="mt-6 flex gap-3">
+            {([
+              [Facebook, "Facebook", "https://www.facebook.com/FunmotoADVentures/"],
+              [Instagram, "Instagram", "https://www.instagram.com/funmoto_adventures/"],
+              [Youtube, "YouTube", "https://www.youtube.com/channel/UC2OfkZTTtY5T-hwLQGuwXbw"],
+            ] as const).map(([I, l, h]) => (
+              <a key={l} href={h} target="_blank" rel="noreferrer" aria-label={l} className="grid h-11 w-11 place-items-center rounded-xl border border-border transition-colors hover:border-brand hover:text-brand">
+                <I className="h-5 w-5" />
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="border-t border-border bg-card/40">
+        <div className="container-x grid gap-10 py-16 md:py-24 lg:grid-cols-12">
+          <div className="min-w-0 lg:col-span-6">
+            <p className="eyebrow">Office location</p>
+            <h2 className="mt-4 font-display text-4xl font-extrabold leading-tight md:text-5xl">Garage filled with motorcycles.</h2>
+            <p className="mt-5 text-lg font-semibold">Doors open to all guests and travellers. Homemade kind of atmosphere.</p>
+            <p className="mt-3 leading-relaxed text-muted-foreground">20mins walking distance from the city center and only 6 traffic lights away from the exit of the city.</p>
+            <ul className="mt-8 grid gap-4 sm:grid-cols-2">
+              {([
+                [Coffee, "You are welcomed with a coffee, tea or juice…"],
+                [Beer, "…and welcomed back with a cold beer and a local shot!"],
+                [Luggage, "Your luggage is safely stored in our garage when you are away."],
+                [ShowerHead, "You can take a shower upon returning to our office/apartment."],
+              ] as const).map(([I, t]) => (
+                <li key={t} className="flex gap-3 rounded-2xl border border-border bg-background p-4 text-sm leading-relaxed">
+                  <I className="h-5 w-5 flex-none text-brand" />{t}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-8 font-display text-xl font-bold leading-snug">Funmoto ADVentures is a hub for motorcycle travellers passing through Split, who seek advice, information or a just a pint of conversation!</p>
+          </div>
+          <div className="min-w-0 lg:col-span-6">
+            <div className="aspect-[4/3] overflow-hidden rounded-3xl border border-border">
+              <iframe title="Funmoto ADVentures office — Dubrovačka 26, Split" src="https://maps.google.com/maps?q=Dubrova%C4%8Dka%2026%2C%2021000%20Split%2C%20Croatia&z=15&output=embed" className="h-full w-full" loading="lazy" />
+            </div>
+            <a href="https://www.google.com/maps/search/?api=1&query=Dubrova%C4%8Dka+26+21000+Split+Croatia" target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-2 font-medium hover:text-brand">
+              <MapPin className="h-4 w-4" /> Open in Maps
+            </a>
+          </div>
         </div>
       </section>
       <Footer />
