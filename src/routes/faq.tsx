@@ -3,7 +3,7 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { getPageContentPublic } from "@/lib/public.functions";
 import { PAGE_DEFAULTS } from "@/lib/page-defaults";
-import { ArrowRight, ChevronDown, HelpCircle } from "lucide-react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { FAQ_CATEGORIES, type FaqEntry } from "@/data/faq";
 import heroImg from "@/assets/hero-rider.jpg";
