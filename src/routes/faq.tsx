@@ -149,7 +149,7 @@ function Faq() {
         <div className="container-x text-center">
           <p className="eyebrow justify-center">{c("cta_eyebrow", "Ready to ride")}</p>
           <h2 className="mx-auto mt-4 max-w-2xl font-display text-4xl font-extrabold leading-tight md:text-5xl">
-            {c("cta_title", "The road is waiting. So are we.")}
+            {c("cta_title", "The ride is waiting. So are we.")}
           </h2>
           <div className="mt-8 flex flex-wrap justify-center gap-4">
             <Link to="/tours" className="btn btn-primary btn-lg">
