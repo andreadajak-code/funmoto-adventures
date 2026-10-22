@@ -60,24 +60,12 @@ export const PAGE_DEFAULTS: Record<string, Record<string, string>> = {
   },
 
   about: {
-    hero_eyebrow: "The crew",
-    hero_title_top: "Founded in a",
-    hero_title_mid: "Split garage,",
-    hero_title_end: "2023.",
+    hero_eyebrow: "About us",
+    hero_title: "Who is your Funmoto guide?",
     hero_intro:
-      "Funmoto is small on purpose. A founder, a couple of trusted guides, a workshop full of well-loved dual-sport bikes, and a stack of paper maps marked in pencil.",
-    founder_name: "Andrea",
-    founder_role: "founder & lead guide",
-    founder_headline: "She rode the country and mapped it through every scenery.",
-    founder_bio:
-      "Andrea grew up looking at the Adriatic from the wrong side of the cliff. She got her motorcycle licence as soon as she got into high school… and hasn't stopped ever since. Funmoto came later — the inevitable result of a decade of friends asking \"can you take us where you took us last time?\"\n\nShe is, depending on the day: a guide, a mechanic, a translator, a historian of half-forgotten Yugoslav-era roads, and the woman who decides when it's time to stop and have lunch.",
-    founder_quote:
-      '"I don\'t want to be the biggest tour company in Croatia. I want to be the one you tell your friends about, quietly."',
-    cta_eyebrow: "Come ride",
-    cta_title_top: "The crew is",
-    cta_title_mid: "small.",
-    cta_title_end: "The routes are endless.",
-    cta_label: "See the expeditions →",
+      "It all started from an enthusiasm and curiosity of one professional guide. A wish to explore and discover. To see and share.",
+    founder_story:
+      "˝Having long experience as a travel guide and a licenced tourist guide, I knew what is all there around us. So many beautiful places, cultural sites and absolutely breathtaking landscape in a small country such as Croatia. Travelling around by work I knew all the spots I wanted to get back to and visit on two wheels. The things I didn’t know I wanted to find out. The places I would find I would share with the people to spread the knowledge and to inspire them to go and see. To use the day, fill the life with knowledge and eyes with all the beauties there are. The more I would ride the more I would realize one life is not enough to get to see it all. But why not show to the world what we have here?\n\nI was riding so much and showing people around that there was already an assumption I was doing tours. Well, then it was about time to sum up all that I want to share in some meaningful units shaped in tours.˝",
   },
 
   contact: {
