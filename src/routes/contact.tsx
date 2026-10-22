@@ -65,9 +65,9 @@ function Contact() {
     <div className="min-h-screen bg-background text-foreground">
       <Header />
       <section className="relative isolate overflow-hidden bg-foreground pt-32 pb-16 text-background md:pt-44 md:pb-28">
-        <img src={contactHero.url} alt="Rider on a Funmoto motorcycle at sunset above Split and the Adriatic" className="absolute inset-0 -z-20 h-full w-full object-cover object-[35%_center]" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-foreground/85 via-foreground/55 to-foreground/20" />
-        <div className="absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-gradient-to-t from-foreground/80 to-transparent" />
+        <img src={contactHero.url} alt="Rider on a Funmoto motorcycle at sunset above Split and the Adriatic" className="absolute inset-0 -z-20 h-full w-full object-cover object-[40%_30%]" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-foreground/80 via-foreground/35 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 -z-10 h-1/3 bg-gradient-to-t from-foreground/60 to-transparent" />
         <div className="container-x">
           <p className="eyebrow">{c("hero_eyebrow", "Get in touch")}</p>
           <h1 className="mt-5 max-w-3xl font-display text-[clamp(2.6rem,8vw,5.5rem)] font-extrabold leading-[0.95] tracking-tight text-balance">
