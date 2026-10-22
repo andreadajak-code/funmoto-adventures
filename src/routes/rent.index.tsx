@@ -55,7 +55,7 @@ function RentPage() {
       <RentalIntro />
 
       <section className="container-x py-16 md:py-24">
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {bikes.map((b) => (
             <Link key={b.slug} to="/rent/$bikeSlug" params={{ bikeSlug: b.slug }} className="group card-surface">
               <div className="card-media aspect-[4/3]">
