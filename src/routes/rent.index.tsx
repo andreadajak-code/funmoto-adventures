@@ -41,7 +41,7 @@ function RentPage() {
             Pick a bike. <span className="text-brand">Book the days.</span>
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-background/80 text-pretty">
-            Nine motorcycles in the garage. All serviced between every ride, all set up for Croatian
+            9 motorcycles in the garage. All serviced between every ride, all set up for Croatian
             dirt. Pick-up and drop-off in Split — or wherever your route ends, by arrangement.
           </p>
           <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-background/80">
