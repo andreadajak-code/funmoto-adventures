@@ -43,6 +43,12 @@ function ToursPage() {
         </div>
       </section>
 
+      <section className="container-x grid gap-6 pt-16 text-base leading-relaxed text-muted-foreground md:grid-cols-3 md:pt-20">
+        <p><strong className="text-foreground">Funmoto ADVentures</strong> tours are designed to show you around Croatia and beyond, relax you in the saddle and keep you going to see more. Tours are sightseeing trips with carefully picked scenic roads and light off-roads, educational, relaxing and adventurous.</p>
+        <p>Our adventurous tours will wake up your curiosity, taste buds and all the senses… Combination of off-road and on-road riding with a goal of leaving an imprint of Croatia in a different way than usual.</p>
+        <p className="font-display text-lg font-semibold text-foreground">Exploring, riding in the unknown, someone to show you around and tell you about – reasons to choose Funmoto ADVentures!</p>
+      </section>
+
       <section className="container-x py-16 md:py-24">
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {tours.map((t) => (
@@ -85,6 +91,33 @@ function ToursPage() {
                 </div>
               </div>
             </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="border-t border-border bg-card">
+        <div className="container-x grid gap-6 py-16 md:grid-cols-3 md:py-20">
+          {[
+            { label: "Requirements", items: [
+              "Only persons older than 21 years of age with a driving licence matching the category of the motorcycle can rent a motorcycle and book the tour!",
+              "Mid-level experience of off-road riding is obligatory to have for booking the tour!",
+            ] },
+            { label: "Pricing", items: [
+              "Prices of tours are based on guide service plus food and/or accommodation, depending on the type of the tour.",
+              "During the booking process there are options of choosing the motorcycle or marking you will ride your own, choosing the accommodation type and option of renting the riding gear. The final price is shown at the end of the booking process.",
+            ] },
+            { label: "Flexibility", items: [
+              "All tours can be adjusted according to weather conditions, rider’s experience and fitness.",
+            ] },
+          ].map((b) => (
+            <div key={b.label} className="rounded-lg border border-border bg-background p-6">
+              <p className="eyebrow">{b.label}</p>
+              <ul className="mt-4 space-y-3 text-sm leading-relaxed text-muted-foreground">
+                {b.items.map((i) => (
+                  <li key={i} className="flex gap-2"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />{i}</li>
+                ))}
+              </ul>
+            </div>
           ))}
         </div>
       </section>
