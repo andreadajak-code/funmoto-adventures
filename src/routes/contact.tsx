@@ -83,6 +83,37 @@ function Contact() {
           </div>
         </div>
       </section>
+      <section className="border-t border-border bg-card/40">
+        <div className="container-x grid gap-10 py-16 md:py-24 lg:grid-cols-12">
+          <div className="min-w-0 lg:col-span-6">
+            <p className="eyebrow">Office location</p>
+            <h2 className="mt-4 font-display text-4xl font-extrabold leading-tight md:text-5xl">Garage filled with motorcycles.</h2>
+            <p className="mt-5 text-lg font-semibold">Doors open to all guests and travellers. Homemade kind of atmosphere.</p>
+            <p className="mt-3 leading-relaxed text-muted-foreground">20mins walking distance from the city center and only 6 traffic lights away from the exit of the city.</p>
+            <ul className="mt-8 grid gap-4 sm:grid-cols-2">
+              {([
+                [Coffee, "You are welcomed with a coffee, tea or juice…"],
+                [Beer, "…and welcomed back with a cold beer and a local shot!"],
+                [Luggage, "Your luggage is safely stored in our garage when you are away."],
+                [ShowerHead, "You can take a shower upon returning to our office/apartment."],
+              ] as const).map(([I, t]) => (
+                <li key={t} className="flex gap-3 rounded-2xl border border-border bg-background p-4 text-sm leading-relaxed">
+                  <I className="h-5 w-5 flex-none text-brand" />{t}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-8 font-display text-xl font-bold leading-snug">Funmoto ADVentures is a hub for motorcycle travellers passing through Split, who seek advice, information or a just a pint of conversation!</p>
+          </div>
+          <div className="min-w-0 lg:col-span-6">
+            <div className="aspect-[4/3] overflow-hidden rounded-3xl border border-border">
+              <iframe title="Funmoto ADVentures office — Dubrovačka 26, Split" src="https://maps.google.com/maps?q=Dubrova%C4%8Dka%2026%2C%2021000%20Split%2C%20Croatia&z=15&output=embed" className="h-full w-full" loading="lazy" />
+            </div>
+            <a href="https://www.google.com/maps/search/?api=1&query=Dubrova%C4%8Dka+26+21000+Split+Croatia" target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-2 font-medium hover:text-brand">
+              <MapPin className="h-4 w-4" /> Open in Maps
+            </a>
+          </div>
+        </div>
+      </section>
       <section className="container-x grid gap-12 py-16 md:py-24 lg:grid-cols-12">
         <div className="min-w-0 lg:col-span-6">
 
