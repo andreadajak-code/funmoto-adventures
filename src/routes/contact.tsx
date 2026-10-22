@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import contactHero from "@/assets/contact-hero.png.asset.json";
+import { Facebook, Instagram, Youtube, Coffee, Luggage, ShowerHead, Beer } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { useState } from "react";
@@ -62,16 +64,28 @@ function Contact() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Header />
-      <section className="container-x grid gap-12 pt-32 pb-24 md:pt-40 lg:grid-cols-12">
-        <div className="lg:col-span-6">
+      <section className="relative isolate overflow-hidden bg-foreground pt-32 pb-16 text-background md:pt-44 md:pb-28">
+        <img src={contactHero.url} alt="Rider on a Funmoto motorcycle at sunset above Split and the Adriatic" className="absolute inset-0 -z-20 h-full w-full object-cover object-[35%_center]" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-foreground/85 via-foreground/55 to-foreground/20" />
+        <div className="absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-gradient-to-t from-foreground/80 to-transparent" />
+        <div className="container-x">
           <p className="eyebrow">{c("hero_eyebrow", "Get in touch")}</p>
-          <h1 className="mt-5 font-display text-[clamp(2.8rem,8vw,5.5rem)] font-extrabold leading-[0.95] tracking-tight text-balance">
+          <h1 className="mt-5 max-w-3xl font-display text-[clamp(2.6rem,8vw,5.5rem)] font-extrabold leading-[0.95] tracking-tight text-balance">
             {content.hero_title_top ? content.hero_title_top : "Tell us when,"}{" "}
             <span className="text-brand">{c("hero_title_bottom", "we'll find the way.")}</span>
           </h1>
-          <p className="mt-6 max-w-md text-lg leading-relaxed text-muted-foreground">
+          <p className="mt-6 max-w-md text-lg leading-relaxed text-background/80">
             {c("hero_intro", "Email is best. Andrea answers personally — usually within 24 hours, occasionally from a mountain pass with poor signal.")}
           </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <a href="#contact-form" className="btn btn-primary">Contact me <ArrowRight /></a>
+            <a href="https://wa.me/385915453696" className="btn border border-background/40 text-background hover:bg-background/10">WhatsApp</a>
+          </div>
+        </div>
+      </section>
+      <section className="container-x grid gap-12 py-16 md:py-24 lg:grid-cols-12">
+        <div className="min-w-0 lg:col-span-6">
+
 
           <div className="mt-10 space-y-4">
             {details.map(([Icon, label, value, href]) => (
