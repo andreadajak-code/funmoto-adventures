@@ -46,7 +46,7 @@ function ToursPage() {
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-background/80 text-pretty">
             From a single day above Split to a full week along the Velebit spine. Every route is
-            hand-built, group-small, and runs on weather, wine, and instinct as much as on a schedule.
+            hand-built, group-small, and runs on weather, experience, and instinct as much as on a schedule.
           </p>
         </div>
       </section>
