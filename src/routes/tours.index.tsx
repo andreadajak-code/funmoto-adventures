@@ -3,6 +3,7 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { listToursPublic } from "@/lib/public.functions";
 import { resolveAsset } from "@/lib/asset-map";
+import toursHero from "@/assets/mountain.jpg";
 import { ArrowRight, MapPin, Clock, Gauge, Route as RouteIcon } from "lucide-react";
 
 export const Route = createFileRoute("/tours/")({
