@@ -63,7 +63,7 @@ export const PAGE_DEFAULTS: Record<string, Record<string, string>> = {
     hero_eyebrow: "The crew",
     hero_title_top: "Founded in a",
     hero_title_mid: "Split garage,",
-    hero_title_end: "2017.",
+    hero_title_end: "2023.",
     hero_intro:
       "Funmoto is small on purpose. A founder, a couple of trusted guides, a workshop full of well-loved dual-sport bikes, and a stack of paper maps marked in pencil.",
     founder_name: "Andrea",

@@ -46,7 +46,7 @@ function About() {
               {content.hero_title ? (
                 content.hero_title
               ) : (
-                <>Founded in a <span className="text-brand">Split garage,</span> 2017.</>
+                <>Founded in a <span className="text-brand">Split garage,</span> 2023.</>
               )}
             </h1>
           </div>
