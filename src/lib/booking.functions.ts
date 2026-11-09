@@ -1,6 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { invokeEmailFn } from "./email.server";
 
@@ -59,6 +58,7 @@ export type QuoteInputT = z.infer<typeof QuoteInput>;
 export const quoteBooking = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => QuoteInput.parse(d))
   .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const days = dayCount(data.startDate, data.endDate);
     const lines: { label: string; cents: number }[] = [];
     let subtotal = 0;

@@ -472,3 +472,14 @@
 .admin-shell form { max-width: 100%; }
 @media (min-width: 1024px) { .admin-content { padding-bottom: 2rem; } }
 @media (max-width: 639px) { .admin-shell .p-6 { padding: 1rem; } }
+@media (max-width: 1279px) {
+  .admin-records { border: 0; overflow: visible; background: transparent; }
+  .admin-records table, .admin-records tbody { display: block; width: 100%; }
+  .admin-records thead { display: none; }
+  .admin-records tr { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; padding: 16px; margin-bottom: 12px; border: 1px solid var(--border); background: var(--background); }
+  .admin-records td { display: block; padding: 0; min-width: 0; overflow-wrap: anywhere; text-align: left; }
+  .admin-records td::before { content: attr(data-label); display: block; margin-bottom: 4px; color: var(--muted-foreground); font-size: 11px; }
+  .admin-records td:first-child, .admin-records td:last-child { grid-column: 1 / -1; }
+  .admin-records td:first-child::before, .admin-records td:last-child::before { display: none; }
+  .admin-records td:last-child { padding-top: 12px; border-top: 1px solid var(--border); }
+}
