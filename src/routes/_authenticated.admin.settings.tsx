@@ -1,7 +1,7 @@
 import { adminHead } from "@/lib/admin-ui";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getSiteSettings, saveSiteSettings } from "@/lib/admin.functions";
 import { Button } from "@/components/ui/button";
@@ -29,12 +29,10 @@ const FIELDS: { key: string; label: string; type?: "text" | "url" | "email" | "t
   { key: "instagram_url", label: "Instagram URL", type: "url" },
   { key: "facebook_url", label: "Facebook URL", type: "url" },
   { key: "youtube_url", label: "YouTube URL", type: "url" },
-  { key: "default_seo_title", label: "Default SEO title" },
-  { key: "default_seo_description", label: "Default SEO description", type: "textarea" },
-  { key: "default_og_image_url", label: "Default OG image URL", type: "url" },
 ];
 
 function SettingsAdmin() {
+  const queryClient = useQueryClient();
   const fetchSettings = useServerFn(getSiteSettings);
   const saveSettings = useServerFn(saveSiteSettings);
   const { data, isLoading, error, refetch } = useQuery({ queryKey: ["site-settings"], queryFn: () => fetchSettings() });
@@ -56,6 +54,7 @@ function SettingsAdmin() {
       const payload: any = {};
       for (const f of FIELDS) payload[f.key] = form[f.key]?.trim() || null;
       await saveSettings({ data: payload });
+      await queryClient.invalidateQueries({ queryKey: ["public-site-settings"] });
       toast.success("Site settings saved");
       refetch();
     } catch (err: any) {
@@ -71,7 +70,6 @@ function SettingsAdmin() {
   return (
     <div className="max-w-3xl">
       <h1 className="font-display text-3xl">Site settings</h1>
-      <p className="text-muted-foreground text-sm mt-1">Brand, contact, social, and default SEO.</p>
 
       <form onSubmit={handleSave} className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
         {FIELDS.map((f) => (
