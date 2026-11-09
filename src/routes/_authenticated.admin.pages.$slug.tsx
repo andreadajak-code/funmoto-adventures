@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { ChevronLeft, Plus, Trash2 } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import { toast } from "sonner";
 import { ImageUploadField } from "@/components/admin/media-upload";
 import { QueryState } from "@/components/admin/QueryState";
@@ -95,30 +95,13 @@ const GROUPS: Record<string, Group[]> = {
       title: "Hero",
       items: [
         { key: "hero_eyebrow", label: "Eyebrow" },
-        { key: "hero_title_top", label: "Title — top line" },
-        { key: "hero_title_mid", label: "Title — middle phrase (italic)" },
-        { key: "hero_title_end", label: "Title — closing word" },
         { key: "hero_intro", label: "Intro paragraph", long: true },
       ],
     },
     {
-      title: "Founder",
+      title: "Andrea’s story",
       items: [
-        { key: "founder_name", label: "Name" },
-        { key: "founder_role", label: "Role" },
-        { key: "founder_headline", label: "Headline" },
-        { key: "founder_bio", label: "Bio (paragraphs separated by blank line)", long: true },
-        { key: "founder_quote", label: "Pull quote", long: true },
-      ],
-    },
-    {
-      title: "Closing CTA",
-      items: [
-        { key: "cta_eyebrow", label: "Eyebrow" },
-        { key: "cta_title_top", label: "Title — top line" },
-        { key: "cta_title_mid", label: "Title — middle phrase (italic)" },
-        { key: "cta_title_end", label: "Title — closing line" },
-        { key: "cta_label", label: "Button label" },
+        { key: "founder_story", label: "Andrea’s quote (paragraphs separated by blank lines)", long: true },
       ],
     },
   ],
@@ -181,7 +164,6 @@ function PageEditor() {
   const [ogImage, setOgImage] = useState("");
   const [content, setContent] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
-  const [newKey, setNewKey] = useState("");
 
   const defaults = PAGE_DEFAULTS[slug] ?? {};
 
@@ -194,7 +176,8 @@ function PageEditor() {
       // Pre-populate every preset key with the live-site default so editors
       // see exactly what's on the page today and can tweak it.
       const stored = (data.content as Record<string, string>) ?? {};
-      const seeded: Record<string, string> = { ...defaults, ...stored };
+      const keys = (GROUPS[slug] ?? []).flatMap(group => group.items.map(item => item.key));
+      const seeded = Object.fromEntries(keys.map(key => [key, stored[key] || defaults[key] || ""]));
       setContent(seeded);
     } else if (data === null) {
       setTitle(slug);
@@ -208,33 +191,12 @@ function PageEditor() {
 
   const groups = GROUPS[slug] ?? [];
   const presetKeys = new Set(groups.flatMap((g) => g.items.map((p) => p.key)));
-  const customKeys = Object.keys(content).filter((k) => !presetKeys.has(k));
 
   function setVal(key: string, value: string) {
     setContent((prev) => ({ ...prev, [key]: value }));
   }
   function resetToDefault(key: string) {
     setContent((prev) => ({ ...prev, [key]: defaults[key] ?? "" }));
-  }
-  function removeKey(key: string) {
-    setContent((prev) => {
-      const next = { ...prev };
-      delete next[key];
-      return next;
-    });
-  }
-  function addKey() {
-    const k = newKey.trim();
-    if (!/^[a-zA-Z0-9_]+$/.test(k)) {
-      toast.error("Key must use letters, numbers, and underscores only");
-      return;
-    }
-    if (content[k] !== undefined || presetKeys.has(k)) {
-      toast.error("Key already exists");
-      return;
-    }
-    setVal(k, "");
-    setNewKey("");
   }
 
   async function handleSave() {
@@ -243,8 +205,10 @@ function PageEditor() {
       // Drop empty values, AND drop preset values that exactly match the
       // default — keeps the stored content lean and means editing the file
       // default later will flow through to live for un-overridden fields.
-      const cleaned: Record<string, string> = {};
+      const cleaned: Record<string, string> = { ...((data?.content as Record<string, string>) ?? {}) };
       Object.entries(content).forEach(([k, v]) => {
+        if (!presetKeys.has(k)) return;
+        delete cleaned[k];
         if (typeof v !== "string" || v.length === 0) return;
         if (defaults[k] !== undefined && defaults[k] === v) return;
         cleaned[k] = v;
@@ -287,9 +251,6 @@ function PageEditor() {
         <section className="border-t border-border pt-6 space-y-4">
           <h2 className="font-display text-xl">Meta</h2>
           <Field label="Page title (admin)"><Input value={title} onChange={(e) => setTitle(e.target.value)} /></Field>
-          <Field label="SEO title"><Input value={seoTitle} onChange={(e) => setSeoTitle(e.target.value)} /></Field>
-          <Field label="SEO description"><Textarea rows={2} value={seoDesc} onChange={(e) => setSeoDesc(e.target.value)} /></Field>
-          <Field label="Social share image"><ImageUploadField value={ogImage} onChange={setOgImage} /></Field>
         </section>
 
         {groups.map((group) => (
@@ -313,13 +274,15 @@ function PageEditor() {
                         <span className="text-[10px] font-mono uppercase tracking-widest text-rust">edited</span>
                       )}
                       {defaults[p.key] !== undefined && !isDefault && (
-                        <button
+                        <Button
                           type="button"
+                          variant="ghost"
+                          size="sm"
                           onClick={() => resetToDefault(p.key)}
                           className="text-[10px] uppercase tracking-widest text-muted-foreground hover:text-foreground"
                         >
                           Reset
-                        </button>
+                        </Button>
                       )}
                     </div>
                   </div>
