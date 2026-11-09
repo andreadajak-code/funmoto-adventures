@@ -1,3 +1,4 @@
+import { adminHead } from "@/lib/admin-ui";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -17,6 +18,7 @@ import { QueryState } from "@/components/admin/QueryState";
 
 export const Route = createFileRoute("/_authenticated/admin/tours/")({
   component: ToursAdmin,
+  head: () => adminHead("Tours"),
 });
 
 function ToursAdmin() {

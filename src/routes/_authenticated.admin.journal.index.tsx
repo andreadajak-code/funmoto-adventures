@@ -1,3 +1,4 @@
+import { adminHead } from "@/lib/admin-ui";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -12,6 +13,7 @@ import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/admin/journal/")({
   component: JournalAdmin,
+  head: () => adminHead("B/Vlog"),
 });
 
 const CAT_LABEL: Record<string, string> = {

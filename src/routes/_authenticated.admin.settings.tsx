@@ -1,3 +1,4 @@
+import { adminHead } from "@/lib/admin-ui";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -14,6 +15,7 @@ import { NotificationSettings } from "@/components/admin/NotificationSettings";
 
 export const Route = createFileRoute("/_authenticated/admin/settings")({
   component: SettingsAdmin,
+  head: () => adminHead("Settings"),
 });
 
 const FIELDS: { key: string; label: string; type?: "text" | "url" | "email" | "textarea" }[] = [

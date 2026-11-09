@@ -1,3 +1,4 @@
+import { adminHead } from "@/lib/admin-ui";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -16,6 +17,7 @@ import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/admin/journal/$id")({
   component: JournalEditor,
+  head: () => adminHead("Edit B/Vlog"),
 });
 
 type MediaItem = { type: "image" | "video"; url: string; caption?: string | null };

@@ -1,3 +1,4 @@
+import { adminHead } from "@/lib/admin-ui";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -37,7 +38,7 @@ import {
 
 export const Route = createFileRoute("/_authenticated/admin/mail")({
   component: MailClient,
-  head: () => ({ meta: [{ title: "Mail · Funmoto" }, { name: "robots", content: "noindex" }] }),
+  head: () => adminHead("Mail"),
 });
 
 type Folder = "inbox" | "sent" | "starred" | "trash";

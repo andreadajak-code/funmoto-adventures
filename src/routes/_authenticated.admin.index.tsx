@@ -1,3 +1,4 @@
+import { adminHead } from "@/lib/admin-ui";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -10,6 +11,7 @@ import {
 
 export const Route = createFileRoute("/_authenticated/admin/")({
   component: Dashboard,
+  head: () => adminHead("Crew desk"),
 });
 
 function fmtMoney(cents: number, currency: string) {

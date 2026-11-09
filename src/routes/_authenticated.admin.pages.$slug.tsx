@@ -1,3 +1,4 @@
+import { adminHead } from "@/lib/admin-ui";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -15,6 +16,7 @@ import { PAGE_DEFAULTS } from "@/lib/page-defaults";
 
 export const Route = createFileRoute("/_authenticated/admin/pages/$slug")({
   component: PageEditor,
+  head: () => adminHead("Edit page"),
 });
 
 /* Suggested keys per page so editors see the right fields up front.
