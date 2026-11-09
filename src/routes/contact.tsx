@@ -210,7 +210,7 @@ function Contact() {
             <div><dt className="text-muted-foreground">Business</dt><dd className="font-medium">Adventure Motorcycle Tours and Rent-a-Motorcycle Croatia</dd></div>
             <div><dt className="text-muted-foreground">Address</dt><dd className="font-medium">{address}</dd></div>
             <div><dt className="text-muted-foreground">Email</dt><dd className="break-words font-medium">{settings.contact_email}</dd></div>
-            <div><dt className="text-muted-foreground">Phone</dt><dd className="font-medium">+385 (0)91 545 3696</dd></div>
+            <div><dt className="text-muted-foreground">Phone</dt><dd className="font-medium">{settings.contact_phone === "+385 91 545 3696" ? "+385 (0)91 545 3696" : settings.contact_phone}</dd></div>
             <div><dt className="text-muted-foreground">Legal entity</dt><dd className="font-medium">A.N.D. d.o.o.</dd></div>
             <div><dt className="text-muted-foreground">Owner</dt><dd className="font-medium">Nada Dajak</dd></div>
             <div><dt className="text-muted-foreground">MB / OIB</dt><dd className="font-medium">98448196 / 52268650152</dd></div>
