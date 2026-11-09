@@ -3,6 +3,8 @@ import { useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { QueryState } from "@/components/admin/QueryState";
+import { parseRecipients, replyRecipient } from "@/lib/email-rules";
 import {
   listEmails,
   getEmail,
@@ -114,8 +116,8 @@ function PlainEmailBody({ text }: { text: string }) {
 
   return (
     <>
-      <pre className="hidden whitespace-pre-wrap break-words p-4 font-sans text-[15px] leading-relaxed md:block">{text}</pre>
-      <div className="p-4 font-sans text-[15px] leading-relaxed md:hidden">
+      <pre className="hidden whitespace-pre-wrap break-words p-4 font-sans text-[15px] leading-relaxed xl:block">{text}</pre>
+      <div className="p-4 font-sans text-[15px] leading-relaxed xl:hidden">
         <pre className="whitespace-pre-wrap break-words font-sans">{split.current}</pre>
         <details className="mt-3">
           <summary className="inline-grid h-6 w-10 cursor-pointer list-none place-items-center rounded-full bg-muted text-sm font-bold text-muted-foreground [&::-webkit-details-marker]:hidden">•••</summary>
@@ -143,11 +145,12 @@ function MailClient() {
   const listQ = useQuery({
     queryKey: ["emails", folder, search],
     queryFn: () => listFn({ data: { folder, search: search || undefined } }),
+    refetchInterval: 60000,
   });
 
   const detailQ = useQuery({
     queryKey: ["email", selectedId],
-    queryFn: () => getFn({ data: { id: selectedId! } }),
+    queryFn: () => { if (!selectedId) throw new Error("Select a message"); return getFn({ data: { id: selectedId } }); },
     enabled: !!selectedId,
   });
 
@@ -156,14 +159,17 @@ function MailClient() {
     onSuccess: (r: any) => {
       toast.success(r?.inserted ? `${r.inserted} new email(s)` : "Inbox up to date");
       qc.invalidateQueries({ queryKey: ["emails"] });
+      qc.invalidateQueries({ queryKey: ["admin-overview"] });
     },
     onError: (e: any) => toast.error(e?.message ?? "Sync failed"),
   });
 
   const actionMut = useMutation({
     mutationFn: (v: { id: string; action: string }) => actionFn({ data: v as any }),
-    onSuccess: () => {
+    onSuccess: (result: any) => {
+      if (result?.imap === false) toast.warning("Saved here, but the mailbox could not be updated");
       qc.invalidateQueries({ queryKey: ["emails"] });
+      qc.invalidateQueries({ queryKey: ["admin-overview"] });
       qc.invalidateQueries({ queryKey: ["email"] });
     },
     onError: (e: any) => toast.error(e?.message ?? "Action failed"),
@@ -176,6 +182,7 @@ function MailClient() {
       setComposeOpen(false);
       setCompose({ to: "", cc: "", subject: "", body: "", inReplyTo: "", references: "", threadKey: "" });
       qc.invalidateQueries({ queryKey: ["emails"] });
+      qc.invalidateQueries({ queryKey: ["admin-overview"] });
     },
     onError: (e: any) => toast.error(e?.message ?? "Send failed"),
   });
@@ -195,7 +202,7 @@ function MailClient() {
     const quoted = `\n\n----------\nOn ${fmtDate(detail.message_date)}, ${detail.from_name || detail.from_email} wrote:\n${(detail.body_text || "").split("\n").map((l: string) => "> " + l).join("\n")}`;
     const refs = [detail.references_ids, detail.message_id].filter(Boolean).join(" ");
     openCompose({
-      to: detail.from_email,
+      to: replyRecipient(detail),
       subject: subj,
       body: quoted,
       inReplyTo: detail.message_id || "",
@@ -205,12 +212,14 @@ function MailClient() {
   }
 
   function doSend() {
-    const to = parseEmails(compose.to);
+    let to: string[], cc: string[];
+    try { to = parseRecipients(compose.to); cc = compose.cc.trim() ? parseRecipients(compose.cc) : []; }
+    catch (error) { return toast.error(error instanceof Error ? error.message : "Check recipients"); }
     if (!to.length) return toast.error("Add at least one valid recipient");
     if (!compose.subject.trim()) return toast.error("Subject is required");
     sendMut.mutate({
       to,
-      cc: parseEmails(compose.cc),
+      cc,
       subject: compose.subject.trim(),
       text: compose.body,
       inReplyTo: compose.inReplyTo || null,
@@ -225,7 +234,7 @@ function MailClient() {
   }, [detail]);
 
   return (
-    <div className="-m-4 md:-m-8 h-[calc(100vh-3.5rem)] md:h-screen flex flex-col">
+    <div className="mail-workspace flex min-w-0 flex-col border bg-background">
       {/* Top bar */}
       <div className="flex items-center gap-2 border-b bg-background px-3 py-2">
         <h1 className="font-display text-lg mr-auto md:mr-0 md:w-48">Mail</h1>
@@ -233,49 +242,50 @@ function MailClient() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search mail"
-          className="hidden md:block max-w-xs"
+          className="hidden xl:block max-w-xs"
         />
-        <Button size="sm" variant="outline" onClick={() => syncMut.mutate()} disabled={syncMut.isPending}>
+        <Button size="sm" variant="outline" aria-label="Sync mail" title="Sync mail" onClick={() => syncMut.mutate()} disabled={syncMut.isPending}>
           {syncMut.isPending ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />}
           <span className="hidden sm:inline ml-1">Sync</span>
         </Button>
-        <Button size="sm" onClick={() => openCompose()}>
+        <Button size="sm" aria-label="Compose email" title="Compose email" onClick={() => openCompose()}>
           <PenSquare className="size-4" /> <span className="hidden sm:inline ml-1">Compose</span>
         </Button>
       </div>
 
+      <div className="border-b p-3 xl:hidden"><Input aria-label="Search mail" value={search} onChange={event => setSearch(event.target.value)} placeholder="Search mail" /></div>
       {/* Folder chips (mobile) */}
-      <div className="flex gap-1 overflow-x-auto border-b bg-background px-2 py-2 md:hidden">
+      <div className="flex gap-1 overflow-x-auto border-b bg-background px-2 py-2 xl:hidden">
         {FOLDERS.map((f) => (
-          <button
+          <Button variant="ghost"
             key={f.key}
             onClick={() => { setFolder(f.key); setSelectedId(null); }}
             className={`flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-1.5 text-sm ${folder === f.key ? "bg-foreground text-background" : "bg-muted"}`}
           >
             <f.icon className="size-3.5" /> {f.label}
             {f.key === "inbox" && unread > 0 && <Badge variant="secondary" className="ml-1">{unread}</Badge>}
-          </button>
+          </Button>
         ))}
       </div>
 
       <div className="flex flex-1 min-h-0">
         {/* Sidebar folders (desktop) */}
-        <aside className="hidden md:block w-48 shrink-0 border-r bg-background p-2">
+        <aside className="hidden xl:block w-48 shrink-0 border-r bg-background p-2">
           {FOLDERS.map((f) => (
-            <button
+            <Button variant="ghost"
               key={f.key}
               onClick={() => { setFolder(f.key); setSelectedId(null); }}
               className={`flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm ${folder === f.key ? "bg-foreground text-background" : "hover:bg-muted"}`}
             >
               <f.icon className="size-4" /> {f.label}
               {f.key === "inbox" && unread > 0 && <Badge variant="secondary" className="ml-auto">{unread}</Badge>}
-            </button>
+            </Button>
           ))}
         </aside>
 
         {/* List */}
-        <div className={`${selectedId ? "hidden md:block" : "block"} w-full md:w-96 shrink-0 overflow-y-auto border-r bg-background`}>
-          {listQ.isLoading ? (
+        <div className={`${selectedId ? "hidden xl:block" : "block"} w-full xl:w-80 shrink-0 overflow-y-auto border-r bg-background`}>
+          {listQ.error ? <QueryState error={listQ.error} retry={() => listQ.refetch()} /> : listQ.isLoading ? (
             <div className="p-6 text-center text-muted-foreground">Loading…</div>
           ) : emails.length === 0 ? (
             <div className="p-10 text-center text-muted-foreground text-sm">
@@ -283,76 +293,78 @@ function MailClient() {
             </div>
           ) : (
             emails.map((m: any) => (
-              <button
+              <Button variant="ghost"
                 key={m.id}
                 onClick={() => setSelectedId(m.id)}
-                className={`flex w-full flex-col gap-0.5 border-b px-4 py-3 text-left hover:bg-muted/60 ${selectedId === m.id ? "bg-muted" : ""} ${!m.is_read && folder !== "sent" ? "bg-brand/5" : ""}`}
+                className={`h-auto min-h-24 min-w-0 items-stretch flex w-full flex-col gap-0.5 rounded-none border-b px-4 py-3 text-left hover:bg-muted/60 ${selectedId === m.id ? "bg-muted" : ""} ${!m.is_read && folder !== "sent" ? "bg-brand/5" : ""}`}
               >
-                <div className="flex items-center gap-2">
-                  {!m.is_read && folder !== "sent" && <span className="size-2 shrink-0 rounded-full bg-brand" />}
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+
                   <span className={`truncate text-sm ${!m.is_read && folder !== "sent" ? "font-semibold" : ""}`}>
                     {folder === "sent" ? `To: ${(m.to_emails ?? []).join(", ")}` : m.from_name || m.from_email}
                   </span>
-                  {m.is_starred && <Star className="size-3.5 shrink-0 fill-yellow-400 text-yellow-400" />}
+                  {m.is_starred && <Star className="size-3.5 shrink-0 fill-primary text-primary" />}
                   <span className="ml-auto shrink-0 text-xs text-muted-foreground">{fmtDate(m.message_date)}</span>
                 </div>
                 <span className={`truncate text-sm ${!m.is_read && folder !== "sent" ? "font-medium" : ""}`}>{m.subject || "(no subject)"}</span>
                 <span className="truncate text-xs text-muted-foreground">{m.snippet}</span>
-              </button>
+              </Button>
             ))
           )}
         </div>
 
         {/* Reader */}
-        <div className={`${selectedId ? "block" : "hidden md:block"} min-w-0 flex-1 overflow-y-auto bg-muted/20`}>
+        <div className={`${selectedId ? "block" : "hidden xl:block"} min-w-0 flex-1 overflow-y-auto bg-muted/20`}>
           {!selectedId ? (
-            <div className="hidden md:flex h-full items-center justify-center text-muted-foreground">
+            <div className="hidden xl:flex h-full items-center justify-center text-muted-foreground">
               Select a message
             </div>
-          ) : detailQ.isLoading || !detail ? (
+          ) : detailQ.error ? <QueryState error={detailQ.error} retry={() => detailQ.refetch()} /> : detailQ.isLoading || !detail ? (
             <div className="p-6 text-muted-foreground">Loading…</div>
           ) : (
             <div className="mx-auto max-w-3xl p-4 md:p-6">
               <div className="mb-3 flex items-center gap-2">
-                <Button size="icon" variant="ghost" className="md:hidden" onClick={() => setSelectedId(null)}>
+                <Button size="icon" variant="ghost" className="xl:hidden" aria-label="Back to inbox" onClick={() => setSelectedId(null)}>
                   <ArrowLeft className="size-5" />
                 </Button>
                 <div className="ml-auto flex gap-1">
-                  <Button size="icon" variant="ghost" onClick={() => actionMut.mutate({ id: detail.id, action: detail.is_starred ? "unstar" : "star" })}>
-                    <Star className={`size-4 ${detail.is_starred ? "fill-yellow-400 text-yellow-400" : ""}`} />
+                  <Button aria-label={detail.is_starred ? "Unstar message" : "Star message"} title={detail.is_starred ? "Unstar message" : "Star message"} size="icon" variant="ghost" onClick={() => actionMut.mutate({ id: detail.id, action: detail.is_starred ? "unstar" : "star" })}>
+                    <Star className={`size-4 ${detail.is_starred ? "fill-primary text-primary" : ""}`} />
                   </Button>
-                  <Button size="icon" variant="ghost" onClick={() => actionMut.mutate({ id: detail.id, action: "unread" })}>
+                  <Button aria-label="Mark unread" title="Mark unread" size="icon" variant="ghost" onClick={() => actionMut.mutate({ id: detail.id, action: "unread" })}>
                     <MailOpen className="size-4" />
                   </Button>
                   {detail.is_trashed ? (
-                    <Button size="icon" variant="ghost" onClick={() => { actionMut.mutate({ id: detail.id, action: "delete" }); setSelectedId(null); }}>
+                    <Button size="icon" variant="ghost" aria-label="Delete permanently" title="Delete permanently" onClick={() => { if(confirm("Permanently delete this email?")) actionMut.mutate({ id: detail.id, action: "delete" }, { onSuccess: () => setSelectedId(null) }); }}>
                       <Trash2 className="size-4 text-destructive" />
                     </Button>
                   ) : (
-                    <Button size="icon" variant="ghost" onClick={() => { actionMut.mutate({ id: detail.id, action: "trash" }); setSelectedId(null); }}>
+                    <Button size="icon" variant="ghost" aria-label="Move to trash" title="Move to trash" onClick={() => { actionMut.mutate({ id: detail.id, action: "trash" }, { onSuccess: () => setSelectedId(null) }); }}>
                       <Trash2 className="size-4" />
                     </Button>
                   )}
                 </div>
               </div>
 
-              <h2 className="font-display text-2xl mb-2">{detail.subject || "(no subject)"}</h2>
-              <div className="mb-4 flex flex-wrap items-baseline gap-x-2 text-sm text-muted-foreground">
+              <h2 className="font-display text-2xl mb-2 break-words">{detail.subject || "(no subject)"}</h2>
+              <div className="mb-4 flex flex-col gap-1 text-sm text-muted-foreground">
                 <span className="font-medium text-foreground">{detail.from_name || detail.from_email}</span>
                 <span>&lt;{detail.from_email}&gt;</span>
-                <span className="ml-auto">{detail.message_date ? new Date(detail.message_date).toLocaleString() : ""}</span>
+                <span className="text-xs">{detail.message_date ? new Date(detail.message_date).toLocaleString() : ""}</span>
               </div>
               <div className="mb-4 text-xs text-muted-foreground">To: {(detail.to_emails ?? []).join(", ")}</div>
 
+              {(detailQ.data?.thread ?? []).filter(message => message.id !== detail.id).map(message => <details key={message.id} className="mb-3 border bg-background p-3"><summary className="cursor-pointer text-sm"><span className="font-semibold">{message.from_name || message.from_email}</span><span className="ml-2 text-xs text-muted-foreground">{fmtDate(message.message_date)}</span></summary><PlainEmailBody text={message.body_text || message.snippet || ""} /></details>)}
               <div className="rounded-lg border bg-background">
                 {htmlDoc ? (
-                  <iframe title="email" sandbox="" srcDoc={htmlDoc} className="h-[60vh] w-full max-w-full rounded-lg" />
+                  <iframe title="email" sandbox="allow-popups allow-popups-to-escape-sandbox" srcDoc={htmlDoc} className="h-[60vh] w-full max-w-full rounded-lg" />
                 ) : (
                   <PlainEmailBody text={detail.body_text || detail.snippet || ""} />
                 )}
               </div>
 
-              <div className="mt-4">
+              <div className="mt-4 flex gap-2">
+                {detail.is_trashed && <Button variant="outline" onClick={() => actionMut.mutate({ id: detail.id, action: "untrash" })}>Restore</Button>}
                 <Button onClick={startReply}>
                   <Reply className="size-4 mr-1" /> Reply
                 </Button>
@@ -364,16 +376,16 @@ function MailClient() {
 
       {/* Compose sheet */}
       <Sheet open={composeOpen} onOpenChange={setComposeOpen}>
-        <SheetContent side="bottom" className="h-[92vh] md:h-[80vh] flex flex-col">
+        <SheetContent side="bottom" className="h-[92dvh] max-h-[92dvh] flex flex-col pb-[calc(env(safe-area-inset-bottom)+1rem)]">
           <SheetHeader>
             <SheetTitle>{compose.inReplyTo ? "Reply" : "New message"}</SheetTitle>
           </SheetHeader>
           <div className="flex flex-1 flex-col gap-3 overflow-y-auto py-3">
-            <Input placeholder="To (comma separated)" value={compose.to} onChange={(e) => setCompose((c) => ({ ...c, to: e.target.value }))} />
-            <Input placeholder="Cc (optional)" value={compose.cc} onChange={(e) => setCompose((c) => ({ ...c, cc: e.target.value }))} />
-            <Input placeholder="Subject" value={compose.subject} onChange={(e) => setCompose((c) => ({ ...c, subject: e.target.value }))} />
+            <Input aria-label="To" placeholder="To (comma separated)" value={compose.to} onChange={(e) => setCompose((c) => ({ ...c, to: e.target.value }))} />
+            <Input aria-label="Cc" placeholder="Cc (optional)" value={compose.cc} onChange={(e) => setCompose((c) => ({ ...c, cc: e.target.value }))} />
+            <Input aria-label="Subject" placeholder="Subject" value={compose.subject} onChange={(e) => setCompose((c) => ({ ...c, subject: e.target.value }))} />
             <Textarea
-              placeholder="Write your message…"
+              aria-label="Message" placeholder="Write your message…"
               value={compose.body}
               onChange={(e) => setCompose((c) => ({ ...c, body: e.target.value }))}
               className="min-h-[200px] flex-1 resize-none"
@@ -384,7 +396,7 @@ function MailClient() {
               {sendMut.isPending ? <Loader2 className="size-4 animate-spin mr-1" /> : <Send className="size-4 mr-1" />}
               Send
             </Button>
-            <span className="text-xs text-muted-foreground ml-auto">from info@funmoto-adventures.com</span>
+            <span className="min-w-0 break-all text-right text-xs text-muted-foreground ml-auto">info@funmoto-adventures.com</span>
           </div>
         </SheetContent>
       </Sheet>
