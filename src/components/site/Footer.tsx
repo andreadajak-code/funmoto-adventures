@@ -1,8 +1,11 @@
 import { Link } from "@tanstack/react-router";
 import logoAsset from "@/assets/funmoto-logo.png.asset.json";
 import { Mail, MapPin, Phone, Instagram, Youtube, Facebook, ArrowUpRight } from "lucide-react";
+import { useSiteSettings } from "@/lib/use-site-settings";
+import { phoneUrl, whatsappUrl } from "@/lib/site-settings";
 
 export function Footer() {
+  const settings = useSiteSettings();
   const year = new Date().getFullYear();
   return (
     <footer className="relative overflow-hidden bg-charcoal text-bone">
@@ -18,11 +21,11 @@ export function Footer() {
             The road is <span className="text-brand">there.</span> We know the offroads. Come find them with us.
           </h3>
           <a
-            href="mailto:info@funmoto-adventures.com"
+            href={`mailto:${settings.contact_email}`}
             className="mt-7 inline-flex items-center gap-2 rounded-lg border border-white/20 px-4 py-3 text-sm font-medium transition-colors hover:border-brand hover:text-brand"
           >
             <Mail className="h-4 w-4" />
-            info@funmoto-adventures.com
+            {settings.contact_email}
           </a>
         </div>
 
@@ -32,11 +35,11 @@ export function Footer() {
           <ul className="mt-4 space-y-3 text-sm text-bone/75">
             <li className="flex gap-2.5">
               <MapPin className="mt-0.5 h-4 w-4 flex-none text-bone/50" />
-              <span>Dubrovačka 26<br />21000 Split, Croatia</span>
+              <span>{settings.address}<br />21000 {settings.city}, {settings.country}</span>
             </li>
             <li className="flex gap-2.5">
               <Phone className="mt-0.5 h-4 w-4 flex-none text-bone/50" />
-              <span><a href="tel:+385915453696" className="hover:text-brand">+385 91 545 3696</a> · <a href="https://wa.me/385915453696" className="hover:text-brand">WhatsApp</a></span>
+              <span><a href={phoneUrl(settings.contact_phone)} className="hover:text-brand">{settings.contact_phone}</a> · <a href={whatsappUrl(settings.contact_whatsapp)} className="hover:text-brand">WhatsApp</a></span>
             </li>
             <li className="flex gap-2.5">
               <MapPin className="mt-0.5 h-4 w-4 flex-none text-bone/50" />
@@ -71,15 +74,15 @@ export function Footer() {
           <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-brand">Follow</p>
           <ul className="mt-4 space-y-2.5 text-sm">
             {[
-              [Instagram, "Instagram"],
-              [Youtube, "YouTube"],
-              [Facebook, "Facebook"],
-            ].map(([Icon, label]) => {
+              [Instagram, "Instagram", settings.instagram_url],
+              [Youtube, "YouTube", settings.youtube_url],
+              [Facebook, "Facebook", settings.facebook_url],
+            ].map(([Icon, label, href]) => {
               const I = Icon as typeof Instagram;
               return (
                 <li key={label as string}>
                   <a
-                    href="#"
+                    href={href as string}
                     className="group inline-flex items-center gap-2 text-bone/75 transition-colors hover:text-brand"
                   >
                     <I className="h-4 w-4" />
@@ -95,7 +98,7 @@ export function Footer() {
 
       <div className="relative border-t border-white/10 py-6 text-xs text-bone/50">
         <div className="container-x flex flex-wrap justify-between gap-4">
-          <span>© {year} Funmoto ADVentures · Made of dust &amp; gas.</span>
+          <span>© {year} {settings.brand_name} · Made of dust &amp; gas.</span>
           <span className="font-mono">EST. 2023 · SPLIT — DALMATIA</span>
         </div>
       </div>

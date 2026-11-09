@@ -1,4 +1,5 @@
 # Dashboard overhaul
+- [x] Align saved contact/social settings, connect Contact/footer settings, and remove unsupported About, custom-block, page SEO and tour SEO controls; verify settings save and public readback.
 - [x] Audit signed-in screens and current email/notification workflows.
 - [x] Rebuild mobile navigation, overview, lists, editors, and settings without changing public page content.
 - [x] Restore booking detail/actions, customer records, and media management.
