@@ -5,3 +5,4 @@
 - Save tours, bikes, and journal chapter collections through the transactional save_dashboard_record RPC; partial replacement must not erase existing content.
 - Persist encrypted VAPID configuration and queue event notifications in the database; the dedicated messaging worker never caches app pages.
 - Use the managed authenticated maintenance callback for mailbox polling and notification delivery; publishing is required before hosted callbacks reach new code.
+- Share public contact/footer settings through the anonymous read-only site-settings function; dashboard controls must match actual public consumers, and unsupported saved fields remain preserved but hidden.
