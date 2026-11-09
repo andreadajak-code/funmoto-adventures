@@ -239,7 +239,7 @@ function MailClient() {
     <div className="mail-workspace flex min-w-0 flex-col border bg-background">
       {/* Top bar */}
       <div className="flex items-center gap-2 border-b bg-background px-3 py-2">
-        <h1 className="font-display text-lg mr-auto md:mr-0 md:w-48">Mail</h1>
+        <h1 className="font-display text-lg mr-auto xl:mr-0 xl:w-48">Mail</h1>
         <Input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -305,8 +305,7 @@ function MailClient() {
                   <span className={`truncate text-sm ${!m.is_read && folder !== "sent" ? "font-semibold" : ""}`}>
                     {folder === "sent" ? `To: ${(m.to_emails ?? []).join(", ")}` : m.from_name || m.from_email}
                   </span>
-                  {m.is_starred && <Star className="size-3.5 shrink-0 fill-primary text-primary" />}
-                  <span className="ml-auto shrink-0 text-xs text-muted-foreground">{fmtDate(m.message_date)}</span>
+                  <span className="flex items-center gap-1 text-xs text-muted-foreground">{m.is_starred && <Star className="size-3.5 shrink-0 fill-primary text-primary" />}{fmtDate(m.message_date)}</span>
                 </div>
                 <span className={`truncate text-sm ${!m.is_read && folder !== "sent" ? "font-medium" : ""}`}>{m.subject || "(no subject)"}</span>
                 <span className="truncate text-xs text-muted-foreground">{m.snippet}</span>
@@ -378,7 +377,7 @@ function MailClient() {
 
       {/* Compose sheet */}
       <Sheet open={composeOpen} onOpenChange={setComposeOpen}>
-        <SheetContent side="bottom" className="h-[92dvh] max-h-[92dvh] flex flex-col pb-[calc(env(safe-area-inset-bottom)+1rem)]">
+        <SheetContent side="bottom" className="admin-dialog h-[92dvh] max-h-[92dvh] flex flex-col pb-[calc(env(safe-area-inset-bottom)+1rem)]">
           <SheetHeader>
             <SheetTitle>{compose.inReplyTo ? "Reply" : "New message"}</SheetTitle>
           </SheetHeader>

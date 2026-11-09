@@ -97,7 +97,7 @@ function AdminLayout() {
       <aside className="hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 lg:left-0 lg:w-60 border-r bg-background z-30">
         <div className="flex h-16 items-center px-6 border-b">
           <Link to="/admin" className="flex items-center gap-2">
-            <img src="/logo.svg" alt="Funmoto" className="h-7 w-auto" />
+            <img src="/logo.svg" alt="Funmoto" className="h-10 w-10 object-contain" />
             <span className="font-display text-lg">Admin</span>
           </Link>
         </div>
@@ -133,7 +133,7 @@ function AdminLayout() {
       {/* ===== Mobile top bar ===== */}
       <header className="lg:hidden sticky top-0 z-30 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-4 h-14 border-b bg-background/95 backdrop-blur">
         <Link to="/admin" className="flex items-center">
-          <img src="/logo.svg" alt="Funmoto" className="h-7 w-auto" />
+          <img src="/logo.svg" alt="Funmoto" className="h-10 w-10 object-contain" />
         </Link>
         <div className="flex items-center gap-1">
           <Button asChild variant="ghost" size="icon" aria-label="View site" title="View site"><Link to="/"><ExternalLink className="size-4" /></Link></Button>
@@ -193,7 +193,7 @@ function AdminLayout() {
                 More
               </Button>
             </SheetTrigger>
-            <SheetContent side="bottom" className="pb-[calc(env(safe-area-inset-bottom)+1rem)]">
+            <SheetContent side="bottom" className="admin-dialog pb-[calc(env(safe-area-inset-bottom)+1rem)]">
               <SheetHeader className="text-left">
                 <SheetTitle className="font-display text-xl">Manage</SheetTitle>
               </SheetHeader>

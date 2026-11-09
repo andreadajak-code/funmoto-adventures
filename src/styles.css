@@ -483,3 +483,9 @@
   .admin-records td:first-child::before, .admin-records td:last-child::before { display: none; }
   .admin-records td:last-child { padding-top: 12px; border-top: 1px solid var(--border); }
 }
+.mail-workspace { height: calc(100dvh - 11rem - env(safe-area-inset-bottom)); min-height: 360px; }
+@media (min-width: 1024px) { .mail-workspace { height: calc(100dvh - 4rem); } }
+.admin-dialog { letter-spacing: 0; }
+.admin-dialog :where(input,textarea) { font-size: 16px; min-width: 0; }
+.admin-dialog :where(button) { min-height: 44px; }
+.admin-dialog:where([role="dialog"]) { animation-duration: 180ms; }
