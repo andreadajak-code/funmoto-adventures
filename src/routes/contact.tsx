@@ -9,6 +9,8 @@ import { toast } from "sonner";
 import { getPageContentPublic } from "@/lib/public.functions";
 import { submitContactForm } from "@/lib/public.functions";
 import { PAGE_DEFAULTS } from "@/lib/page-defaults";
+import { useSiteSettings } from "@/lib/use-site-settings";
+import { whatsappUrl } from "@/lib/site-settings";
 import { ArrowRight, Mail, MapPin, CalendarDays, CheckCircle2, Loader2, Phone } from "lucide-react";
 
 export const Route = createFileRoute("/contact")({
@@ -19,6 +21,10 @@ export const Route = createFileRoute("/contact")({
       { name: "description", content: "Reach Andrea and the Funmoto crew. Custom expeditions, group bookings, questions." },
       { property: "og:title", content: "Contact — Funmoto ADVentures" },
       { property: "og:description", content: "Email Andrea to plan a custom Croatian motorcycle expedition or ask about group bookings." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:image", content: contactHero.url },
+      { name: "twitter:image", content: contactHero.url },
       { property: "og:url", content: "/contact" },
     ],
     links: [{ rel: "canonical", href: "/contact" }],
@@ -47,6 +53,9 @@ export const Route = createFileRoute("/contact")({
 });
 
 function Contact() {
+  const settings = useSiteSettings();
+  const address = `${settings.address}, 21000 ${settings.city}, ${settings.country}`;
+  const whatsapp = whatsappUrl(settings.contact_whatsapp);
   const [sent, setSent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const send = useServerFn(submitContactForm);
@@ -55,9 +64,9 @@ function Contact() {
   const c = (k: string, fallback?: string) => content[k] || D[k] || fallback || "";
 
   const details: Array<[typeof Mail, string, string, string?]> = [
-    [Mail, "Email", c("email", "info@funmoto-adventures.com"), `mailto:${c("email", "info@funmoto-adventures.com")}`],
-    [Phone, "Phone · WhatsApp", "+385 91 545 3696", "https://wa.me/385915453696"],
-    [MapPin, "Base", c("address", "Dubrovačka 26, 21000 Split, Croatia")],
+    [Mail, "Email", settings.contact_email, `mailto:${settings.contact_email}`],
+    [Phone, "Phone · WhatsApp", settings.contact_phone, whatsapp],
+    [MapPin, "Base", address],
     [CalendarDays, "Season", c("season", "March → November")],
   ];
 
@@ -79,7 +88,7 @@ function Contact() {
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <a href="#contact-form" className="btn btn-primary">Contact me <ArrowRight /></a>
-            <a href="https://wa.me/385915453696" className="btn border border-background/40 text-background hover:bg-background/10">WhatsApp</a>
+            <a href={whatsapp} className="btn border border-background/40 text-background hover:bg-background/10">WhatsApp</a>
           </div>
         </div>
       </section>
@@ -106,9 +115,9 @@ function Contact() {
           </div>
           <div className="min-w-0 lg:col-span-6">
             <div className="aspect-[4/3] overflow-hidden rounded-3xl border border-border">
-              <iframe title="Funmoto ADVentures office — Dubrovačka 26, Split" src="https://maps.google.com/maps?q=Dubrova%C4%8Dka%2026%2C%2021000%20Split%2C%20Croatia&z=15&output=embed" className="h-full w-full" loading="lazy" />
+              <iframe title={`Funmoto ADVentures office — ${address}`} src={`https://maps.google.com/maps?q=${encodeURIComponent(address)}&z=15&output=embed`} className="h-full w-full" loading="lazy" />
             </div>
-            <a href="https://www.google.com/maps/search/?api=1&query=Dubrova%C4%8Dka+26+21000+Split+Croatia" target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-2 font-medium hover:text-brand">
+            <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-2 font-medium hover:text-brand">
               <MapPin className="h-4 w-4" /> Open in Maps
             </a>
           </div>
@@ -197,10 +206,10 @@ function Contact() {
         <div className="min-w-0 rounded-3xl border border-border bg-card p-8 lg:col-span-6 lg:col-start-7">
           <p className="eyebrow eyebrow-plain">Company details</p>
           <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
-            <div><dt className="text-muted-foreground">Company</dt><dd className="font-medium">Funmoto ADVentures</dd></div>
+            <div><dt className="text-muted-foreground">Company</dt><dd className="font-medium">{settings.brand_name}</dd></div>
             <div><dt className="text-muted-foreground">Business</dt><dd className="font-medium">Adventure Motorcycle Tours and Rent-a-Motorcycle Croatia</dd></div>
-            <div><dt className="text-muted-foreground">Address</dt><dd className="font-medium">Dubrovačka 26, 21000 Split, Croatia</dd></div>
-            <div><dt className="text-muted-foreground">Email</dt><dd className="break-words font-medium">info@funmoto-adventures.com</dd></div>
+            <div><dt className="text-muted-foreground">Address</dt><dd className="font-medium">{address}</dd></div>
+            <div><dt className="text-muted-foreground">Email</dt><dd className="break-words font-medium">{settings.contact_email}</dd></div>
             <div><dt className="text-muted-foreground">Phone</dt><dd className="font-medium">+385 (0)91 545 3696</dd></div>
             <div><dt className="text-muted-foreground">Legal entity</dt><dd className="font-medium">A.N.D. d.o.o.</dd></div>
             <div><dt className="text-muted-foreground">Owner</dt><dd className="font-medium">Nada Dajak</dd></div>
@@ -209,9 +218,9 @@ function Contact() {
           </dl>
           <div className="mt-6 flex gap-3">
             {([
-              [Facebook, "Facebook", "https://www.facebook.com/FunmotoADVentures/"],
-              [Instagram, "Instagram", "https://www.instagram.com/funmoto_adventures/"],
-              [Youtube, "YouTube", "https://www.youtube.com/channel/UC2OfkZTTtY5T-hwLQGuwXbw"],
+              [Facebook, "Facebook", settings.facebook_url],
+              [Instagram, "Instagram", settings.instagram_url],
+              [Youtube, "YouTube", settings.youtube_url],
             ] as const).map(([I, l, h]) => (
               <a key={l} href={h} target="_blank" rel="noreferrer" aria-label={l} className="grid h-11 w-11 place-items-center rounded-xl border border-border transition-colors hover:border-brand hover:text-brand">
                 <I className="h-5 w-5" />

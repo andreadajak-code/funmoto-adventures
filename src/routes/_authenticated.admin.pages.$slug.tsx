@@ -117,8 +117,6 @@ const GROUPS: Record<string, Group[]> = {
     {
       title: "Contact details",
       items: [
-        { key: "email", label: "Email address" },
-        { key: "address", label: "Base address" },
         { key: "season", label: "Season" },
       ],
     },

@@ -135,7 +135,6 @@ function TourEditor() {
           <TabsTrigger value="incl">Includes</TabsTrigger>
           <TabsTrigger value="extras">Add-ons & FAQs</TabsTrigger>
           <TabsTrigger value="gallery">Gallery</TabsTrigger>
-          <TabsTrigger value="seo">SEO</TabsTrigger>
         </TabsList>
 
         <TabsContent value="basics" className="space-y-5 bg-background border border-border p-6">
@@ -244,12 +243,6 @@ function TourEditor() {
               )}
             />
           </div>
-        </TabsContent>
-
-        <TabsContent value="seo" className="space-y-5 bg-background border border-border p-6">
-          <Field label="SEO title"><Input value={t.seo_title ?? ""} onChange={(e) => update("seo_title", e.target.value)} /></Field>
-          <Field label="SEO description"><Textarea rows={3} value={t.seo_description ?? ""} onChange={(e) => update("seo_description", e.target.value)} /></Field>
-          <Field label="Social share image"><ImageUploadField value={t.og_image_url ?? ""} onChange={(v) => update("og_image_url", v)} label="Social share" /></Field>
         </TabsContent>
 
         <TabsContent value="gallery" className="bg-background border border-border p-6">
