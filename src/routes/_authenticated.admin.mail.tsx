@@ -157,6 +157,7 @@ function MailClient() {
   const syncMut = useMutation({
     mutationFn: () => syncFn(),
     onSuccess: (r: any) => {
+      if (r?.sentError) toast.warning(r.sentError);
       toast.success(r?.inserted ? `${r.inserted} new email(s)` : "Inbox up to date");
       qc.invalidateQueries({ queryKey: ["emails"] });
       qc.invalidateQueries({ queryKey: ["admin-overview"] });
@@ -177,8 +178,9 @@ function MailClient() {
 
   const sendMut = useMutation({
     mutationFn: (v: any) => sendFn({ data: v }),
-    onSuccess: () => {
-      toast.success("Message sent");
+    onSuccess: (result: any) => {
+      if (result?.warning) toast.warning(result.warning);
+      else toast.success("Message sent");
       setComposeOpen(false);
       setCompose({ to: "", cc: "", subject: "", body: "", inReplyTo: "", references: "", threadKey: "" });
       qc.invalidateQueries({ queryKey: ["emails"] });

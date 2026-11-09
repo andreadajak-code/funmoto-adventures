@@ -18,6 +18,7 @@ Deno.serve(async (req) => {
     return new Response(JSON.stringify({ ok: false, error: "Invalid JSON" }), { status: 400, headers: jsonHeaders });
   }
 
+  if (!["read", "unread", "star", "unstar", "trash", "untrash", "delete"].includes(body.action)) return new Response(JSON.stringify({ ok: false, error: "Invalid action" }), { status: 400, headers: jsonHeaders });
   const supabase = adminClient();
   const { data: row } = await supabase
     .from("emails")
@@ -36,9 +37,11 @@ Deno.serve(async (req) => {
   if (body.action === "untrash") patch.is_trashed = false;
 
   if (body.action === "delete") {
-    await supabase.from("emails").delete().eq("id", body.id);
+    const { error } = await supabase.from("emails").delete().eq("id", body.id);
+    if (error) return new Response(JSON.stringify({ ok: false, error: error.message }), { status: 500, headers: jsonHeaders });
   } else if (Object.keys(patch).length) {
-    await supabase.from("emails").update(patch).eq("id", body.id);
+    const { error } = await supabase.from("emails").update(patch).eq("id", body.id);
+    if (error) return new Response(JSON.stringify({ ok: false, error: error.message }), { status: 500, headers: jsonHeaders });
   }
 
   // Mirror to IMAP for INBOX messages that have a server UID.
