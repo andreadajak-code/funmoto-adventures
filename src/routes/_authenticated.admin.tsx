@@ -2,6 +2,8 @@ import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tan
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
+import { toast } from "sonner";
+import { QueryState } from "@/components/admin/QueryState";
 import { supabase } from "@/integrations/supabase/client";
 import { getMyRoles, getAdminOverview } from "@/lib/admin.functions";
 import { Button } from "@/components/ui/button";
@@ -49,11 +51,12 @@ function AdminLayout() {
   const [moreOpen, setMoreOpen] = useState(false);
   const fetchRoles = useServerFn(getMyRoles);
   const fetchOverview = useServerFn(getAdminOverview);
-  const { data, isLoading } = useQuery({ queryKey: ["my-roles"], queryFn: () => fetchRoles() });
+  const { data, isLoading, error, refetch } = useQuery({ queryKey: ["my-roles"], queryFn: () => fetchRoles() });
   const { data: overview } = useQuery({
     queryKey: ["admin-overview"],
     queryFn: () => fetchOverview(),
     refetchInterval: 60_000,
+    enabled: !!data?.roles.some(r => ["owner", "staff", "guide"].includes(r)),
   });
   const unread = overview?.unreadMail ?? 0;
 
@@ -62,6 +65,7 @@ function AdminLayout() {
   }
 
   const roles = data?.roles ?? [];
+  if (error) return <main className="p-6"><QueryState error={error} retry={() => refetch()} /></main>;
   const allowed = roles.some((r) => ["owner", "staff", "guide"].includes(r));
 
   if (!allowed) {
@@ -79,17 +83,18 @@ function AdminLayout() {
   }
 
   async function handleSignOut() {
-    await supabase.auth.signOut();
-    navigate({ to: "/" });
+    const { error } = await supabase.auth.signOut();
+    if (error) { toast.error(error.message); return; }
+    navigate({ to: "/login" });
   }
 
   const moreActive = SECONDARY.some((i) => isActive(pathname, i));
 
   return (
-    <div className="min-h-[100dvh] bg-muted/30">
+    <div className="admin-shell min-h-[100dvh] bg-muted/30">
       <InstallPrompt />
       {/* ===== Desktop sidebar (md+) ===== */}
-      <aside className="hidden md:flex md:flex-col md:fixed md:inset-y-0 md:left-0 md:w-60 border-r bg-background z-30">
+      <aside className="hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 lg:left-0 lg:w-60 border-r bg-background z-30">
         <div className="flex h-16 items-center px-6 border-b">
           <Link to="/admin" className="flex items-center gap-2">
             <img src="/logo.svg" alt="Funmoto" className="h-7 w-auto" />
@@ -106,55 +111,50 @@ function AdminLayout() {
                 key={item.to}
                 to={item.to as never}
                 className={`flex items-center gap-3 px-3 py-2 text-sm transition-colors ${
-                  active ? "bg-foreground text-background" : "hover:bg-muted text-foreground"
+                  active ? "bg-primary/10 text-primary" : "hover:bg-muted text-foreground"
                 }`}
               >
                 <Icon className="size-4" />
                 <span className="flex-1">{item.label}</span>
                 {badge > 0 && (
-                  <span className="bg-brand text-white text-[0.65rem] font-bold px-1.5 py-0.5 leading-none">{badge}</span>
+                  <span className="bg-primary text-primary-foreground text-[0.65rem] font-bold px-1.5 py-0.5 leading-none">{badge}</span>
                 )}
               </Link>
             );
           })}
         </nav>
         <div className="p-3 border-t">
-          <button onClick={handleSignOut} className="w-full flex items-center gap-3 px-3 py-2 text-sm hover:bg-muted">
+          <Button variant="ghost" onClick={handleSignOut} className="w-full justify-start gap-3">
             <LogOut className="size-4" /> Sign out
-          </button>
+          </Button>
         </div>
       </aside>
 
       {/* ===== Mobile top bar ===== */}
-      <header className="md:hidden sticky top-0 z-30 flex items-center justify-between px-4 h-14 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+      <header className="lg:hidden sticky top-0 z-30 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-4 h-14 border-b bg-background/95 backdrop-blur">
         <Link to="/admin" className="flex items-center">
           <img src="/logo.svg" alt="Funmoto" className="h-7 w-auto" />
         </Link>
         <div className="flex items-center gap-1">
-          <a
-            href="/"
-            className="flex items-center gap-1.5 text-xs text-muted-foreground px-3 py-2"
-          >
-            <ExternalLink className="size-4" /> View site
-          </a>
-          <button
+          <Button asChild variant="ghost" size="icon" aria-label="View site" title="View site"><Link to="/"><ExternalLink className="size-4" /></Link></Button>
+          <Button variant="ghost"
             onClick={handleSignOut}
-            className="flex items-center gap-1.5 text-xs font-medium text-destructive px-3 py-2 -mr-2"
+            className="gap-1.5 text-xs text-destructive"
           >
             <LogOut className="size-4" /> Sign out
-          </button>
+          </Button>
         </div>
       </header>
 
       {/* ===== Content ===== */}
-      <main className="md:pl-60 min-w-0">
-        <div className="p-4 md:p-8 pb-28 md:pb-8 max-w-5xl mx-auto">
+      <main className="lg:pl-60 min-w-0">
+        <div className="admin-content p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
           <Outlet />
         </div>
       </main>
 
       {/* ===== Mobile bottom navigation ===== */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 pb-[env(safe-area-inset-bottom)]">
+      <nav aria-label="Crew navigation" className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t bg-background/95 backdrop-blur pb-[env(safe-area-inset-bottom)]">
         <div className="grid grid-cols-5">
           {PRIMARY.map((item) => {
             const active = isActive(pathname, item);
@@ -164,14 +164,15 @@ function AdminLayout() {
               <Link
                 key={item.to}
                 to={item.to as never}
-                className={`relative flex flex-col items-center justify-center gap-1 h-16 text-[0.65rem] font-medium transition-colors ${
+                aria-current={active ? "page" : undefined}
+                className={`relative min-w-0 flex flex-col items-center justify-center gap-1 h-16 text-[0.65rem] font-medium transition-colors ${
                   active ? "text-brand" : "text-muted-foreground"
                 }`}
               >
                 <span className="relative">
                   <Icon className="size-[1.35rem]" strokeWidth={active ? 2.4 : 1.9} />
                   {badge > 0 && (
-                    <span className="absolute -top-1.5 -right-2 min-w-[1.05rem] h-[1.05rem] px-1 grid place-items-center bg-brand text-white text-[0.6rem] font-bold leading-none">
+                    <span className="absolute -top-1.5 -right-2 min-w-[1.05rem] h-[1.05rem] px-1 grid place-items-center bg-primary text-primary-foreground text-[0.6rem] font-bold leading-none">
                       {badge > 9 ? "9+" : badge}
                     </span>
                   )}
@@ -183,14 +184,14 @@ function AdminLayout() {
 
           <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
             <SheetTrigger asChild>
-              <button
+              <Button variant="ghost"
                 className={`flex flex-col items-center justify-center gap-1 h-16 text-[0.65rem] font-medium transition-colors ${
                   moreActive ? "text-brand" : "text-muted-foreground"
                 }`}
               >
                 <MoreHorizontal className="size-[1.35rem]" strokeWidth={moreActive ? 2.4 : 1.9} />
                 More
-              </button>
+              </Button>
             </SheetTrigger>
             <SheetContent side="bottom" className="pb-[calc(env(safe-area-inset-bottom)+1rem)]">
               <SheetHeader className="text-left">
@@ -215,12 +216,12 @@ function AdminLayout() {
                   );
                 })}
               </div>
-              <button
+              <Button variant="outline"
                 onClick={handleSignOut}
                 className="mt-4 w-full flex items-center justify-center gap-2 h-12 border text-sm font-medium hover:bg-muted"
               >
                 <LogOut className="size-4" /> Sign out
-              </button>
+              </Button>
             </SheetContent>
           </Sheet>
         </div>

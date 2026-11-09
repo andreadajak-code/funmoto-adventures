@@ -1,5 +1,3 @@
-import { VAPID_PUBLIC_KEY } from "./push.functions";
-
 export function isPushSupported(): boolean {
   return (
     typeof window !== "undefined" &&
@@ -36,30 +34,31 @@ function bufToB64(buf: ArrayBuffer | null): string {
 }
 
 async function getRegistration(): Promise<ServiceWorkerRegistration> {
-  const existing = await navigator.serviceWorker.getRegistration("/sw.js");
-  if (existing) return existing;
-  return navigator.serviceWorker.register("/sw.js");
+  return navigator.serviceWorker.register("/push-messaging-sw.js", { scope: "/" });
 }
 
 export type SerializedSub = { endpoint: string; p256dh: string; auth: string };
 
 export async function getExistingSubscription(): Promise<PushSubscription | null> {
   if (!isPushSupported()) return null;
-  const reg = await navigator.serviceWorker.getRegistration("/sw.js");
-  if (!reg) return null;
+  const reg = await navigator.serviceWorker.getRegistration("/");
+  if (!reg || !reg.active?.scriptURL.endsWith("/push-messaging-sw.js")) return null;
   return reg.pushManager.getSubscription();
 }
 
-export async function subscribeToPush(): Promise<SerializedSub> {
+export async function subscribeToPush(publicKey: string): Promise<SerializedSub> {
+  if (!isPushSupported()) throw new Error("This browser does not support notifications.");
+  if (window.top !== window.self) throw new Error("Open the app in its own tab or use the installed app to enable notifications.");
+  if (!publicKey) throw new Error("Notifications are not configured yet.");
   const permission = await Notification.requestPermission();
-  if (permission !== "granted") throw new Error("Notification permission was not granted.");
+  if (permission !== "granted") throw new Error("Allow notifications in your browser’s site settings, then try again.");
   const reg = await getRegistration();
   await navigator.serviceWorker.ready;
   let sub = await reg.pushManager.getSubscription();
   if (!sub) {
     sub = await reg.pushManager.subscribe({
       userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY) as unknown as BufferSource,
+      applicationServerKey: urlBase64ToUint8Array(publicKey) as unknown as BufferSource,
     });
   }
   const json = sub.toJSON();

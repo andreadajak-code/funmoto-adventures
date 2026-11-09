@@ -4,8 +4,8 @@
   "description": "Boutique off-road motorcycle expeditions and adventure-bike rentals from Split, Croatia.",
   "start_url": "/admin",
   "display": "standalone",
-  "background_color": "#0F172A",
-  "theme_color": "#E8662B",
+  "background_color": "#ffffff",
+  "theme_color": "#ff0043",
   "icons": [
     {
       "src": "/logo.svg",

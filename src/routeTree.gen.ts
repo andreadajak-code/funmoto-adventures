@@ -30,6 +30,7 @@ import { Route as AuthenticatedAdminCustomersRouteImport } from './routes/_authe
 import { Route as AuthenticatedAdminMailRouteImport } from './routes/_authenticated.admin.mail'
 import { Route as AuthenticatedAdminMediaRouteImport } from './routes/_authenticated.admin.media'
 import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authenticated.admin.settings'
+import { Route as ApiPublicDashboardMaintenanceRouteImport } from './routes/api/public/dashboard-maintenance'
 import { Route as BookConfirmedCodeRouteImport } from './routes/book.confirmed.$code'
 import { Route as BookPendingCodeRouteImport } from './routes/book.pending.$code'
 import { Route as AuthenticatedAdminBikesIndexRouteImport } from './routes/_authenticated.admin.bikes.index'
@@ -149,6 +150,12 @@ const AuthenticatedAdminSettingsRoute =
     path: '/settings',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const ApiPublicDashboardMaintenanceRoute =
+  ApiPublicDashboardMaintenanceRouteImport.update({
+    id: '/api/public/dashboard-maintenance',
+    path: '/api/public/dashboard-maintenance',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const BookConfirmedCodeRoute = BookConfirmedCodeRouteImport.update({
   id: '/book/confirmed/$code',
   path: '/book/confirmed/$code',
@@ -233,6 +240,7 @@ export interface FileRoutesByFullPath {
   '/admin/mail': typeof AuthenticatedAdminMailRoute
   '/admin/media': typeof AuthenticatedAdminMediaRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
+  '/api/public/dashboard-maintenance': typeof ApiPublicDashboardMaintenanceRoute
   '/book/confirmed/$code': typeof BookConfirmedCodeRoute
   '/book/pending/$code': typeof BookPendingCodeRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
@@ -265,6 +273,7 @@ export interface FileRoutesByTo {
   '/admin/mail': typeof AuthenticatedAdminMailRoute
   '/admin/media': typeof AuthenticatedAdminMediaRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
+  '/api/public/dashboard-maintenance': typeof ApiPublicDashboardMaintenanceRoute
   '/book/confirmed/$code': typeof BookConfirmedCodeRoute
   '/book/pending/$code': typeof BookPendingCodeRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
@@ -300,6 +309,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/mail': typeof AuthenticatedAdminMailRoute
   '/_authenticated/admin/media': typeof AuthenticatedAdminMediaRoute
   '/_authenticated/admin/settings': typeof AuthenticatedAdminSettingsRoute
+  '/api/public/dashboard-maintenance': typeof ApiPublicDashboardMaintenanceRoute
   '/book/confirmed/$code': typeof BookConfirmedCodeRoute
   '/book/pending/$code': typeof BookPendingCodeRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
@@ -335,6 +345,7 @@ export interface FileRouteTypes {
     | '/admin/mail'
     | '/admin/media'
     | '/admin/settings'
+    | '/api/public/dashboard-maintenance'
     | '/book/confirmed/$code'
     | '/book/pending/$code'
     | '/admin/'
@@ -367,6 +378,7 @@ export interface FileRouteTypes {
     | '/admin/mail'
     | '/admin/media'
     | '/admin/settings'
+    | '/api/public/dashboard-maintenance'
     | '/book/confirmed/$code'
     | '/book/pending/$code'
     | '/admin'
@@ -401,6 +413,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/mail'
     | '/_authenticated/admin/media'
     | '/_authenticated/admin/settings'
+    | '/api/public/dashboard-maintenance'
     | '/book/confirmed/$code'
     | '/book/pending/$code'
     | '/_authenticated/admin/'
@@ -430,6 +443,7 @@ export interface RootRouteChildren {
   JournalIndexRoute: typeof JournalIndexRoute
   RentIndexRoute: typeof RentIndexRoute
   ToursIndexRoute: typeof ToursIndexRoute
+  ApiPublicDashboardMaintenanceRoute: typeof ApiPublicDashboardMaintenanceRoute
   BookConfirmedCodeRoute: typeof BookConfirmedCodeRoute
   BookPendingCodeRoute: typeof BookPendingCodeRoute
   ApiPublicWebhooksStripeRoute: typeof ApiPublicWebhooksStripeRoute
@@ -584,6 +598,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminSettingsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/api/public/dashboard-maintenance': {
+      id: '/api/public/dashboard-maintenance'
+      path: '/api/public/dashboard-maintenance'
+      fullPath: '/api/public/dashboard-maintenance'
+      preLoaderRoute: typeof ApiPublicDashboardMaintenanceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/book/confirmed/$code': {
       id: '/book/confirmed/$code'
       path: '/book/confirmed/$code'
@@ -728,6 +749,7 @@ const rootRouteChildren: RootRouteChildren = {
   JournalIndexRoute: JournalIndexRoute,
   RentIndexRoute: RentIndexRoute,
   ToursIndexRoute: ToursIndexRoute,
+  ApiPublicDashboardMaintenanceRoute: ApiPublicDashboardMaintenanceRoute,
   BookConfirmedCodeRoute: BookConfirmedCodeRoute,
   BookPendingCodeRoute: BookPendingCodeRoute,
   ApiPublicWebhooksStripeRoute: ApiPublicWebhooksStripeRoute,
