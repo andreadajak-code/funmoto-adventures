@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { CalendarRange, Users, ChevronRight, Search } from "lucide-react";
 
-export const Route = createFileRoute("/_authenticated/admin/bookings")({ component: BookingsAdmin, head: () => adminHead("Bookings") });
+export const Route = createFileRoute("/_authenticated/admin/bookings/")({ component: BookingsAdmin, head: () => adminHead("Bookings") });
 function BookingsAdmin() {
   const get = useServerFn(listBookingsAdmin);
   const query = useQuery({ queryKey: ["admin-bookings"], queryFn: () => get() });
