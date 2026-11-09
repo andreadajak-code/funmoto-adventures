@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1794250925982,
+      "tag": "0000_dashboard_notification_delivery",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794251707804,
+      "tag": "0001_atomic_dashboard_content_saves",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794251732082,
+      "tag": "0002_dashboard_save_row_verification",
+      "breakpoints": true
+    }
+  ]
+}

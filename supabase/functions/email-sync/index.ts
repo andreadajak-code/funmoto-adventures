@@ -54,8 +54,8 @@ async function syncFolder(
       .slice(0, 200);
     const refs = parsed.references ?? "";
     const threadKey =
-      parsed.inReplyTo ||
       (typeof refs === "string" ? refs.split(/\s+/)[0] : "") ||
+      parsed.inReplyTo ||
       parsed.messageId ||
       `uid-${uid}`;
 
@@ -86,11 +86,11 @@ async function syncFolder(
       inserted += 1;
       if (uid > maxUid) maxUid = uid;
     } else {
-      console.error("upsert error", error.message);
+      throw new Error(error.message);
     }
   }
 
-  await supabase.from("email_sync_state").upsert(
+  const { error: stateError } = await supabase.from("email_sync_state").upsert(
     {
       mailbox,
       last_uid: maxUid,
@@ -100,6 +100,7 @@ async function syncFolder(
     { onConflict: "mailbox" },
   );
 
+  if (stateError) throw new Error(stateError.message);
   return inserted;
 }
 
@@ -122,6 +123,8 @@ Deno.serve(async (req) => {
   const supabase = adminClient();
   const client = new ImapClient(MAIL.imapHost, MAIL.imapPort, MAIL.address, mailPassword());
   let inserted = 0;
+  let sentInserted = 0;
+  let sentError: string | null = null;
 
   try {
     await client.connect();
@@ -134,34 +137,16 @@ Deno.serve(async (req) => {
       const mailboxes = await client.listMailboxes();
       const sentFolder = findSentFolder(mailboxes);
       if (sentFolder) {
-        await syncFolder(client, supabase, { imapFolder: sentFolder, mailbox: "Sent", direction: "out" });
+        sentInserted = await syncFolder(client, supabase, { imapFolder: sentFolder, mailbox: "Sent", direction: "out" });
       }
     } catch (e) {
+      sentError = "Sent folder could not be synced";
       console.error("sent-folder sync failed", e);
     }
 
     await client.logout();
-    if (inserted > 0) {
-      try {
-        await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/push-send`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`,
-            "x-internal-secret": mailPassword(),
-          },
-          body: JSON.stringify({
-            event: "email",
-            title: inserted === 1 ? "New email" : `${inserted} new emails`,
-            body: "You have new messages in your inbox.",
-            url: "/admin/mail",
-          }),
-        });
-      } catch (e) {
-        console.error("push notify failed", e);
-      }
-    }
-    return new Response(JSON.stringify({ ok: true, inserted }), { headers: jsonHeaders });
+    // Database triggers queue incoming-mail notifications for the app sender.
+    return new Response(JSON.stringify({ ok: true, inserted, sentInserted, sentError }), { headers: jsonHeaders });
   } catch (e) {
     console.error("email-sync error", e);
     return new Response(JSON.stringify({ ok: false, error: String(e?.message ?? e) }), {

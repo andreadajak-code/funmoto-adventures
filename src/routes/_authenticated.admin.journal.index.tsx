@@ -1,3 +1,4 @@
+import { adminHead } from "@/lib/admin-ui";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -12,6 +13,7 @@ import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/admin/journal/")({
   component: JournalAdmin,
+  head: () => adminHead("B/Vlog"),
 });
 
 const CAT_LABEL: Record<string, string> = {
@@ -49,7 +51,7 @@ function JournalAdmin() {
 
   return (
     <div className="max-w-4xl">
-      <div className="mb-6 flex items-center justify-between gap-4">
+      <div className="mb-6 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
         <div>
           <h1 className="font-display text-3xl">B/Vlog</h1>
           <p className="text-muted-foreground">Manage blog and vlog posts and their chapters.</p>
@@ -82,17 +84,17 @@ function JournalAdmin() {
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-medium truncate">{p.title}</span>
-                  {!p.published && <span className="rounded bg-amber-500/15 px-2 py-0.5 text-xs text-amber-600">Draft</span>}
+                  {!p.published && <span className="rounded bg-primary/10 px-2 py-0.5 text-xs text-primary">Draft</span>}
                 </div>
                 <div className="mt-1 text-xs text-muted-foreground">
                   {CAT_LABEL[p.category] ?? p.category} · {p.post_date}
                 </div>
               </div>
               <Button size="sm" variant="outline" onClick={() => navigate({ to: "/admin/journal/$id", params: { id: p.id } })}>
-                <Pencil className="size-4" />
+                <Pencil className="size-4" /><span className="sr-only">Edit post</span>
               </Button>
               <Button size="sm" variant="ghost" onClick={() => { if (confirm("Delete this post?")) deleteMut.mutate(p.id); }}>
-                <Trash2 className="size-4 text-destructive" />
+                <Trash2 className="size-4 text-destructive" /><span className="sr-only">Delete post</span>
               </Button>
             </div>
           ))}

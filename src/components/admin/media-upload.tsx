@@ -6,13 +6,19 @@ import { Upload, X, Loader2, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 export async function uploadMedia(file: File, folder = "journal/uploads"): Promise<string> {
+  if (!file.type.startsWith("image/") && !file.type.startsWith("video/")) throw new Error("Choose an image or video file");
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error("Sign in before uploading files");
   const ext = (file.name.split(".").pop() || "bin").toLowerCase();
   const path = `${folder}/${crypto.randomUUID()}.${ext}`;
   const { error } = await supabase.storage
     .from("media")
     .upload(path, file, { upsert: false, contentType: file.type || undefined });
   if (error) throw error;
-  return supabase.storage.from("media").getPublicUrl(path).data.publicUrl;
+  const url = supabase.storage.from("media").getPublicUrl(path).data.publicUrl;
+  const { error: recordError } = await supabase.from("media").insert({ storage_path: path, url, mime: file.type, alt: file.name, uploaded_by: user.id });
+  if (recordError) { await supabase.storage.from("media").remove([path]); throw recordError; }
+  return url;
 }
 
 /** Single-image upload field with preview (used for cover & social images). */

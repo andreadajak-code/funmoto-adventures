@@ -1,4 +1,5 @@
-// Server-only helper: trigger an admin push notification via the push-send edge function.
+import { deliverPush } from "./push-delivery.server";
+// Send event notifications using the same preferences and delivery path as queued events.
 export type PushEvent = "booking" | "email" | "comment" | "inquiry";
 
 export async function sendPush(input: {
@@ -7,20 +8,10 @@ export async function sendPush(input: {
   body: string;
   url?: string;
 }): Promise<void> {
-  const base = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const internalSecret = process.env.HOSTINGER_EMAIL_PASSWORD;
-  if (!base || !key || !internalSecret) return;
+  const secret = process.env["PUSH_KEY_ENCRYPTION_SECRET"];
+  if (!secret) { console.error("Push notifications are not configured"); return; }
   try {
-    await fetch(`${base}/functions/v1/push-send`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${key}`,
-        "x-internal-secret": internalSecret,
-      },
-      body: JSON.stringify(input),
-    });
+    await deliverPush(input, secret);
   } catch (e) {
     console.error("sendPush failed", e);
   }

@@ -1,3 +1,4 @@
+import { adminHead } from "@/lib/admin-ui";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -8,10 +9,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
+import { ImageUploadField } from "@/components/admin/media-upload";
+import { QueryState } from "@/components/admin/QueryState";
 import { NotificationSettings } from "@/components/admin/NotificationSettings";
 
 export const Route = createFileRoute("/_authenticated/admin/settings")({
   component: SettingsAdmin,
+  head: () => adminHead("Settings"),
 });
 
 const FIELDS: { key: string; label: string; type?: "text" | "url" | "email" | "textarea" }[] = [
@@ -33,7 +37,7 @@ const FIELDS: { key: string; label: string; type?: "text" | "url" | "email" | "t
 function SettingsAdmin() {
   const fetchSettings = useServerFn(getSiteSettings);
   const saveSettings = useServerFn(saveSiteSettings);
-  const { data, isLoading, refetch } = useQuery({ queryKey: ["site-settings"], queryFn: () => fetchSettings() });
+  const { data, isLoading, error, refetch } = useQuery({ queryKey: ["site-settings"], queryFn: () => fetchSettings() });
   const [form, setForm] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
 
@@ -61,6 +65,7 @@ function SettingsAdmin() {
     }
   }
 
+  if (error) return <QueryState error={error} retry={() => refetch()} />;
   if (isLoading) return <p className="text-muted-foreground">Loading…</p>;
 
   return (
@@ -68,18 +73,18 @@ function SettingsAdmin() {
       <h1 className="font-display text-3xl">Site settings</h1>
       <p className="text-muted-foreground text-sm mt-1">Brand, contact, social, and default SEO.</p>
 
-      <form onSubmit={handleSave} className="mt-8 space-y-5 bg-background border border-border p-6">
+      <form onSubmit={handleSave} className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
         {FIELDS.map((f) => (
-          <div key={f.key} className="grid gap-2">
+          <div key={f.key} className={`grid min-w-0 gap-2 ${f.type === "textarea" || f.key === "default_og_image_url" ? "sm:col-span-2" : ""}`}>
             <Label htmlFor={f.key}>{f.label}</Label>
-            {f.type === "textarea" ? (
+            {f.key === "default_og_image_url" ? <ImageUploadField value={form[f.key] ?? ""} onChange={url => setForm(p => ({ ...p, [f.key]: url }))} label="Social share image" /> : f.type === "textarea" ? (
               <Textarea id={f.key} value={form[f.key] ?? ""} onChange={(e) => setForm((p) => ({ ...p, [f.key]: e.target.value }))} rows={3} />
             ) : (
               <Input id={f.key} type={f.type ?? "text"} value={form[f.key] ?? ""} onChange={(e) => setForm((p) => ({ ...p, [f.key]: e.target.value }))} />
             )}
           </div>
         ))}
-        <div className="pt-2">
+        <div className="pt-2 sm:col-span-2">
           <Button type="submit" disabled={saving}>{saving ? "Saving…" : "Save settings"}</Button>
         </div>
       </form>

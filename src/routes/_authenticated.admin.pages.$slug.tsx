@@ -1,3 +1,4 @@
+import { adminHead } from "@/lib/admin-ui";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -9,10 +10,13 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ChevronLeft, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { ImageUploadField } from "@/components/admin/media-upload";
+import { QueryState } from "@/components/admin/QueryState";
 import { PAGE_DEFAULTS } from "@/lib/page-defaults";
 
 export const Route = createFileRoute("/_authenticated/admin/pages/$slug")({
   component: PageEditor,
+  head: () => adminHead("Edit page"),
 });
 
 /* Suggested keys per page so editors see the right fields up front.
@@ -166,7 +170,7 @@ function PageEditor() {
   const { slug } = Route.useParams();
   const fetchPage = useServerFn(getPageAdmin);
   const savePage = useServerFn(savePageAdmin);
-  const { data, isLoading, refetch } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["admin-page", slug],
     queryFn: () => fetchPage({ data: { slug } }),
   });
@@ -199,6 +203,7 @@ function PageEditor() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, slug]);
 
+  if (error) return <QueryState error={error} retry={() => refetch()} />;
   if (isLoading) return <p className="text-muted-foreground">Loading…</p>;
 
   const groups = GROUPS[slug] ?? [];
@@ -270,7 +275,7 @@ function PageEditor() {
           <ChevronLeft className="size-3" /> All pages
         </Link>
       </div>
-      <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 mb-6">
         <div>
           <h1 className="font-display text-3xl">Edit page</h1>
           <p className="text-xs text-muted-foreground font-mono">/{slug}</p>
@@ -279,16 +284,16 @@ function PageEditor() {
       </div>
 
       <div className="space-y-6">
-        <section className="bg-background border border-border p-6 space-y-4">
+        <section className="border-t border-border pt-6 space-y-4">
           <h2 className="font-display text-xl">Meta</h2>
           <Field label="Page title (admin)"><Input value={title} onChange={(e) => setTitle(e.target.value)} /></Field>
           <Field label="SEO title"><Input value={seoTitle} onChange={(e) => setSeoTitle(e.target.value)} /></Field>
           <Field label="SEO description"><Textarea rows={2} value={seoDesc} onChange={(e) => setSeoDesc(e.target.value)} /></Field>
-          <Field label="OG image URL"><Input value={ogImage} onChange={(e) => setOgImage(e.target.value)} /></Field>
+          <Field label="Social share image"><ImageUploadField value={ogImage} onChange={setOgImage} /></Field>
         </section>
 
         {groups.map((group) => (
-          <section key={group.title} className="bg-background border border-border p-6 space-y-5">
+          <section key={group.title} className="border-t border-border pt-6 space-y-5">
             <h2 className="font-display text-xl">{group.title}</h2>
             {group.items.map((p) => {
               const value = content[p.key] ?? "";
@@ -296,7 +301,7 @@ function PageEditor() {
               const isOverride = !isDefault && defaults[p.key] !== undefined && value.length > 0;
               return (
                 <div key={p.key} className="grid gap-1.5">
-                  <div className="flex items-center justify-between gap-3">
+                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
                     <Label className="text-xs uppercase tracking-widest text-muted-foreground">
                       {p.label}{" "}
                       <span className="font-mono text-[10px] normal-case tracking-normal text-muted-foreground/60">
@@ -329,7 +334,7 @@ function PageEditor() {
           </section>
         ))}
 
-        <section className="bg-background border border-border p-6 space-y-5">
+        <section className="border-t border-border pt-6 space-y-5">
           <h2 className="font-display text-xl">Custom blocks</h2>
           <p className="text-xs text-muted-foreground">
             Extra named blocks not part of the page presets above. Useful for ad-hoc content the front-end reads by key.

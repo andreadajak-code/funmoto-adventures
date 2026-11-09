@@ -44,6 +44,8 @@ Deno.serve(async (req) => {
     const headers: Record<string, string> = {};
     if (body.inReplyTo) headers["In-Reply-To"] = body.inReplyTo;
     if (body.references) headers["References"] = body.references;
+    const messageId = `<${crypto.randomUUID()}@funmoto-adventures.com>`;
+    headers["Message-ID"] = messageId;
 
     await client.send({
       from: `${MAIL.fromName} <${MAIL.address}>`,
@@ -62,7 +64,8 @@ Deno.serve(async (req) => {
       const text = body.text ?? "";
       const html = body.html ?? "";
       const snippet = (text || html.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim().slice(0, 200);
-      await supabase.from("emails").insert({
+      const { error: storageError } = await supabase.from("emails").insert({
+        message_id: messageId,
         mailbox: "Sent",
         direction: "out",
         thread_key: body.threadKey ?? body.inReplyTo ?? `out-${Date.now()}`,
@@ -79,6 +82,7 @@ Deno.serve(async (req) => {
         message_date: new Date().toISOString(),
         is_read: true,
       });
+      if (storageError) return new Response(JSON.stringify({ ok: true, warning: "Message sent, but the Sent copy could not be saved. Do not resend." }), { headers: jsonHeaders });
     }
 
     return new Response(JSON.stringify({ ok: true }), { headers: jsonHeaders });

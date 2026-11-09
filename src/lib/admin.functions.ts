@@ -47,6 +47,7 @@ export const getAdminStats = createServerFn({ method: "GET" })
       supabase.from("bikes").select("id", { count: "exact", head: true }),
       supabase.from("form_submissions").select("id", { count: "exact", head: true }),
     ]);
+    for (const result of [tours, bikes, submissions]) if (result.error) throw new Error(result.error.message);
     return {
       tours: tours.count ?? 0,
       bikes: bikes.count ?? 0,
@@ -86,6 +87,7 @@ export const getAdminOverview = createServerFn({ method: "GET" })
         .order("created_at", { ascending: false })
         .limit(4),
     ]);
+    for (const result of [tours, bikes, pendingBookings, unreadMail, recentBookings, recentInquiries]) if (result.error) throw new Error(result.error.message);
     return {
       tours: tours.count ?? 0,
       bikes: bikes.count ?? 0,
@@ -179,7 +181,7 @@ export const getTourAdmin = createServerFn({ method: "GET" })
       supabase.from("tour_addons").select("*").eq("tour_id", data.id).order("position"),
       supabase.from("tour_gallery").select("id, position, media_id, media:media_id(url, alt)").eq("tour_id", data.id).order("position"),
     ]);
-    if (tour.error) throw tour.error;
+    for (const result of [tour, itinerary, inclusions, faqs, addons, gallery]) if (result.error) throw new Error(result.error.message);
     return {
       tour: tour.data,
       itinerary: itinerary.data ?? [],
@@ -244,43 +246,9 @@ export const saveTourAdmin = createServerFn({ method: "POST" })
     const { supabase, userId } = context;
     await assertCanEdit(supabase, userId);
 
-    const { itinerary, inclusions, faqs, addons, gallery, ...tourFields } = data;
-    const { error: tErr } = await supabase
-      .from("tours")
-      .update({ ...tourFields, updated_at: new Date().toISOString() })
-      .eq("id", data.id);
-    if (tErr) throw tErr;
-
-    // Replace child collections (simple, predictable)
-    await supabase.from("tour_itinerary_items").delete().eq("tour_id", data.id);
-    if (itinerary.length) {
-      const rows = itinerary.map((it, i) => ({ ...it, tour_id: data.id, position: i }));
-      const { error } = await supabase.from("tour_itinerary_items").insert(rows);
-      if (error) throw error;
-    }
-
-    await supabase.from("tour_inclusions").delete().eq("tour_id", data.id);
-    if (inclusions.length) {
-      const rows = inclusions.map((it, i) => ({ ...it, tour_id: data.id, position: i }));
-      const { error } = await supabase.from("tour_inclusions").insert(rows);
-      if (error) throw error;
-    }
-
-    await supabase.from("tour_faqs").delete().eq("tour_id", data.id);
-    if (faqs.length) {
-      const rows = faqs.map((it, i) => ({ ...it, tour_id: data.id, position: i }));
-      const { error } = await supabase.from("tour_faqs").insert(rows);
-      if (error) throw error;
-    }
-
-    await supabase.from("tour_addons").delete().eq("tour_id", data.id);
-    if (addons.length) {
-      const rows = addons.map((it, i) => ({ ...it, tour_id: data.id, position: i }));
-      const { error } = await supabase.from("tour_addons").insert(rows);
-      if (error) throw error;
-    }
-
-    await syncGallery(supabase, userId, "tour_gallery", "tour_id", data.id, gallery);
+    const { id, itinerary, inclusions, faqs, addons, gallery, ...fields } = data;
+    const { error } = await supabase.rpc("save_dashboard_record", { p_table: "tours", p_id: id, p_fields: fields, p_children: { tour_itinerary_items: itinerary, tour_inclusions: inclusions, tour_faqs: faqs, tour_addons: addons }, p_gallery: gallery });
+    if (error) throw new Error(error.message);
     return { ok: true };
   });
 
@@ -299,7 +267,7 @@ export const getBikeAdmin = createServerFn({ method: "GET" })
       supabase.from("bike_addons").select("*").eq("bike_id", data.id).order("position"),
       supabase.from("bike_gallery").select("id, position, media_id, media:media_id(url, alt)").eq("bike_id", data.id).order("position"),
     ]);
-    if (bike.error) throw bike.error;
+    for (const result of [bike, specs, addons, gallery]) if (result.error) throw new Error(result.error.message);
     return { bike: bike.data, specs: specs.data ?? [], addons: addons.data ?? [], gallery: gallery.data ?? [] };
   });
 
@@ -347,28 +315,9 @@ export const saveBikeAdmin = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     await assertCanEdit(supabase, userId);
-    const { specs, addons, gallery, ...bikeFields } = data;
-    const { error: bErr } = await supabase
-      .from("bikes")
-      .update({ ...bikeFields, updated_at: new Date().toISOString() })
-      .eq("id", data.id);
-    if (bErr) throw bErr;
-
-    await supabase.from("bike_specs").delete().eq("bike_id", data.id);
-    if (specs.length) {
-      const rows = specs.map((it, i) => ({ ...it, bike_id: data.id, position: i }));
-      const { error } = await supabase.from("bike_specs").insert(rows);
-      if (error) throw error;
-    }
-
-    await supabase.from("bike_addons").delete().eq("bike_id", data.id);
-    if (addons.length) {
-      const rows = addons.map((it, i) => ({ ...it, bike_id: data.id, position: i }));
-      const { error } = await supabase.from("bike_addons").insert(rows);
-      if (error) throw error;
-    }
-
-    await syncGallery(supabase, userId, "bike_gallery", "bike_id", data.id, gallery);
+    const { id, specs, addons, gallery, ...fields } = data;
+    const { error } = await supabase.rpc("save_dashboard_record", { p_table: "bikes", p_id: id, p_fields: fields, p_children: { bike_specs: specs, bike_addons: addons }, p_gallery: gallery });
+    if (error) throw new Error(error.message);
     return { ok: true };
   });
 
@@ -379,7 +328,8 @@ export const saveBikeAdmin = createServerFn({ method: "POST" })
 export const getSiteSettings = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { data } = await context.supabase.from("site_settings").select("*").eq("id", 1).maybeSingle();
+    const { data, error } = await context.supabase.from("site_settings").select("*").eq("id", 1).maybeSingle();
+    if (error) throw new Error(error.message);
     return data;
   });
 
@@ -677,7 +627,7 @@ export const getJournalAdmin = createServerFn({ method: "GET" })
       context.supabase.from("journal_posts").select("*").eq("id", data.id).single(),
       context.supabase.from("journal_chapters").select("*").eq("post_id", data.id).order("position"),
     ]);
-    if (post.error) throw post.error;
+    for (const result of [post, chapters]) if (result.error) throw new Error(result.error.message);
     return { post: post.data, chapters: chapters.data ?? [] };
   });
 
@@ -739,40 +689,9 @@ export const saveJournalAdmin = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     await assertCanEdit(supabase, userId);
-    const { chapters, ...fields } = data;
-    const { error: pErr } = await supabase
-      .from("journal_posts")
-      .update({
-        title: fields.title,
-        slug: fields.slug,
-        category: fields.category,
-        post_date: fields.post_date,
-        cover_url: fields.cover_url ?? null,
-        excerpt: fields.excerpt ?? null,
-        seo_title: fields.seo_title ?? null,
-        seo_description: fields.seo_description ?? null,
-        og_image_url: fields.og_image_url ?? null,
-        published: fields.published,
-        position: fields.position,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", data.id);
-    if (pErr) throw pErr;
-
-    await supabase.from("journal_chapters").delete().eq("post_id", data.id);
-    if (chapters.length) {
-      const rows = chapters.map((c, i) => ({
-        post_id: data.id,
-        position: i,
-        title: c.title ?? null,
-        body: c.body ?? null,
-        media: c.media ?? [],
-        links: c.links ?? [],
-        layout: c.layout ?? "auto",
-      }));
-      const { error } = await supabase.from("journal_chapters").insert(rows);
-      if (error) throw error;
-    }
+    const { id, chapters, ...fields } = data;
+    const { error } = await supabase.rpc("save_dashboard_record", { p_table: "journal_posts", p_id: id, p_fields: fields, p_children: { journal_chapters: chapters.map(chapter => ({ ...chapter, title: chapter.title ?? null, body: chapter.body ?? null })) } });
+    if (error) throw new Error(error.message);
     return { ok: true };
   });
 

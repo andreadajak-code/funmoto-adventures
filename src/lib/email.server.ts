@@ -12,10 +12,13 @@ export async function invokeEmailFn<T = any>(name: string, payload: unknown): Pr
       "x-internal-secret": internalSecret,
     },
     body: JSON.stringify(payload ?? {}),
+    signal: AbortSignal.timeout(45000),
   });
-  const json = await res.json().catch(() => ({}));
+  const text = await res.text();
+  let json: any = {};
+  try { json = JSON.parse(text); } catch { /* service may return plain text */ }
   if (!res.ok || json?.ok === false) {
-    throw new Error(json?.error || `Email service "${name}" failed (${res.status})`);
+    throw new Error(`Email service failed (${res.status}): ${json?.error || text || name}`);
   }
   return json as T;
 }

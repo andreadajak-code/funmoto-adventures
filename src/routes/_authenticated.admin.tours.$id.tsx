@@ -1,3 +1,4 @@
+import { adminHead } from "@/lib/admin-ui";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -12,9 +13,11 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Plus, Trash2, ChevronLeft } from "lucide-react";
 import { ImageUploadField, GalleryEditor } from "@/components/admin/media-upload";
 import { toast } from "sonner";
+import { QueryState } from "@/components/admin/QueryState";
 
 export const Route = createFileRoute("/_authenticated/admin/tours/$id")({
   component: TourEditor,
+  head: () => adminHead("Edit tour"),
 });
 
 type Itin = { day_label: string; title: string; body: string };
@@ -28,7 +31,7 @@ function TourEditor() {
   const navigate = useNavigate();
   const fetchTour = useServerFn(getTourAdmin);
   const saveTour = useServerFn(saveTourAdmin);
-  const { data, isLoading, refetch } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["admin-tour", id],
     queryFn: () => fetchTour({ data: { id } }),
   });
@@ -52,6 +55,7 @@ function TourEditor() {
     }
   }, [data]);
 
+  if (error) return <QueryState error={error} retry={() => refetch()} />;
   if (isLoading || !t) return <p className="text-muted-foreground">Loading…</p>;
 
   function update(field: string, value: any) {
@@ -110,12 +114,12 @@ function TourEditor() {
           <ChevronLeft className="size-3" /> All tours
         </Link>
       </div>
-      <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+      <div className="grid grid-cols-1 gap-4 mb-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
         <div>
           <h1 className="font-display text-3xl">{t.title || "Untitled"}</h1>
           <p className="text-xs text-muted-foreground font-mono">/{t.slug}</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Switch checked={!!t.published} onCheckedChange={(v) => update("published", v)} />
             <span className="text-sm">{t.published ? "Published" : "Draft"}</span>
@@ -253,7 +257,7 @@ function TourEditor() {
         </TabsContent>
       </Tabs>
 
-      <div className="mt-8 flex justify-end">
+      <div className="sticky bottom-20 lg:bottom-4 mt-8 flex justify-end border-t bg-background/95 p-3 backdrop-blur">
         <Button onClick={handleSave} disabled={saving}>{saving ? "Saving…" : "Save tour"}</Button>
       </div>
     </div>
@@ -265,7 +269,7 @@ function Row({ children }: { children: React.ReactNode }) {
 }
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="grid gap-1.5">
+    <div className="grid min-w-0 gap-1.5">
       <Label className="text-xs uppercase tracking-widest text-muted-foreground">{label}</Label>
       {children}
     </div>

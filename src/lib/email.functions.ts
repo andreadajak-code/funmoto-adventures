@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { invokeEmailFn } from "./email.server";
+import { escapeMailSearch } from "./email-rules";
 
 async function assertStaff(context: any) {
   const { data, error } = await context.supabase.rpc("is_staff", { _user_id: context.userId });
@@ -31,19 +32,20 @@ export const listEmails = createServerFn({ method: "GET" })
     else if (data.folder === "trash") q = q.eq("is_trashed", true);
 
     if (data.search) {
-      const s = `%${data.search}%`;
+      const s = `%${escapeMailSearch(data.search)}%`;
       q = q.or(`subject.ilike.${s},from_email.ilike.${s},snippet.ilike.${s}`);
     }
 
     const { data: rows, error } = await q;
     if (error) throw new Error(error.message);
 
-    const { count } = await context.supabase
+    const { count, error: countError } = await context.supabase
       .from("emails")
       .select("id", { count: "exact", head: true })
       .eq("mailbox", "INBOX")
       .eq("is_trashed", false)
       .eq("is_read", false);
+    if (countError) throw new Error(countError.message);
 
     return { emails: rows ?? [], unread: count ?? 0 };
   });
@@ -61,10 +63,18 @@ export const getEmail = createServerFn({ method: "GET" })
     if (error) throw new Error(error.message);
     if (!row) throw new Error("Not found");
     if (!row.is_read && row.mailbox === "INBOX") {
-      await invokeEmailFn("email-action", { id: row.id, action: "read" }).catch(() => {});
+      const { error: readError } = await context.supabase.from("emails").update({ is_read: true }).eq("id", row.id);
+      if (readError) throw new Error(readError.message);
       row.is_read = true;
     }
-    return { email: row };
+    const root = row.references_ids?.split(/\s+/)[0] || row.thread_key || row.message_id;
+    let thread = [row];
+    if (root) {
+      const { data: messages, error: threadError } = await context.supabase.from("emails").select("*").eq("is_trashed", false).or(`thread_key.eq.${root.replace(/[(),"]/g, "")},message_id.eq.${root.replace(/[(),"]/g, "")}`).order("message_date");
+      if (threadError) throw new Error(threadError.message);
+      thread = (messages ?? []).some(message => message.id === row.id) ? messages ?? [row] : [...messages ?? [], row];
+    }
+    return { email: row, thread };
   });
 
 export const syncInbox = createServerFn({ method: "POST" })
