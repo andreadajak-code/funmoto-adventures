@@ -12,6 +12,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Plus, Trash2, ChevronLeft } from "lucide-react";
 import { ImageUploadField, GalleryEditor } from "@/components/admin/media-upload";
 import { toast } from "sonner";
+import { QueryState } from "@/components/admin/QueryState";
 
 export const Route = createFileRoute("/_authenticated/admin/bikes/$id")({
   component: BikeEditor,
@@ -25,7 +26,7 @@ function BikeEditor() {
   const { id } = Route.useParams();
   const fetchBike = useServerFn(getBikeAdmin);
   const saveBike = useServerFn(saveBikeAdmin);
-  const { data, isLoading, refetch } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["admin-bike", id],
     queryFn: () => fetchBike({ data: { id } }),
   });
@@ -45,6 +46,7 @@ function BikeEditor() {
     }
   }, [data]);
 
+  if (error) return <QueryState error={error} retry={() => refetch()} />;
   if (isLoading || !b) return <p className="text-muted-foreground">Loading…</p>;
 
   function update(field: string, value: any) {
@@ -101,12 +103,12 @@ function BikeEditor() {
           <ChevronLeft className="size-3" /> All bikes
         </Link>
       </div>
-      <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+      <div className="grid grid-cols-1 gap-4 mb-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
         <div>
           <h1 className="font-display text-3xl">{b.name || "Untitled"}</h1>
           <p className="text-xs text-muted-foreground font-mono">/{b.slug}</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Switch checked={!!b.published} onCheckedChange={(v) => update("published", v)} />
             <span className="text-sm">{b.published ? "Published" : "Draft"}</span>
@@ -205,7 +207,7 @@ function BikeEditor() {
         </TabsContent>
       </Tabs>
 
-      <div className="mt-8 flex justify-end">
+      <div className="sticky bottom-20 lg:bottom-4 mt-8 flex justify-end border-t bg-background/95 p-3 backdrop-blur">
         <Button onClick={handleSave} disabled={saving}>{saving ? "Saving…" : "Save bike"}</Button>
       </div>
     </div>
@@ -217,7 +219,7 @@ function Row({ children }: { children: React.ReactNode }) {
 }
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="grid gap-1.5">
+    <div className="grid min-w-0 gap-1.5">
       <Label className="text-xs uppercase tracking-widest text-muted-foreground">{label}</Label>
       {children}
     </div>

@@ -11,6 +11,8 @@ import {
 } from "@/components/ui/dialog";
 import { Plus, Trash2, Pencil } from "lucide-react";
 import { toast } from "sonner";
+import { PageHeader } from "@/components/admin/PageHeader";
+import { QueryState } from "@/components/admin/QueryState";
 
 export const Route = createFileRoute("/_authenticated/admin/bikes/")({
   component: BikesAdmin,
@@ -22,7 +24,7 @@ function BikesAdmin() {
   const deleteBike = useServerFn(deleteBikeAdmin);
   const qc = useQueryClient();
   const navigate = useNavigate();
-  const { data, isLoading } = useQuery({ queryKey: ["admin-bikes"], queryFn: () => fetchBikes() });
+  const { data, isLoading, error, refetch } = useQuery({ queryKey: ["admin-bikes"], queryFn: () => fetchBikes() });
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
@@ -49,7 +51,7 @@ function BikesAdmin() {
 
   return (
     <div className="max-w-6xl">
-      <div className="flex items-end justify-between mb-6">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 mb-6">
         <div>
           <h1 className="font-display text-3xl">Bikes</h1>
           <p className="text-muted-foreground text-sm">{data?.length ?? 0} bikes in fleet</p>
@@ -85,7 +87,8 @@ function BikesAdmin() {
         </Dialog>
       </div>
 
-      <div className="border border-border bg-background overflow-x-auto">
+      <QueryState error={error} retry={() => refetch()} />
+      <div className="admin-records border border-border bg-background overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-muted/50 text-left text-xs uppercase tracking-widest text-muted-foreground">
             <tr>
@@ -104,20 +107,20 @@ function BikesAdmin() {
             )}
             {data?.map((b) => (
               <tr key={b.id} className="border-t border-border hover:bg-muted/30">
-                <td className="px-4 py-3 font-medium">
+                <td data-label="Bike" className="px-4 py-3 font-medium">
                   <Link to="/admin/bikes/$id" params={{ id: b.id }} className="hover:underline">{b.name}</Link>
                   <div className="text-xs text-muted-foreground">{b.brand ?? ""} · /{b.slug}</div>
                 </td>
-                <td className="px-4 py-3">{b.category ?? "—"}</td>
-                <td className="px-4 py-3 text-right">{b.currency} {(b.daily_rate_cents / 100).toFixed(0)}</td>
-                <td className="px-4 py-3 text-right">{b.stock}</td>
-                <td className="px-4 py-3 capitalize">{b.status}</td>
-                <td className="px-4 py-3">
+                <td data-label="Category" className="px-4 py-3">{b.category ?? "—"}</td>
+                <td data-label="Daily" className="px-4 py-3 text-right">{b.currency} {(b.daily_rate_cents / 100).toFixed(0)}</td>
+                <td data-label="Stock" className="px-4 py-3 text-right">{b.stock}</td>
+                <td data-label="Status" className="px-4 py-3 capitalize">{b.status}</td>
+                <td data-label="Visibility" className="px-4 py-3">
                   <span className={`inline-block px-2 py-0.5 text-xs ${b.published ? "bg-olive/15 text-olive" : "bg-muted text-muted-foreground"}`}>
                     {b.published ? "Published" : "Draft"}
                   </span>
                 </td>
-                <td className="px-4 py-3 text-right">
+                <td data-label="Actions" className="px-4 py-3 text-right">
                   <div className="flex items-center justify-end gap-1">
                     <Button asChild size="sm" variant="outline">
                       <Link to="/admin/bikes/$id" params={{ id: b.id }}>

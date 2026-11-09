@@ -98,7 +98,7 @@ function JournalEditor() {
 
   return (
     <div className="max-w-3xl pb-24">
-      <div className="mb-6 flex items-center justify-between gap-3">
+      <div className="sticky top-14 lg:top-0 z-10 mb-6 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 bg-background/95 py-3 backdrop-blur">
         <Button asChild variant="ghost" size="sm"><Link to="/admin/journal"><ArrowLeft className="size-4 mr-1" /> Back</Link></Button>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => setPreview((p) => !p)}>
@@ -180,16 +180,17 @@ function JournalEditor() {
           <div className="mt-4 space-y-5">
             {chapters.map((ch, i) => (
               <div key={i} className="rounded-2xl border border-border bg-background p-4 md:p-5">
-                <div className="mb-3 flex items-center justify-between">
-                  <button
+                <div className="mb-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+                  <Button variant="ghost"
                     type="button"
                     onClick={() => toggleCollapsed(i)}
                     className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground"
                   >
                     {collapsed[i] ? <ChevronRight className="size-4" /> : <ChevronDown className="size-4" />}
-                    Chapter {i + 1}
+                    <span className="truncate">Chapter {i + 1}
                     {collapsed[i] && ch.title && <span className="normal-case tracking-normal text-foreground">· {ch.title}</span>}
-                  </button>
+                    </span>
+                  </Button>
                   <div className="flex items-center gap-1">
                     <Button size="icon" variant="ghost" className="size-8" onClick={() => moveCh(i, -1)}><ArrowUp className="size-4" /></Button>
                     <Button size="icon" variant="ghost" className="size-8" onClick={() => moveCh(i, 1)}><ArrowDown className="size-4" /></Button>
@@ -314,7 +315,7 @@ function ChapterMediaEditor({
                 <ImageIcon className="size-4" />
               )}
             </span>
-            <div className="flex-1 space-y-1">
+            <div className="min-w-0 flex-1 space-y-1">
               {m.type === "video" && !isUploadedVideoFile(m.url) ? (
                 <Input placeholder="Paste YouTube/Vimeo embed URL" value={m.url}
                   onChange={(e) => update(mi, { url: e.target.value })} />
