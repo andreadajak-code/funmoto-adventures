@@ -22,6 +22,13 @@
       "when": 1794251732082,
       "tag": "0002_dashboard_save_row_verification",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794252292120,
+      "tag": "0003_public_site_settings_read",
+      "breakpoints": true
     }
   ]
 }
