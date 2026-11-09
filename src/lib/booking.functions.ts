@@ -181,6 +181,7 @@ function genCode() {
 export const createBookingIntent = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => CreateBookingInput.parse(d))
   .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     // Re-quote on the server — never trust client totals
     const q = await quoteBooking({ data: data.quote });
 
@@ -356,6 +357,7 @@ export const createBookingIntent = createServerFn({ method: "POST" })
 export const getBookingByCode = createServerFn({ method: "GET" })
   .inputValidator((d: { code: string }) => z.object({ code: z.string().min(3).max(20) }).parse(d))
   .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row, error } = await supabaseAdmin
       .from("bookings")
       .select("code,type,start_date,end_date,party_size,status,currency,subtotal_cents,addons_cents,deposit_cents,total_cents,tour_id")
@@ -393,6 +395,8 @@ export const getBookingAdmin = createServerFn({ method: "GET" })
       supabase.from("booking_addons").select("*").eq("booking_id", data.id),
     ]);
     if (error) throw error;
+    if (bikes.error) throw bikes.error;
+    if (addons.error) throw addons.error;
     return { booking: b, bikes: bikes.data ?? [], addons: addons.data ?? [] };
   });
 
@@ -409,7 +413,7 @@ export const updateBookingStatus = createServerFn({ method: "POST" })
   )
   .handler(async ({ context, data }) => {
     const patch = { status: data.status, ...(data.notes !== undefined ? { notes: data.notes } : {}) };
-    const { error } = await context.supabase.from("bookings").update(patch).eq("id", data.id);
+    const { data: updated, error } = await context.supabase.from("bookings").update(patch).eq("id", data.id).select("id").single();
     if (error) throw error;
     return { ok: true };
   });
