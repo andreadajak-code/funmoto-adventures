@@ -1,81 +1,20 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
 import { listBookingsAdmin } from "@/lib/booking.functions";
+import { adminHead, money, shortDate } from "@/lib/admin-ui";
+import { PageHeader } from "@/components/admin/PageHeader";
+import { QueryState } from "@/components/admin/QueryState";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { CalendarRange, Users, ChevronRight, Search } from "lucide-react";
 
-export const Route = createFileRoute("/_authenticated/admin/bookings")({
-  component: BookingsAdmin,
-});
-
-const STATUS_STYLES: Record<string, string> = {
-  pending: "bg-amber-100 text-amber-900",
-  confirmed: "bg-emerald-100 text-emerald-900",
-  cancelled: "bg-rose-100 text-rose-900",
-  completed: "bg-sky-100 text-sky-900",
-  refunded: "bg-zinc-200 text-zinc-800",
-};
-
-const fmt = (cents: number, ccy = "EUR") =>
-  new Intl.NumberFormat("en-US", { style: "currency", currency: ccy, maximumFractionDigits: 0 }).format(cents / 100);
-
+export const Route = createFileRoute("/_authenticated/admin/bookings")({ component: BookingsAdmin, head: () => adminHead("Bookings") });
 function BookingsAdmin() {
-  const fetchList = useServerFn(listBookingsAdmin);
-  const { data, isLoading, error } = useQuery({
-    queryKey: ["admin-bookings"],
-    queryFn: () => fetchList(),
-  });
-
-  return (
-    <div className="max-w-6xl">
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="font-display text-3xl">Bookings</h1>
-          <p className="text-muted-foreground text-sm">Latest 200 reservations across all channels.</p>
-        </div>
-      </div>
-
-      {isLoading && <p className="text-muted-foreground">Loading…</p>}
-      {error && <p className="text-destructive">{(error as Error).message}</p>}
-
-      {data && (
-        <div className="border rounded-md overflow-hidden bg-background">
-          <table className="w-full text-sm">
-            <thead className="bg-muted/50 text-left">
-              <tr>
-                <th className="px-4 py-3 font-medium">Code</th>
-                <th className="px-4 py-3 font-medium">Type</th>
-                <th className="px-4 py-3 font-medium">Dates</th>
-                <th className="px-4 py-3 font-medium">Riders</th>
-                <th className="px-4 py-3 font-medium">Total</th>
-                <th className="px-4 py-3 font-medium">Status</th>
-                <th className="px-4 py-3 font-medium">Created</th>
-                <th className="px-4 py-3" />
-              </tr>
-            </thead>
-            <tbody>
-              {data.length === 0 && (
-                <tr><td colSpan={8} className="px-4 py-10 text-center text-muted-foreground">No bookings yet.</td></tr>
-              )}
-              {data.map((b: any) => (
-                <tr key={b.id} className="border-t">
-                  <td className="px-4 py-3 font-mono">{b.code}</td>
-                  <td className="px-4 py-3 capitalize">{b.type.replace(/_/g, " ")}</td>
-                  <td className="px-4 py-3">{b.start_date} → {b.end_date}</td>
-                  <td className="px-4 py-3">{b.party_size}</td>
-                  <td className="px-4 py-3 tabular-nums">{fmt(b.total_cents, b.currency)}</td>
-                  <td className="px-4 py-3">
-                    <span className={`px-2 py-0.5 rounded text-xs ${STATUS_STYLES[b.status] ?? ""}`}>{b.status}</span>
-                  </td>
-                  <td className="px-4 py-3 text-muted-foreground">{new Date(b.created_at).toLocaleDateString()}</td>
-                  <td className="px-4 py-3 text-right">
-                    <span className="text-muted-foreground">—</span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </div>
-  );
+  const get = useServerFn(listBookingsAdmin);
+  const query = useQuery({ queryKey: ["admin-bookings"], queryFn: () => get() });
+  const [search, setSearch] = useState(""), [filter, setFilter] = useState("all");
+  const bookings = (query.data ?? []).filter(b => (filter === "all" || b.status === filter) && `${b.code} ${b.type} ${b.start_date}`.toLowerCase().includes(search.toLowerCase()));
+  return <div><PageHeader title="Bookings" subtitle={`${query.data?.length ?? 0} reservations`} /><div className="relative mb-4"><Search className="absolute left-3 top-3.5 size-4 text-muted-foreground" /><Input aria-label="Search bookings" className="pl-10" placeholder="Search reference or date" value={search} onChange={e => setSearch(e.target.value)} /></div><div className="mb-5 flex gap-2 overflow-x-auto pb-1">{["all", "pending", "confirmed", "completed", "cancelled", "refunded"].map(status => <Button key={status} variant={filter === status ? "default" : "outline"} className="shrink-0 capitalize" onClick={() => setFilter(status)}>{status}</Button>)}</div><QueryState loading={query.isLoading} error={query.error} retry={() => query.refetch()} /><div className="grid gap-3 lg:grid-cols-2">{bookings.map(b => <Link key={b.id} to="/admin/bookings/$id" params={{ id: b.id }} className="min-w-0 border bg-background p-4 transition-colors hover:border-primary"><div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3"><p className="font-mono text-sm font-bold">{b.code}</p><span className={`px-2 py-1 text-xs capitalize ${b.status === "pending" ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"}`}>{b.status}</span></div><p className="mt-2 text-sm capitalize text-muted-foreground">{b.type.replaceAll("_", " ")}</p><div className="mt-4 flex items-start gap-2 text-sm"><CalendarRange className="size-4 shrink-0 text-primary" /><span>{shortDate(b.start_date)} → {shortDate(b.end_date)}</span></div><div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-t pt-3"><span className="flex items-center gap-2 text-sm text-muted-foreground"><Users className="size-4" />{b.party_size} riders</span><span className="flex items-center gap-2 font-semibold">{money(b.total_cents, b.currency)}<ChevronRight className="size-4" /></span></div></Link>)}</div>{!query.isLoading && !query.error && !bookings.length && <p className="py-10 text-center text-sm text-muted-foreground">No bookings match.</p>}</div>;
 }
