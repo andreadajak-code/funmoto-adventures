@@ -10,7 +10,6 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ChevronLeft } from "lucide-react";
 import { toast } from "sonner";
-import { ImageUploadField } from "@/components/admin/media-upload";
 import { QueryState } from "@/components/admin/QueryState";
 import { PAGE_DEFAULTS } from "@/lib/page-defaults";
 
@@ -297,42 +296,7 @@ function PageEditor() {
           </section>
         ))}
 
-        <section className="border-t border-border pt-6 space-y-5">
-          <h2 className="font-display text-xl">Custom blocks</h2>
-          <p className="text-xs text-muted-foreground">
-            Extra named blocks not part of the page presets above. Useful for ad-hoc content the front-end reads by key.
-          </p>
-          {customKeys.length > 0 && (
-            <div className="space-y-4">
-              {customKeys.map((k) => (
-                <div key={k} className="grid gap-1.5">
-                  <div className="flex items-center justify-between">
-                    <Label className="text-xs uppercase tracking-widest text-muted-foreground font-mono">{k}</Label>
-                    <Button type="button" variant="ghost" size="sm" onClick={() => removeKey(k)}>
-                      <Trash2 className="size-3" />
-                    </Button>
-                  </div>
-                  <Textarea rows={3} value={content[k] ?? ""} onChange={(e) => setVal(k, e.target.value)} />
-                </div>
-              ))}
-            </div>
-          )}
 
-          <div className={customKeys.length > 0 ? "pt-4 border-t border-border" : ""}>
-            <Label className="text-xs uppercase tracking-widest text-muted-foreground">Add custom block</Label>
-            <div className="mt-2 flex gap-2">
-              <Input
-                value={newKey}
-                onChange={(e) => setNewKey(e.target.value)}
-                placeholder="key_name"
-                className="font-mono"
-              />
-              <Button type="button" variant="outline" onClick={addKey} disabled={!newKey}>
-                <Plus className="size-3 mr-1" /> Add
-              </Button>
-            </div>
-          </div>
-        </section>
       </div>
 
       <div className="mt-8 flex justify-end">
