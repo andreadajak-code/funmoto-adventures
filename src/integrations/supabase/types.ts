@@ -839,6 +839,42 @@ export type Database = {
         }
         Relationships: []
       }
+      notification_outbox: {
+        Row: {
+          attempts: number
+          body: string
+          created_at: string
+          event: string
+          id: string
+          last_error: string | null
+          processed_at: string | null
+          title: string
+          url: string
+        }
+        Insert: {
+          attempts?: number
+          body: string
+          created_at?: string
+          event: string
+          id?: string
+          last_error?: string | null
+          processed_at?: string | null
+          title: string
+          url: string
+        }
+        Update: {
+          attempts?: number
+          body?: string
+          created_at?: string
+          event?: string
+          id?: string
+          last_error?: string | null
+          processed_at?: string | null
+          title?: string
+          url?: string
+        }
+        Relationships: []
+      }
       notification_preferences: {
         Row: {
           created_at: string
@@ -929,6 +965,27 @@ export type Database = {
           id?: string
           phone?: string | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      push_server_config: {
+        Row: {
+          created_at: string
+          encrypted_private_key: string
+          id: number
+          public_key: string
+        }
+        Insert: {
+          created_at?: string
+          encrypted_private_key: string
+          id?: number
+          public_key: string
+        }
+        Update: {
+          created_at?: string
+          encrypted_private_key?: string
+          id?: number
+          public_key?: string
         }
         Relationships: []
       }
