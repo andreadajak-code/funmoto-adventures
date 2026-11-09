@@ -1499,6 +1499,16 @@ export type Database = {
         Returns: boolean
       }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
+      save_dashboard_record: {
+        Args: {
+          p_children: Json
+          p_fields: Json
+          p_gallery?: Json
+          p_id: string
+          p_table: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "owner" | "guide" | "staff"
