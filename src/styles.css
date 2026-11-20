@@ -132,6 +132,46 @@
 }
 
 @layer components {
+  .mobile-navigation[data-state="open"] {
+    animation: mobile-menu-reveal 400ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  }
+  .mobile-navigation[data-state="closed"] {
+    animation: mobile-menu-close 220ms ease-in both !important;
+  }
+  .mobile-navigation[data-state="open"] .mobile-navigation-link {
+    animation: mobile-menu-link 450ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: 90ms;
+  }
+  .mobile-navigation[data-state="open"] .mobile-navigation-link:nth-child(2) { animation-delay: 125ms; }
+  .mobile-navigation[data-state="open"] .mobile-navigation-link:nth-child(3) { animation-delay: 160ms; }
+  .mobile-navigation[data-state="open"] .mobile-navigation-link:nth-child(4) { animation-delay: 195ms; }
+  .mobile-navigation[data-state="open"] .mobile-navigation-link:nth-child(5) { animation-delay: 230ms; }
+  .mobile-navigation[data-state="open"] .mobile-navigation-link:nth-child(6) { animation-delay: 265ms; }
+  .mobile-navigation[data-state="open"] .mobile-navigation-link:nth-child(7) { animation-delay: 300ms; }
+  .mobile-navigation[data-state="open"] .mobile-navigation-footer {
+    animation: mobile-menu-link 500ms ease-out 330ms both;
+  }
+  .mobile-navigation-body { padding-bottom: env(safe-area-inset-bottom); }
+  @keyframes mobile-menu-reveal {
+    from { clip-path: inset(0 0 100% 0); }
+    to { clip-path: inset(0); }
+  }
+  @keyframes mobile-menu-close {
+    from { opacity: 1; transform: translateY(0); }
+    to { opacity: 0; transform: translateY(-16px); }
+  }
+  @keyframes mobile-menu-link {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mobile-navigation[data-state],
+    .mobile-navigation .mobile-navigation-link,
+    .mobile-navigation .mobile-navigation-footer {
+      animation: none !important;
+    }
+    .mobile-navigation * { transition: none !important; }
+  }
   .hero-play-button::after {
     content: "";
     position: absolute;

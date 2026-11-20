@@ -1,17 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Menu, X, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import logoAsset from "@/assets/funmoto-logo.png.asset.json";
-
-const NAV = [
-  { to: "/", label: "Funmoto" },
-  { to: "/tours", label: "Tours" },
-  { to: "/rent", label: "Garage" },
-  { to: "/journal", label: "B/Vlog" },
-  { to: "/about", label: "About" },
-  { to: "/faq", label: "FAQ" },
-  { to: "/contact", label: "Contact" },
-] as const;
+import { SITE_NAV } from "@/lib/site-navigation";
+import { MobileNavigation } from "./MobileNavigation";
 
 /**
  * `overlay` = the page beneath starts with a dark, full-bleed hero, so the
@@ -19,7 +11,6 @@ const NAV = [
  */
 export function Header({ overlay = false }: { overlay?: boolean }) {
   const [scrolled, setScrolled] = useState(false);
-  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -42,7 +33,7 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
     >
       <div className="container-x flex h-16 md:h-20 items-center justify-between">
         {/* Logo */}
-        <Link to="/" className="group flex items-center" onClick={() => setOpen(false)}>
+        <Link to="/" className="group flex items-center">
           <img
             src={logoAsset.url}
             alt="Funmoto Adventures"
@@ -54,7 +45,7 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
 
         {/* Desktop nav */}
         <nav className="hidden items-center gap-7 lg:flex">
-          {NAV.map((n) => (
+          {SITE_NAV.map((n) => (
             <Link
               key={n.to}
               to={n.to}
@@ -74,41 +65,10 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
             <ArrowRight />
           </Link>
           {/* Mobile toggle */}
-          <button
-            type="button"
-            aria-label={open ? "Close menu" : "Open menu"}
-            onClick={() => setOpen((v) => !v)}
-            className={`grid h-10 w-10 place-items-center rounded-lg transition-colors lg:hidden ${
-              onDark ? "text-white hover:bg-white/10" : "text-foreground hover:bg-muted"
-            }`}
-          >
-            {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-          </button>
+          <MobileNavigation onDark={onDark} />
         </div>
       </div>
 
-      {/* Mobile panel */}
-      {open && (
-        <div className="lg:hidden border-t border-border bg-white">
-          <nav className="container-x flex flex-col py-4">
-            {NAV.map((n) => (
-              <Link
-                key={n.to}
-                to={n.to}
-                onClick={() => setOpen(false)}
-                className="py-3 text-base font-medium text-foreground/85 hover:text-brand border-b border-border last:border-0"
-                activeProps={{ className: "text-brand" }}
-              >
-                {n.label}
-              </Link>
-            ))}
-            <Link to="/tours" onClick={() => setOpen(false)} className="btn btn-primary mt-4 w-full">
-              Book a ride
-              <ArrowRight />
-            </Link>
-          </nav>
-        </div>
-      )}
     </header>
   );
 }
