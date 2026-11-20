@@ -15,6 +15,8 @@ export const Route = createFileRoute("/tours/")({
       { property: "og:title", content: "Expeditions — Funmoto ADVentures" },
       { property: "og:description", content: "Six guided off-road motorcycle routes — Dalmatian islands, hinterland and the Velebit spine." },
       { property: "og:url", content: "/tours" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [{ rel: "canonical", href: "/tours" }],
   }),
@@ -58,22 +60,22 @@ function ToursPage() {
       </section>
 
       <section className="container-x py-16 md:py-24">
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           {tours.map((t) => (
             <Link key={t.slug} to="/tours/$tourId" params={{ tourId: t.slug }} className="group card-surface">
-              <div className="card-media aspect-[4/3]">
+              <div className="card-media aspect-[16/9]">
                 <img src={resolveAsset(t.image)} alt={t.title} loading="lazy" className="h-full w-full object-cover cinematic-img" />
-                <div className="absolute inset-x-0 top-0 flex items-center justify-between p-4">
+                <div className="absolute inset-x-0 top-0 flex flex-wrap items-center justify-between gap-2 p-3">
                   <span className="chip chip-glass">№ {t.no}</span>
                   <span className="chip chip-red">{t.difficulty}</span>
                 </div>
               </div>
-              <div className="flex flex-1 flex-col p-5">
+              <div className="flex min-w-0 flex-1 flex-col p-4">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-muted-foreground">
                   <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5 text-brand" />{t.region}</span>
                   <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5 text-brand" />{t.duration.split("·")[0].trim()}</span>
                 </div>
-                <h2 className="mt-2 font-display text-2xl font-bold leading-tight transition-colors group-hover:text-brand">
+                <h2 className="mt-2 font-display text-xl font-bold leading-tight transition-colors group-hover:text-brand">
                   {t.title}
                 </h2>
                 <p className="mt-2 line-clamp-2 flex-1 text-sm italic text-muted-foreground">"{t.tagline}"</p>
@@ -87,12 +89,12 @@ function ToursPage() {
                   )}
                 </div>
 
-                <div className="mt-4 flex items-center justify-between">
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <span className="text-xs text-muted-foreground">from </span>
                     <span className="font-display text-xl font-extrabold">{t.price}</span>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand">
                     View expedition
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </span>
