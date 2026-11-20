@@ -1,4 +1,5 @@
 # Homepage refinement
+- [x] Import every old homepage gallery photo, build three alternating moving rows with square thumbnails, and verify photo popup navigation on mobile and desktop.
 - [x] Rename public navigation to Funmoto/Garage and update the hero tiles and moving text.
 - [x] Add upcoming expeditions without links (confirmed by client), reorganize tour copy, remove founder/manifesto photos, and swap photos/reviews.
 - [x] Align editable homepage fields and verify phone, tablet, and desktop layouts.

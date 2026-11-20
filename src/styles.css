@@ -382,6 +382,22 @@
 }
 
 /* ── Expedition (Field map) ─────────────────────────────── */
+.moving-photo-gallery { padding-block: 4rem; }
+.photo-gallery-tilt { width: 110%; margin-left: -5%; transform: rotate(-4deg); }
+.photo-gallery-track { animation: photo-gallery-scroll 95s linear infinite; }
+.photo-gallery-track-reverse { animation-direction: reverse; }
+.moving-photo-gallery:hover .photo-gallery-track,
+.moving-photo-gallery:focus-within .photo-gallery-track,
+.moving-photo-gallery[data-paused="true"] .photo-gallery-track { animation-play-state: paused; }
+@keyframes photo-gallery-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@media (min-width: 768px) { .moving-photo-gallery { padding-block: 6rem; } }
+@media (prefers-reduced-motion: reduce) {
+  .photo-gallery-track { animation: none; }
+}
+
 .exp-map-frame .leaflet-container {
   background: #eceff2;
   font: inherit;

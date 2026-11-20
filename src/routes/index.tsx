@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { ExpeditionMap } from "@/components/site/ExpeditionMap";
+import { MovingPhotoGallery } from "@/components/site/MovingPhotoGallery";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogTrigger, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { listToursPublic, getPageContentPublic } from "@/lib/public.functions";
@@ -20,12 +21,6 @@ import {
   Play,
 } from "lucide-react";
 import heroImg from "@/assets/hero-rider.jpg";
-import tunnelImg from "@/assets/tunnel.jpg";
-import ferryImg from "@/assets/ferry.jpg";
-import konobaImg from "@/assets/konoba.jpg";
-import stillImg from "@/assets/stilllife.jpg";
-import mountainImg from "@/assets/mountain.jpg";
-import bracImg from "@/assets/brac.jpg";
 
 export const Route = createFileRoute("/")({
   loader: async () => {
@@ -295,15 +290,6 @@ function SignatureTours({ tours, content }: { tours: TourCard[]; content: Record
 }
 
 function Feeling({ content }: { content: Record<string, string> }) {
-  const tiles = [
-    { src: stillImg, label: "Helmet, map, espresso", span: "md:col-span-5 md:row-span-2 aspect-[4/5]" },
-    { src: bracImg, label: "Brač · stone walls", span: "md:col-span-7 aspect-[16/9]" },
-    { src: konobaImg, label: "Konoba — afternoon", span: "md:col-span-3 aspect-square" },
-    { src: ferryImg, label: "Channel crossing · 06:14", span: "md:col-span-4 aspect-square" },
-    { src: mountainImg, label: "Velebit pass", span: "md:col-span-5 md:row-span-2 aspect-[4/5]" },
-    { src: tunnelImg, label: "Tunnel mouth · Vis", span: "md:col-span-3 aspect-square" },
-    { src: heroImg, label: "Climb out of Split", span: "md:col-span-4 aspect-square" },
-  ];
   return (
     <section className="bg-card py-24 md:py-32">
       <div className="container-x">
@@ -318,23 +304,8 @@ function Feeling({ content }: { content: Record<string, string> }) {
           <p className="text-lg text-muted-foreground md:col-span-5">{c(content, "feeling_body")}</p>
         </div>
 
-        <div className="grid auto-rows-auto gap-4 md:grid-cols-12">
-          {tiles.map((t, i) => (
-            <figure key={i} className={`group relative overflow-hidden rounded-2xl bg-background ${t.span}`}>
-              <img
-                src={t.src}
-                alt={t.label}
-                loading="lazy"
-                className="absolute inset-0 h-full w-full object-cover cinematic-img transition-transform duration-[1200ms] group-hover:scale-[1.05]"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-charcoal/70 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-              <figcaption className="absolute bottom-3 left-3 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                <span className="chip chip-glass">{t.label}</span>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
       </div>
+      <MovingPhotoGallery />
     </section>
   );
 }

@@ -7,3 +7,4 @@
 - Use the managed authenticated maintenance callback for mailbox polling and notification delivery; publishing is required before hosted callbacks reach new code.
 - Share public contact/footer settings through the anonymous read-only site-settings function; dashboard controls must match actual public consumers, and unsupported saved fields remain preserved but hidden.
 - Keep homepage editor groups aligned with rendered sections and retain removed-section data on saves so layout changes do not erase stored content.
+- Keep the homepage photo collection in a browser-safe asset manifest and its animated gallery in a dedicated component so photo navigation and motion stay isolated from page content.
