@@ -127,17 +127,17 @@ function Hero({ content }: { content: Record<string, string> }) {
       <div className="absolute inset-0 bg-gradient-to-t from-charcoal/90 via-transparent to-charcoal/30" />
 
       <div className="container-x relative z-10 flex flex-1 flex-col pt-28">
-        <div className="grid flex-1 items-center gap-8 pb-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-12">
-          <div className="min-w-0">
-          <p className="eyebrow text-white/80">{c(content, "hero_kicker")}</p>
-          <h1 className="mt-5 max-w-4xl font-display text-[clamp(2.8rem,8vw,6.5rem)] font-extrabold leading-[0.95] tracking-tight text-white text-balance">
+        <div className="grid flex-1 grid-cols-[minmax(0,1fr)_auto] content-center gap-x-5 pb-10 sm:gap-x-8 lg:gap-x-12">
+          <div className="contents">
+          <p className="eyebrow col-span-2 min-w-0 text-white/80">{c(content, "hero_kicker")}</p>
+          <h1 className="col-start-1 row-start-2 mt-5 min-w-0 max-w-4xl font-display text-[clamp(2.8rem,8vw,6.5rem)] font-extrabold leading-[0.95] tracking-tight text-white text-balance">
             {c(content, "hero_title_top")}{" "}
             <span className="text-brand">{c(content, "hero_title_bottom")}</span>
           </h1>
-          <p className="mt-7 max-w-xl text-lg leading-relaxed text-white/85 text-pretty">
+          <p className="col-span-2 mt-7 max-w-xl text-lg leading-relaxed text-white/85 text-pretty lg:col-span-1">
             {c(content, "hero_intro")}
           </p>
-          <div className="mt-9 flex flex-wrap items-center gap-4">
+          <div className="col-span-2 mt-9 flex flex-wrap items-center gap-4 lg:col-span-1 lg:col-start-1">
             <Link to="/tours" className="btn btn-primary btn-lg">
               {stripArrow(c(content, "hero_cta_primary"))}
               <ArrowRight />
@@ -154,7 +154,7 @@ function Hero({ content }: { content: Record<string, string> }) {
                 size="icon"
                 aria-label="Play Funmoto video"
                 title="Play Funmoto video"
-                className="hero-play-button h-20 w-20 shrink-0 justify-self-end border-2 border-bone/80 bg-brand text-primary-foreground shadow-hero-play transition-transform hover:scale-105 hover:bg-brand-dark lg:h-28 lg:w-28 [&_svg]:size-8 lg:[&_svg]:size-10 motion-reduce:transform-none"
+                className="hero-play-button relative col-start-2 row-start-2 mt-5 h-16 w-16 shrink-0 self-center justify-self-end border-2 border-bone/80 bg-brand text-primary-foreground shadow-hero-play transition-transform hover:scale-105 hover:bg-brand-dark sm:h-20 sm:w-20 lg:h-28 lg:w-28 [&_svg]:size-8 lg:[&_svg]:size-10 motion-reduce:transform-none"
               >
                 <Play className="fill-current" />
               </Button>
