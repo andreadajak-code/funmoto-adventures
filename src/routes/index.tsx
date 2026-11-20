@@ -2,6 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { ExpeditionMap } from "@/components/site/ExpeditionMap";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogTrigger, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { listToursPublic, getPageContentPublic } from "@/lib/public.functions";
 import { resolveAsset } from "@/lib/asset-map";
 import { PAGE_DEFAULTS } from "@/lib/page-defaults";
@@ -15,6 +17,7 @@ import {
   MapPin,
   Clock,
   ChevronDown,
+  Play,
 } from "lucide-react";
 import heroImg from "@/assets/hero-rider.jpg";
 import tunnelImg from "@/assets/tunnel.jpg";
@@ -124,7 +127,8 @@ function Hero({ content }: { content: Record<string, string> }) {
       <div className="absolute inset-0 bg-gradient-to-t from-charcoal/90 via-transparent to-charcoal/30" />
 
       <div className="container-x relative z-10 flex flex-1 flex-col pt-28">
-        <div className="flex flex-1 flex-col justify-center pb-10">
+        <div className="grid flex-1 items-center gap-8 pb-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-12">
+          <div className="min-w-0">
           <p className="eyebrow text-white/80">{c(content, "hero_kicker")}</p>
           <h1 className="mt-5 max-w-4xl font-display text-[clamp(2.8rem,8vw,6.5rem)] font-extrabold leading-[0.95] tracking-tight text-white text-balance">
             {c(content, "hero_title_top")}{" "}
@@ -143,6 +147,31 @@ function Hero({ content }: { content: Record<string, string> }) {
               <ArrowUpRight />
             </Link>
           </div>
+          </div>
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button
+                size="icon"
+                aria-label="Play Funmoto video"
+                title="Play Funmoto video"
+                className="h-16 w-16 justify-self-end border border-bone/50 bg-bone/10 text-bone shadow-none backdrop-blur-sm transition-transform hover:scale-105 hover:bg-brand hover:text-primary-foreground lg:h-24 lg:w-24 [&_svg]:size-7 lg:[&_svg]:size-9 motion-reduce:transform-none"
+              >
+                <Play className="fill-current" />
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="w-[calc(100%-2rem)] max-w-5xl gap-0 overflow-hidden border-border bg-charcoal p-0 pt-12 text-bone [&>button]:text-bone" aria-describedby={undefined}>
+              <DialogTitle className="sr-only">Funmoto ADVentures video</DialogTitle>
+              <a href="https://www.youtube.com/watch?v=Jko8DeMH1Ws" target="_blank" rel="noopener noreferrer" className="absolute left-4 top-4 text-xs text-bone/80 underline underline-offset-4">Watch on YouTube</a>
+              <iframe
+                src="https://www.youtube-nocookie.com/embed/Jko8DeMH1Ws?autoplay=1&rel=0&playsinline=1"
+                title="Funmoto ADVentures video"
+                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                allowFullScreen
+                referrerPolicy="strict-origin-when-cross-origin"
+                className="aspect-video w-full border-0"
+              />
+            </DialogContent>
+          </Dialog>
         </div>
 
         {/* Glass stat tiles */}
