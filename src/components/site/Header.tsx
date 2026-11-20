@@ -4,9 +4,9 @@ import { Menu, X, ArrowRight } from "lucide-react";
 import logoAsset from "@/assets/funmoto-logo.png.asset.json";
 
 const NAV = [
-  { to: "/", label: "Home" },
+  { to: "/", label: "Funmoto" },
   { to: "/tours", label: "Tours" },
-  { to: "/rent", label: "Motorcycles" },
+  { to: "/rent", label: "Garage" },
   { to: "/journal", label: "B/Vlog" },
   { to: "/about", label: "About" },
   { to: "/faq", label: "FAQ" },

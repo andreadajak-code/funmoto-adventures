@@ -14,13 +14,10 @@ import {
   Compass,
   MapPin,
   Clock,
-  Quote,
   ChevronDown,
 } from "lucide-react";
 import heroImg from "@/assets/hero-rider.jpg";
 import tunnelImg from "@/assets/tunnel.jpg";
-import hoodieDesignAsset from "@/assets/hoodie-design.png.asset.json";
-const hoodieDesignImg = hoodieDesignAsset.url;
 import ferryImg from "@/assets/ferry.jpg";
 import konobaImg from "@/assets/konoba.jpg";
 import stillImg from "@/assets/stilllife.jpg";
@@ -42,7 +39,8 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "Funmoto ADVentures — Croatia beyond the asphalt" },
       { property: "og:description", content: "Off-road motorcycle expeditions through Croatia's islands, mountains and forgotten roads. Guided from Split." },
       { property: "og:url", content: "/" },
-      { property: "og:image", content: heroImg },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [{ rel: "canonical", href: "/" }],
     scripts: [
@@ -95,12 +93,11 @@ function Index() {
       <section className="container-x py-20 md:py-28">
         <ExpeditionMap />
       </section>
-      <Founder content={content} />
-      <NotTourism content={content} />
+      <UpcomingExpeditions content={content} />
       <SignatureTours tours={tours} content={content} />
       <AboutIntro />
-      <Reviews />
       <Feeling content={content} />
+      <Reviews />
       <CTA content={content} />
       <Footer />
     </div>
@@ -109,10 +106,10 @@ function Index() {
 
 function Hero({ content }: { content: Record<string, string> }) {
   const stats = [
-    { icon: Compass, value: "", label: "Another way to experience Croatia" },
-    { icon: Mountain, value: "", label: "Tailor made and self-guided tours" },
-    { icon: Users, value: "", label: "Dualsport motorcycles for rent" },
-    { icon: CalendarDays, value: "", label: "Beginner offroad training course" },
+    { icon: Compass, label: "Another way to discover Croatia", description: "Guided sightseeing adventure tours. On-road and off-road. Beginner, mid-level and advanced off-road experience." },
+    { icon: Users, label: "Adventure motorcycles for rent", description: "The motorcycle base in Croatia to rent dual-sport and adventure motorcycles." },
+    { icon: Mountain, label: "Tailor-made and self-guided tours", description: "Want to venture but not sure where to go? Riding your own motorcycle? We'll tailor the route for you!" },
+    { icon: CalendarDays, label: "Beginner off-road training course", description: "private and semi-private training course through one day or multi days riding experience" },
   ];
   return (
     <section className="relative flex min-h-[100svh] flex-col overflow-hidden">
@@ -151,9 +148,10 @@ function Hero({ content }: { content: Record<string, string> }) {
         {/* Glass stat tiles */}
         <div className="grid grid-cols-2 gap-2 pb-8 sm:gap-3 md:grid-cols-4 md:gap-4 md:pb-10">
           {stats.map((s) => (
-            <div key={s.label} className="glass-tile flex items-start gap-2.5 p-3 md:block md:p-5">
+            <div key={s.label} className="glass-tile min-w-0 p-3 md:p-5">
               <s.icon className="mt-0.5 h-4 w-4 shrink-0 text-brand md:h-5 md:w-5" />
-              <div className="font-display text-sm font-bold leading-snug text-white md:mt-3 md:text-lg">{s.label}</div>
+              <h2 className="mt-3 font-display text-sm font-bold leading-snug text-bone md:text-lg">{s.label}</h2>
+              <p className="mt-2 text-xs leading-relaxed text-bone/80 md:text-sm">{s.description}</p>
             </div>
           ))}
         </div>
@@ -168,10 +166,10 @@ function Hero({ content }: { content: Record<string, string> }) {
 }
 
 function Marquee() {
-  const words = ["dust", "ferry crossings", "limestone", "old bunkers", "olive groves", "switchbacks", "salt", "diesel", "wine", "gravel"];
+  const words = ["dust", "ferry crossings", "limestone", "old bunkers", "olive groves", "switchbacks", "salt", "diesel", "wine", "gravel", "offroad training", "beginner tours", "medium level offroading", "gear rental", "scenic roads", "seaside rides", "camping", "sightseeing rides", "viewpoints", "campfires", "military bunkers", "swimming", "islands", "mountains", "rocky terrains", "local gastronomy"];
   return (
     <div className="relative overflow-hidden border-y border-white/10 bg-charcoal py-5 text-bone">
-      <div className="flex animate-[marquee_38s_linear_infinite] gap-10 whitespace-nowrap font-display text-2xl font-bold uppercase tracking-tight md:text-3xl">
+      <div className="flex w-max animate-[marquee_65s_linear_infinite] gap-10 whitespace-nowrap font-display text-2xl font-bold uppercase md:text-3xl motion-reduce:animate-none">
         {[...words, ...words, ...words].map((w, i) => (
           <span key={i} className="flex items-center gap-10">
             {w}
@@ -184,53 +182,20 @@ function Marquee() {
   );
 }
 
-function NotTourism({ content }: { content: Record<string, string> }) {
-  const notes = [
-    { img: tunnelImg, tag: "Field note 01", caption: "Tunnels Tito left behind." },
-    { img: konobaImg, tag: "Field note 02", caption: "Lunch in a konoba with no menu." },
-    { img: mountainImg, tag: "Field note 03", caption: "Roads with no number on the map." },
-    { img: ferryImg, tag: "Field note 04", caption: "Ferries at first light." },
-  ];
+function UpcomingExpeditions({ content }: { content: Record<string, string> }) {
   return (
-    <section className="bg-card">
-      <div className="container-x grid gap-12 py-24 md:py-32 lg:grid-cols-12 lg:gap-16">
-        <div className="lg:col-span-5 lg:sticky lg:top-28 lg:self-start">
-          <p className="eyebrow">{c(content, "manifesto_eyebrow")}</p>
-          <h2 className="mt-5 font-display text-5xl font-extrabold leading-[0.98] md:text-6xl">
-            {c(content, "manifesto_title_top")}{" "}
-            <span className="text-brand">{c(content, "manifesto_title_bottom")}</span>
-          </h2>
-          <p className="mt-6 max-w-md text-lg leading-relaxed text-muted-foreground">
-            {c(content, "manifesto_body")}
-          </p>
-          <Link to="/about" className="btn btn-outline mt-8">
-            Meet the crew
-            <ArrowRight />
-          </Link>
-        </div>
-
-        <div className="grid gap-5 sm:grid-cols-2 lg:col-span-7">
-          {notes.map((n, i) => (
-            <figure
-              key={n.tag}
-              className={`group relative aspect-[3/4] overflow-hidden rounded-2xl bg-stone-warm ${
-                i % 2 === 1 ? "sm:mt-12" : ""
-              }`}
-            >
-              <img
-                src={n.img}
-                alt={n.caption}
-                loading="lazy"
-                className="absolute inset-0 h-full w-full object-cover cinematic-img transition-transform duration-700 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-charcoal/85 via-charcoal/10 to-transparent" />
-              <figcaption className="absolute inset-x-0 bottom-0 p-5 text-bone">
-                <span className="chip chip-red">{n.tag}</span>
-                <p className="mt-2 font-display text-xl font-bold leading-tight">{n.caption}</p>
-              </figcaption>
-            </figure>
+    <section className="border-y border-border bg-card py-16 md:py-20">
+      <div className="container-x">
+        <p className="eyebrow">03 · Coming next</p>
+        <h2 className="mt-4 font-display text-3xl font-extrabold leading-tight sm:text-4xl md:text-5xl">{c(content, "upcoming_title")}</h2>
+        <ul className="mt-8 divide-y divide-border border-y border-border">
+          {[c(content, "upcoming_tour_1"), c(content, "upcoming_tour_2")].map((title, i) => (
+            <li key={title} className="flex items-start gap-4 py-6 md:gap-6">
+              <span className="pt-1 font-mono text-xs text-brand">{String(i + 1).padStart(2, "0")}</span>
+              <h3 className="font-display text-xl font-bold leading-snug md:text-2xl">{title}</h3>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );
@@ -248,6 +213,10 @@ function SignatureTours({ tours, content }: { tours: TourCard[]; content: Record
               <span className="text-brand">{c(content, "signature_title_mid")}</span>{" "}
               {c(content, "signature_title_end")}
             </h2>
+            <p className="mt-6 text-base leading-relaxed text-muted-foreground">
+              <span className="font-semibold">{c(content, "manifesto_title_bottom")}</span>{" "}
+              {c(content, "manifesto_body")}
+            </p>
           </div>
           <Link to="/tours" className="btn btn-outline">
             {stripArrow(c(content, "signature_cta"))}
@@ -296,51 +265,6 @@ function SignatureTours({ tours, content }: { tours: TourCard[]; content: Record
   );
 }
 
-function Founder({ content }: { content: Record<string, string> }) {
-  return (
-    <section className="relative overflow-hidden bg-charcoal text-bone">
-      <div className="absolute inset-0 topo-bg" />
-      <div className="container-x relative grid items-center gap-12 py-24 md:py-32 lg:grid-cols-12 lg:gap-16">
-        <div className="relative lg:col-span-6">
-          <img
-            src={hoodieDesignImg}
-            alt="Vamo-Tamo hoodie design"
-            loading="lazy"
-            width={1200}
-            height={1500}
-            className="w-full rounded-3xl object-contain"
-          />
-          <div className="absolute -bottom-5 -right-3 max-w-[260px] rounded-2xl bg-brand p-5 text-white shadow-xl md:-right-5">
-            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/80">Lead guide · founder</p>
-            <p className="mt-1 font-display text-2xl font-extrabold leading-tight">Andrea</p>
-            <p className="mt-2 text-xs text-white/85">Born on a motorcycle. Born to ride. Passionate to show the way.</p>
-          </div>
-        </div>
-
-        <div className="lg:col-span-6">
-          <p className="eyebrow">{c(content, "founder_eyebrow")}</p>
-          <h2 className="mt-5 font-display text-5xl font-extrabold leading-[0.98] md:text-6xl">
-            {c(content, "founder_title_l1")}{" "}
-            <span className="text-brand">{c(content, "founder_title_l2")}</span>{" "}
-            {c(content, "founder_title_l3")}
-          </h2>
-          <p className="mt-7 max-w-xl text-lg leading-relaxed text-bone/80">
-            {c(content, "founder_body")}
-          </p>
-          <blockquote className="mt-7 flex gap-3 border-l-2 border-brand pl-5">
-            <Quote className="h-6 w-6 flex-none text-brand" />
-            <p className="font-serif text-xl italic text-bone/90">{c(content, "founder_quote")}</p>
-          </blockquote>
-          <Link to="/about" className="btn btn-light mt-9">
-            {stripArrow(c(content, "founder_cta"))}
-            <ArrowRight />
-          </Link>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 function Feeling({ content }: { content: Record<string, string> }) {
   const tiles = [
     { src: stillImg, label: "Helmet, map, espresso", span: "md:col-span-5 md:row-span-2 aspect-[4/5]" },
@@ -359,8 +283,7 @@ function Feeling({ content }: { content: Record<string, string> }) {
             <p className="eyebrow">{c(content, "feeling_eyebrow")}</p>
             <h2 className="mt-5 font-display text-5xl font-extrabold leading-[0.98] md:text-6xl">
               {c(content, "feeling_title_l1")}{" "}
-              <span className="text-brand">{c(content, "feeling_title_l2")}</span>{" "}
-              {c(content, "feeling_title_l3")}
+              <span className="text-brand">{c(content, "feeling_title_l2")}</span>
             </h2>
           </div>
           <p className="text-lg text-muted-foreground md:col-span-5">{c(content, "feeling_body")}</p>
@@ -413,38 +336,16 @@ function CTA({ content }: { content: Record<string, string> }) {
 }
 
 function AboutIntro() {
-  const items = [
-    ["Another way to discover Croatia", "Guided sightseeing adventure tours. On-road and off-road. Beginner, mid-level and advanced off-road experience."],
-    ["Adventure motorcycles for rent", "The motorcycle base in Croatia to rent dual-sport and adventure motorcycles."],
-    ["Tailor-made and self-guided tours", "Want to venture but not sure where to go? Riding your own motorcycle? We'll tailor the route for you!"],
-  ];
   return (
     <section className="container-x py-20 md:py-28">
-      <div className="grid gap-12 lg:grid-cols-12">
-        <div className="lg:col-span-5">
-          <p className="eyebrow">06 · What we do</p>
-          <h2 className="mt-4 font-display text-4xl font-extrabold leading-[0.98] md:text-5xl">
-            All in one, and the goal is <span className="text-brand">fun.</span>
-          </h2>
-          <p className="mt-6 leading-relaxed text-muted-foreground">
-            Funmoto ADVentures is a dualsport and adventure motorcycle rental base in Croatia. On-road and off-road tours starting from Split take you around Croatia, its islands and mountains, as well as the surrounding countries — road twists and dirt trails, heritage sites and natural beauty, local gastronomy and atmosphere.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link to="/rent" className="btn btn-primary">Rent a motorcycle <ArrowRight /></Link>
-            <Link to="/contact" className="btn btn-dark">Plan a custom route</Link>
-          </div>
-        </div>
-        <div className="grid gap-4 lg:col-span-7">
-          {items.map(([t, b], i) => (
-            <div key={t} className="flex gap-5 rounded-2xl border border-border bg-card p-6 transition-colors hover:border-brand/40">
-              <span className="font-display text-3xl font-extrabold text-brand">{String(i + 1).padStart(2, "0")}</span>
-              <div>
-                <h3 className="font-display text-xl font-bold">{t}</h3>
-                <p className="mt-1.5 text-muted-foreground">{b}</p>
-              </div>
-            </div>
-          ))}
-        </div>
+      <div className="max-w-3xl">
+        <p className="eyebrow">05 · What we do</p>
+        <h2 className="mt-4 font-display text-4xl font-extrabold leading-[0.98] md:text-5xl">
+          All in one, and the goal is <span className="text-brand">fun.</span>
+        </h2>
+        <p className="mt-6 text-lg leading-relaxed text-muted-foreground">
+          Funmoto ADVentures is a dualsport and adventure motorcycle rental base in Croatia. On-road and off-road tours starting from Split take you around Croatia, its islands and mountains, as well as the surrounding countries — road twists and dirt trails, heritage sites and natural beauty, local gastronomy and atmosphere.
+        </p>
       </div>
     </section>
   );

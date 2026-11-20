@@ -10,7 +10,7 @@
 export const PAGE_DEFAULTS: Record<string, Record<string, string>> = {
   home: {
     // Hero
-    hero_kicker: "Expedition № 047 · Split → Vis · 02 days",
+    hero_kicker: "Expeditions through the Balkans",
     hero_title_top: "Croatia beyond",
     hero_title_bottom: "the asphalt.",
     hero_intro:
@@ -26,8 +26,13 @@ export const PAGE_DEFAULTS: Record<string, Record<string, string>> = {
     manifesto_body:
       "We have nothing against beach umbrellas. We just don't ride to them. Funmoto exists because Croatia has a second country hidden inside the first one — and it can only be reached on two wheels and a bit of dirt.",
 
+    // Upcoming expeditions
+    upcoming_title: "UPCOMING EXPEDITIONS:",
+    upcoming_tour_1: "3-day beginner off-road tour",
+    upcoming_tour_2: "8 days of Croatia and Bosnia & Herzegovina",
+
     // Signature tours
-    signature_eyebrow: "05 · Signature expeditions",
+    signature_eyebrow: "04 · Expeditions",
     signature_title_top: "Countless routes.",
     signature_title_mid: "Part of the world",
     signature_title_end: "you have never seen. Not this way.",
@@ -44,15 +49,15 @@ export const PAGE_DEFAULTS: Record<string, Record<string, string>> = {
     founder_cta: "Read the founder's story →",
 
     // Feeling
-    feeling_eyebrow: "08 · The feeling",
-    feeling_title_l1: "Some things",
-    feeling_title_l2: "don't translate",
-    feeling_title_l3: "into a brochure.",
+    feeling_eyebrow: "06 · Action in photos",
+    feeling_title_l1: "Action",
+    feeling_title_l2: "in photos",
+    feeling_title_l3: "",
     feeling_body:
       "Dust on the visor. Wine in a thick glass. Diesel on the ferry deck. The feeling of an island slowly getting closer. We can show you the photos — but you'll have to come for the rest.",
 
     // Closing CTA
-    cta_eyebrow: "09 · Enlist",
+    cta_eyebrow: "08 · Enlist",
     cta_title_top: "Don't book a tour.",
     cta_title_bottom: "Join the expedition.",
     cta_primary_label: "Pick your route →",

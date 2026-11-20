@@ -11,11 +11,15 @@ export const Route = createFileRoute("/rent/")({
   loader: () => listBikesPublic(),
   head: () => ({
     meta: [
-      { title: "Motorcycle rental — Funmoto ADVentures" },
+      { title: "Garage — Motorcycle rental | Funmoto ADVentures" },
       { name: "description", content: "Rent a Honda CRF or Yamaha Ténéré 700 in Split, Croatia. Dual-sport and adventure bikes built for the Dalmatian dirt." },
-      { property: "og:title", content: "Motorcycle rental — Funmoto ADVentures" },
+      { property: "og:title", content: "Garage — Motorcycle rental | Funmoto ADVentures" },
       { property: "og:description", content: "Honda CRF 250L, 300L, 300 Rally and Yamaha Ténéré 700 rentals from our Split garage." },
       { property: "og:url", content: "/rent" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:image", content: rentHero.url },
+      { name: "twitter:image", content: rentHero.url },
     ],
     links: [{ rel: "canonical", href: "/rent" }],
   }),
@@ -36,7 +40,7 @@ function RentPage() {
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-foreground/90 via-foreground/65 to-foreground/30" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-foreground/70 via-transparent to-transparent" />
         <div className="container-x">
-          <p className="eyebrow">The escadrille</p>
+          <p className="eyebrow">Garage</p>
           <h1 className="mt-5 max-w-4xl font-display text-[clamp(2.8rem,8vw,5.5rem)] font-extrabold leading-[0.95] tracking-tight text-balance">
             Pick a bike. <span className="text-brand">Book the days.</span>
           </h1>

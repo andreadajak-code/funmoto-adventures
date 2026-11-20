@@ -1,3 +1,8 @@
+# Homepage refinement
+- [x] Rename public navigation to Funmoto/Garage and update the hero tiles and moving text.
+- [x] Add upcoming expeditions without links (confirmed by client), reorganize tour copy, remove founder/manifesto photos, and swap photos/reviews.
+- [x] Align editable homepage fields and verify phone, tablet, and desktop layouts.
+
 # Dashboard overhaul
 - [x] Align saved contact/social settings, connect Contact/footer settings, and remove unsupported About, custom-block, page SEO and tour SEO controls; verify settings save and public readback.
 - [x] Audit signed-in screens and current email/notification workflows.
