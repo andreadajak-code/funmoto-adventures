@@ -154,7 +154,7 @@ function Hero({ content }: { content: Record<string, string> }) {
                 size="icon"
                 aria-label="Play Funmoto video"
                 title="Play Funmoto video"
-                className="h-16 w-16 justify-self-end border border-bone/50 bg-bone/10 text-bone shadow-none backdrop-blur-sm transition-transform hover:scale-105 hover:bg-brand hover:text-primary-foreground lg:h-24 lg:w-24 [&_svg]:size-7 lg:[&_svg]:size-9 motion-reduce:transform-none"
+                className="hero-play-button h-20 w-20 shrink-0 justify-self-end border-2 border-bone/80 bg-brand text-primary-foreground shadow-hero-play transition-transform hover:scale-105 hover:bg-brand-dark lg:h-28 lg:w-28 [&_svg]:size-8 lg:[&_svg]:size-10 motion-reduce:transform-none"
               >
                 <Play className="fill-current" />
               </Button>

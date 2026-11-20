@@ -45,6 +45,7 @@
   --color-rust: var(--brand);
   --color-olive: var(--olive);
   --color-bone: var(--bone);
+  --shadow-hero-play: 0 0 0 8px color-mix(in oklab, var(--bone) 18%, transparent), 0 12px 32px color-mix(in oklab, var(--charcoal) 40%, transparent);
 
   --font-display: "Inter Tight", "Inter", system-ui, sans-serif;
   --font-sans: "Inter Tight", "Inter", system-ui, sans-serif;
@@ -113,6 +114,7 @@
   /* Square corners everywhere — overrides Tailwind's built-in rounded-full
      and any component primitives (avatars, switches, sliders, etc.) */
   *, *::before, *::after { border-radius: 0 !important; }
+  .hero-play-button { border-radius: 50% !important; }
   html { -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
   body {
     background-color: var(--color-background);
