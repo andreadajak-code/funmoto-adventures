@@ -156,9 +156,8 @@ function Hero({ content }: { content: Record<string, string> }) {
             </DialogTrigger>
             <DialogContent className="w-[calc(100%-2rem)] max-w-5xl gap-0 overflow-hidden border-border bg-charcoal p-0 pt-12 text-bone [&>button]:text-bone" aria-describedby={undefined}>
               <DialogTitle className="sr-only">Funmoto ADVentures video</DialogTitle>
-              <a href="https://www.youtube.com/watch?v=Jko8DeMH1Ws" target="_blank" rel="noopener noreferrer" className="absolute left-4 top-4 text-xs text-bone/80 underline underline-offset-4">Watch on YouTube</a>
               <iframe
-                src="https://www.youtube-nocookie.com/embed/Jko8DeMH1Ws?autoplay=1&rel=0&playsinline=1"
+                src="https://www.youtube-nocookie.com/embed/Jko8DeMH1Ws?autoplay=1&controls=0&rel=0&playsinline=1"
                 title="Funmoto ADVentures video"
                 allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
                 allowFullScreen
