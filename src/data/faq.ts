@@ -322,7 +322,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     "a": [
      {
       "t": "p",
-      "x": "We do tours for 2 people and more, but if you would like to book  a tour for one, please contact us to see if we can connect you with a group."
+      "x": "Absolutely. If wanted a private tour of one or multi days, or individual training, please contact us. If you would like to be connected with a group, we will try, if possible."
      }
     ]
    },
@@ -606,7 +606,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     "a": [
      {
       "t": "p",
-      "x": "We do tours for 2 people and more, but if you would like to book  a tour for one, please contact us to see if we can connect you with a group."
+      "x": "Absolutely. If wanted a private tour of one or multi days, or individual training, please contact us. If you would like to be connected with a group, we will try, if possible."
      }
     ]
    },

@@ -45,6 +45,19 @@ describe("FAQ rental requirements", () => {
   }
 });
 
+describe("FAQ solo booking", () => {
+  for (const category of FAQ_CATEGORIES) {
+    const entry = category.items.find(item => item.q.startsWith("Can I book a") && item.q.includes("one person"));
+    if (!entry) continue;
+    it(`offers private tours and group matching in ${category.title}`, () => {
+      const answer = entry.a.map(block => block.t === "p" ? block.x : block.i.join(" ")).join(" ");
+      expect(answer).toContain("Absolutely. If wanted a private tour of one or multi days, or individual training, please contact us.");
+      expect(answer).toContain("If you would like to be connected with a group, we will try, if possible.");
+      expect(answer).not.toContain("We do tours for 2 people");
+    });
+  }
+});
+
 describe("FAQ insurance deposit", () => {
   for (const category of FAQ_CATEGORIES) {
     it(`states 300€ in ${category.title}`, () => {

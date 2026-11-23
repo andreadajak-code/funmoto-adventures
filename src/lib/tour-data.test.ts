@@ -68,6 +68,16 @@ describe("current tour inclusions and capacity", () => {
       expect(faq?.answer, tour.slug).toContain("required to have your own travel insurance");
     }
   });
+  it("offers private tours and group matching for solo riders in every tour FAQ", async () => {
+    const tours = await readTours();
+    expect(tours.length).toBeGreaterThanOrEqual(6);
+    for (const tour of tours) {
+      const faq = tour.tour_faqs.find(item => item.question.startsWith("Can I book a") && item.question.includes("one person"));
+      expect(faq?.answer, tour.slug).toContain("Absolutely. If wanted a private tour of one or multi days, or individual training, please contact us.");
+      expect(faq?.answer, tour.slug).toContain("If you would like to be connected with a group, we will try, if possible.");
+      expect(faq?.answer, tour.slug).not.toContain("We do tours for 2 people and more");
+    }
+  });
   it("states a 300€ insurance deposit in every published tour FAQ", async () => {
     const tours = await readTours();
     expect(tours.length).toBeGreaterThanOrEqual(6);
