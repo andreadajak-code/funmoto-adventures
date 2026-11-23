@@ -1,8 +1,8 @@
 # Current page editing
-- [ ] Connect current page text and media to page-by-page dashboard editors, keeping public layouts unchanged.
-- [ ] Organize each page editor by the exact sections and section order shown on its public page.
-- [ ] Replace obsolete editor connections with a shared current-content field catalogue.
-- [ ] Verify signed-in saves, public readback, media changes, FAQ repetitions, and mobile editing.
+- [x] Connect current page text and media to page-by-page dashboard editors, keeping public layouts unchanged.
+- [x] Organize each page editor by the exact sections and section order shown on its public page.
+- [x] Replace obsolete editor connections with a shared current-content field catalogue.
+- [x] Verify signed-in saves, public readback, media changes, FAQ repetitions, and mobile editing.
 
 # Homepage refinement
 - [x] Import every old homepage gallery photo, build three alternating moving rows with square thumbnails, and verify photo popup navigation on mobile and desktop.

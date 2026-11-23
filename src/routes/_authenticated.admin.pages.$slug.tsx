@@ -1,5 +1,5 @@
 import { adminHead } from "@/lib/admin-ui";
-import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter, useBlocker } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -28,6 +28,7 @@ function PageEditor() {
   const query = useQuery({ queryKey: ["admin-page", slug], queryFn: () => fetchPage({ data: { slug } }), refetchOnWindowFocus: false });
   const [content, setContent] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false), [dirty, setDirty] = useState(false), [search, setSearch] = useState("");
+  useBlocker({ shouldBlockFn: () => dirty && !window.confirm("Leave this page without saving your changes?"), enableBeforeUnload: dirty });
 
   useEffect(() => {
     if (query.data === undefined || !definition) return;
@@ -35,13 +36,6 @@ function PageEditor() {
     setContent(Object.fromEntries(definition.fields.map((field) => [field.key, stored[field.key] ?? field.defaultValue])));
     setDirty(false); setSearch("");
   }, [query.data, definition, slug]);
-
-  useEffect(() => {
-    if (!dirty) return;
-    const prevent = (event: BeforeUnloadEvent) => { event.preventDefault(); };
-    window.addEventListener("beforeunload", prevent);
-    return () => window.removeEventListener("beforeunload", prevent);
-  }, [dirty]);
 
   if (!definition) return <div><h1 className="font-display text-3xl">Page not available</h1><Link to="/admin/pages" className="mt-4 inline-block text-brand">All pages</Link></div>;
   if (query.error || query.isLoading) return <QueryState loading={query.isLoading} error={query.error} retry={() => query.refetch()} />;
@@ -60,7 +54,7 @@ function PageEditor() {
       await savePage({ data: { slug, title: definition.title, content: cleaned,
         seo_title: query.data?.seo_title ?? null, seo_description: query.data?.seo_description ?? null, og_image_url: query.data?.og_image_url ?? null } });
       setDirty(false);
-      await Promise.all([query.refetch(), queryClient.invalidateQueries({ queryKey: ["website-content"] }), queryClient.invalidateQueries({ queryKey: ["admin-pages"] })]);
+      await Promise.all([query.refetch(), queryClient.invalidateQueries({ queryKey: ["website-content"] })]);
       await router.invalidate();
       toast.success(`${definition.title} saved`);
     } catch (error) { toast.error(error instanceof Error ? error.message : "Could not save page"); }
