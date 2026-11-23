@@ -57,10 +57,8 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     "q": "What in case of a motorcycle damage?",
     "a": [
      {
-      "t": "ul",
-      "i": [
-       "Any motorcycle damage or theft is covered by the deposit amount pre-defined and reserved from you credit card or taken upfront in cash before completing the rental process."
-      ]
+      "t": "p",
+      "x": "In case of motorcycle parts damage, those are charged according to the price on the official price list at the current moment of charging.\n\nIf damage exceeds the deposit amount, the additional amount should be covered to match the amount of damage."
      }
     ]
    },
@@ -303,10 +301,8 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     "q": "What in case of a motorcycle damage?",
     "a": [
      {
-      "t": "ul",
-      "i": [
-       "Any motorcycle damage or theft is covered by the deposit amount pre-defined and reserved from your credit card or taken upfront in cash before completing the rental process."
-      ]
+      "t": "p",
+      "x": "In case of motorcycle parts damage, those are charged according to the price on the official price list at the current moment of charging.\n\nIf damage exceeds the deposit amount, the additional amount should be covered to match the amount of damage."
      }
     ]
    },
@@ -592,7 +588,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     "a": [
      {
       "t": "p",
-      "x": "Any motorcycle damage or theft is covered by the deposit amount pre-defined and reserved from you credit or taken upfront in cash before completing the rental process."
+      "x": "In case of motorcycle parts damage, those are charged according to the price on the official price list at the current moment of charging.\n\nIf damage exceeds the deposit amount, the additional amount should be covered to match the amount of damage."
      }
     ]
    },

@@ -1,6 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { FAQ_CATEGORIES } from "./faq";
 
+describe("FAQ motorcycle damage policy", () => {
+  for (const category of FAQ_CATEGORIES) {
+    const answer = () => category.items.find(item => item.q === "What in case of a motorcycle damage?")?.a.map(block => block.t === "p" ? block.x : block.i.join(" ")).join(" ") ?? "";
+    it(`charges parts damage using current official prices in ${category.title}`, () => {
+      expect(answer()).toContain("charged according to the price on the official price list at the current moment of charging");
+    });
+    it(`requires additional payment beyond the deposit in ${category.title}`, () => {
+      expect(answer()).toContain("If damage exceeds the deposit amount, the additional amount should be covered to match the amount of damage.");
+      expect(answer()).not.toContain("Any motorcycle damage or theft is covered by the deposit");
+    });
+  }
+});
+
 describe("FAQ rental requirements", () => {
   for (const category of FAQ_CATEGORIES) {
     const answer = () => category.items.find(item => item.q === "What documents do I need to rent a motorcycle in Croatia?")?.a.map(block => block.t === "p" ? block.x : block.i.join(" ")).join(" ") ?? "";

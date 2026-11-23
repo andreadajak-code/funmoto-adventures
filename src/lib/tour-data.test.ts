@@ -14,6 +14,23 @@ async function readTours(): Promise<Tour[]> {
 }
 
 describe("current tour inclusions and capacity", () => {
+  it("charges motorcycle parts damage at current official prices in every tour FAQ", async () => {
+    const tours = await readTours();
+    expect(tours.length).toBeGreaterThanOrEqual(6);
+    for (const tour of tours) {
+      const faq = tour.tour_faqs.find(item => item.question === "What in case of a motorcycle damage?");
+      expect(faq?.answer, tour.slug).toContain("charged according to the price on the official price list at the current moment of charging");
+    }
+  });
+  it("requires additional payment when damage exceeds the deposit in every tour FAQ", async () => {
+    const tours = await readTours();
+    expect(tours.length).toBeGreaterThanOrEqual(6);
+    for (const tour of tours) {
+      const faq = tour.tour_faqs.find(item => item.question === "What in case of a motorcycle damage?");
+      expect(faq?.answer, tour.slug).toContain("If damage exceeds the deposit amount, the additional amount should be covered to match the amount of damage.");
+      expect(faq?.answer, tour.slug).not.toContain("Any motorcycle damage or theft is covered by the deposit");
+    }
+  });
   it("requires age 21 or older without the former experience restriction in every tour FAQ", async () => {
     const tours = await readTours();
     expect(tours.length).toBeGreaterThanOrEqual(6);
