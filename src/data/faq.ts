@@ -55,7 +55,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
      },
      {
       "t": "p",
-      "x": "Once on-site you will also be charged a deposit by the method of preauthorization hold. We hold a reserve or “freeze” the equivalent amount and the balance is unavailable until the motorcycle is returned. Deposit insurance amount can be done via credit card or in cash. The deposit amount is 500 euros and it does not depend on the duration of the booking."
+      "x": "Once on-site you will also be charged a deposit by the method of preauthorization hold. We hold a reserve or “freeze” the equivalent amount and the balance is unavailable until the motorcycle is returned. Deposit insurance amount can be done via credit card or in cash. The deposit amount is 300€ and it does not depend on the duration of the booking."
      }
     ]
    },
@@ -307,7 +307,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
      },
      {
       "t": "p",
-      "x": "Once on-site you will also be charged a deposit by the method of preauthorization hold. We hold a reserve or “freeze” the equivalent amount and the balance is unavailable until the motorcycle is returned. Deposit insurance amount can be done via credit card or in cash. The deposit amount is 500 euros and it does not depend on the duration of the booking."
+      "x": "Once on-site you will also be charged a deposit by the method of preauthorization hold. We hold a reserve or “freeze” the equivalent amount and the balance is unavailable until the motorcycle is returned. Deposit insurance amount can be done via credit card or in cash. The deposit amount is 300€ and it does not depend on the duration of the booking."
      }
     ]
    },
@@ -601,7 +601,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
      },
      {
       "t": "p",
-      "x": "Once on-site you will also be charged a deposit by the method of preauthorization hold. We hold a reserve or “freeze” the equivalent amount and the balance is unavailable until the motorcycle is returned. Deposit insurance amount can be done via credit card or in cash. The deposit amount is 500 euros per motorcycle and it does not depend on the duration of the booking."
+      "x": "Once on-site you will also be charged a deposit by the method of preauthorization hold. We hold a reserve or “freeze” the equivalent amount and the balance is unavailable until the motorcycle is returned. Deposit insurance amount can be done via credit card or in cash. The deposit amount is 300€ per motorcycle and it does not depend on the duration of the booking."
      }
     ]
    },
