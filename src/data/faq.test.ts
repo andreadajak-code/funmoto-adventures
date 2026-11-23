@@ -58,6 +58,20 @@ describe("FAQ solo booking", () => {
   }
 });
 
+describe("FAQ private tour group size", () => {
+  for (const category of FAQ_CATEGORIES) {
+    const entry = category.items.find(item => item.q === "How many people are on each tour?");
+    if (!entry) continue;
+    it(`offers private tours of 2 to max 7 people in ${category.title}`, () => {
+      const lines = entry.a.flatMap(block => block.t === "p" ? [block.x] : block.i);
+      expect(lines).toContain("We offer private and semi-private tours of 2 to max 7 people.");
+      expect(lines).toContain("If you would like to book a private tour for your group, please contact us.");
+      expect(lines).toContain("If you would like to book a private tour for just one person, please contact us.");
+      expect(lines.join(" ")).not.toContain("max 6 people");
+    });
+  }
+});
+
 describe("FAQ insurance deposit", () => {
   for (const category of FAQ_CATEGORIES) {
     it(`states 300€ in ${category.title}`, () => {

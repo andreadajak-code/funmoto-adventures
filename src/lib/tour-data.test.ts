@@ -78,6 +78,17 @@ describe("current tour inclusions and capacity", () => {
       expect(faq?.answer, tour.slug).not.toContain("We do tours for 2 people and more");
     }
   });
+  it("offers private and semi-private tours of 2 to max 7 people in every tour FAQ", async () => {
+    const tours = await readTours();
+    expect(tours.length).toBeGreaterThanOrEqual(6);
+    for (const tour of tours) {
+      const faq = tour.tour_faqs.find(item => item.question === "How many people are on each tour?");
+      expect(faq?.answer, tour.slug).toContain("We offer private and semi-private tours of 2 to max 7 people.");
+      expect(faq?.answer, tour.slug).toContain("If you would like to book a private tour for your group, please contact us.");
+      expect(faq?.answer, tour.slug).toContain("If you would like to book a private tour for just one person, please contact us.");
+      expect(faq?.answer, tour.slug).not.toContain("max 6 people");
+    }
+  });
   it("states a 300€ insurance deposit in every published tour FAQ", async () => {
     const tours = await readTours();
     expect(tours.length).toBeGreaterThanOrEqual(6);

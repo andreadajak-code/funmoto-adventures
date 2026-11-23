@@ -394,8 +394,8 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
      {
       "t": "ul",
       "i": [
-       "We offer private and semi-private tours of 2 to max 6 people.",
-       "If you would like to book a private tour, please contact us.",
+       "We offer private and semi-private tours of 2 to max 7 people.",
+       "If you would like to book a private tour for your group, please contact us.",
        "If you would like to book a private tour for just one person, please contact us."
       ]
      }
@@ -683,8 +683,8 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
      {
       "t": "ul",
       "i": [
-       "We offer private and semi-private tours of 2 to max 6 people.",
-       "If you would like to book a private tour, please contact us.",
+       "We offer private and semi-private tours of 2 to max 7 people.",
+       "If you would like to book a private tour for your group, please contact us.",
        "If you would like to book a private tour for just one person, please contact us."
       ]
      }
