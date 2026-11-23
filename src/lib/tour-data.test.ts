@@ -14,6 +14,32 @@ async function readTours(): Promise<Tour[]> {
 }
 
 describe("current tour inclusions and capacity", () => {
+  it("requires age 21 or older without the former experience restriction in every tour FAQ", async () => {
+    const tours = await readTours();
+    expect(tours.length).toBeGreaterThanOrEqual(6);
+    for (const tour of tours) {
+      const faq = tour.tour_faqs.find(item => item.question === "What documents do I need to rent a motorcycle in Croatia?");
+      expect(faq?.answer, tour.slug).toContain("21 years or older");
+      expect(faq?.answer, tour.slug).not.toContain("3 years of experience");
+    }
+  });
+  it("requires a matching motorcycle licence above 250cc in every tour FAQ", async () => {
+    const tours = await readTours();
+    expect(tours.length).toBeGreaterThanOrEqual(6);
+    for (const tour of tours) {
+      const faq = tour.tour_faqs.find(item => item.question === "What documents do I need to rent a motorcycle in Croatia?");
+      expect(faq?.answer, tour.slug).toContain("a valid motorcycle licence and a matching category in your licence for all motorcycles over  250cc");
+    }
+  });
+  it("requires valid identification and personal travel insurance in every tour FAQ", async () => {
+    const tours = await readTours();
+    expect(tours.length).toBeGreaterThanOrEqual(6);
+    for (const tour of tours) {
+      const faq = tour.tour_faqs.find(item => item.question === "What documents do I need to rent a motorcycle in Croatia?");
+      expect(faq?.answer, tour.slug).toContain("valid ID document, either your passport or ID card for EU citizens");
+      expect(faq?.answer, tour.slug).toContain("required to have your own travel insurance");
+    }
+  });
   it("states a 300€ insurance deposit in every published tour FAQ", async () => {
     const tours = await readTours();
     expect(tours.length).toBeGreaterThanOrEqual(6);

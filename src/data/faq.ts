@@ -11,14 +11,8 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     "q": "What documents do I need to rent a motorcycle in Croatia?",
     "a": [
      {
-      "t": "ul",
-      "i": [
-       "You need a valid motorcycle licence and an matching category in your licence for all motorcycles over 125 cc.",
-       "You also need a valid ID document, either your passport or ID card for EU citizens.",
-       "It is required to have your own travel insurance.",
-       "To rent a motorcycle with Funmoto ADVentures you have to be 21 years or older, have a minimum of 3 years of experience and pay an insurance deposit of pre-defined amount in cash or card.",
-       "Insurance deposit amount charged on-site can be done with credit or debit cards, also in the cash. Preauthorized amount on your card or cash left is returned upon the return and after the inspection of motorcycles, if there is no damage found."
-      ]
+      "t": "p",
+      "x": "To rent a motorcycle with Funmoto ADVentures you have to be 21 years or older; have to have a valid ID document, either your passport or ID card for EU citizens; a valid motorcycle licence and a matching category in your licence for all motorcycles over  250cc and it is required to have your own travel insurance."
      }
     ]
    },
@@ -263,14 +257,8 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     "q": "What documents do I need to rent a motorcycle in Croatia?",
     "a": [
      {
-      "t": "ul",
-      "i": [
-       "You need a valid motorcycle licence and an matching category in your licence for all motorcycles over 125 cc.",
-       "You also need a valid ID document, either your passport or ID card for EU citizens.",
-       "It is required to your own travel insurance.",
-       "To rent a motorcycle with Funmoto ADVentures you have to be 21 years or older, have a minimum of 3 years of experience and pay an insurance deposit of pre-defined amount in cash or card.",
-       "Insurance deposit amount charged on-site can be done with credit or debit cards, also in the cash. Preauthorized amount on your card or cash left is returned upon the return and after the inspection of motorcycles, if there is no damage found."
-      ]
+      "t": "p",
+      "x": "To rent a motorcycle with Funmoto ADVentures you have to be 21 years or older; have to have a valid ID document, either your passport or ID card for EU citizens; a valid motorcycle licence and a matching category in your licence for all motorcycles over  250cc and it is required to have your own travel insurance."
      }
     ]
    },
@@ -563,14 +551,8 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     "q": "What documents do I need to rent a motorcycle in Croatia?",
     "a": [
      {
-      "t": "ul",
-      "i": [
-       "You need a valid motorcycle licence and an matching category in your licence for all motorcycles over 125 cc.",
-       "You also need a valid ID document, either your passport or ID card for EU citizens.",
-       "It is required to have your own travel insurance.",
-       "To rent a motorcycle with Funmoto ADVentures you have to be 21 years or older, have a minimum of 3 years of experience and pay an insurance deposit of pre-defined amount in cash or card. Insurance deposit amount charged on-site can be done with credit or debit cards, also in the cash.",
-       "Preauthorized amount on your card or cash left is returned upon the return and after the inspection of motorcycles, if there is no damage found."
-      ]
+      "t": "p",
+      "x": "To rent a motorcycle with Funmoto ADVentures you have to be 21 years or older; have to have a valid ID document, either your passport or ID card for EU citizens; a valid motorcycle licence and a matching category in your licence for all motorcycles over  250cc and it is required to have your own travel insurance."
      }
     ]
    },
