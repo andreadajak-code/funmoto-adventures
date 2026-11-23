@@ -1,4 +1,5 @@
 # Tour inclusions copy
+- [x] Include Gas / fuel and set seven-rider maximum groups in every tour; verify public pages and dashboard editors.
 - [x] In every tour, rename "Motorcycle with ADV helmet and gloves" to "Motorcycle" and move it from NOT INCLUDED into INCLUDED; verify on all six tour pages.
 
 # Current page editing
