@@ -280,7 +280,7 @@ function TourPage() {
                           <Plus className="h-4 w-4" />
                         </span>
                       </summary>
-                      <p className="px-5 pb-5 leading-relaxed text-foreground/80">{f.answer}</p>
+                      <p className="whitespace-pre-line px-5 pb-5 leading-relaxed text-foreground/80">{f.answer}</p>
                     </details>
                   </li>
                 ))}

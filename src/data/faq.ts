@@ -12,7 +12,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     "a": [
      {
       "t": "p",
-      "x": "To rent a motorcycle with Funmoto ADVentures you have to be 21 years or older; have to have a valid ID document, either your passport or ID card for EU citizens; a valid motorcycle licence and a matching category in your licence for all motorcycles over  250cc and it is required to have your own travel insurance."
+      "x": "To rent a motorcycle with Funmoto ADVentures you have to be 21 years or older;\nhave to have a valid ID document, either your passport or ID card for EU citizens;\na valid motorcycle licence and a matching category in your licence for all motorcycles over  250cc\nand it is required to have your own travel insurance."
      }
     ]
    },
@@ -258,7 +258,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     "a": [
      {
       "t": "p",
-      "x": "To rent a motorcycle with Funmoto ADVentures you have to be 21 years or older; have to have a valid ID document, either your passport or ID card for EU citizens; a valid motorcycle licence and a matching category in your licence for all motorcycles over  250cc and it is required to have your own travel insurance."
+      "x": "To rent a motorcycle with Funmoto ADVentures you have to be 21 years or older;\nhave to have a valid ID document, either your passport or ID card for EU citizens;\na valid motorcycle licence and a matching category in your licence for all motorcycles over  250cc\nand it is required to have your own travel insurance."
      }
     ]
    },
@@ -552,7 +552,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     "a": [
      {
       "t": "p",
-      "x": "To rent a motorcycle with Funmoto ADVentures you have to be 21 years or older; have to have a valid ID document, either your passport or ID card for EU citizens; a valid motorcycle licence and a matching category in your licence for all motorcycles over  250cc and it is required to have your own travel insurance."
+      "x": "To rent a motorcycle with Funmoto ADVentures you have to be 21 years or older;\nhave to have a valid ID document, either your passport or ID card for EU citizens;\na valid motorcycle licence and a matching category in your licence for all motorcycles over  250cc\nand it is required to have your own travel insurance."
      }
     ]
    },

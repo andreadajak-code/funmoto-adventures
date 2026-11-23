@@ -1,4 +1,5 @@
 # Tour inclusions copy
+- [x] Format rental requirements into four lines; verified all six tour pages/editors, all three FAQ categories/editor fields, and phone layout.
 - [x] Replace rental-document FAQ answers across every tour and FAQ category with the client's 21+ / over-250cc wording; verified all six public tours, three FAQ categories, dashboard editors, and rule tests.
 - [x] Change insurance deposit FAQ answers from 500 euros to 300€ across all tours, all three FAQ categories, and dashboard editors; verify.
 - [x] Include Gas / fuel and set seven-rider maximum groups in every tour; verify public pages and dashboard editors.

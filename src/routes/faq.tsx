@@ -48,7 +48,7 @@ function AccordionItem({ q, a }: FaqEntry) {
                 {b.i.map((li, j) => <li key={j}>{li}</li>)}
               </ul>
             ) : (
-              <p key={i}>{b.x}</p>
+              <p key={i} className="whitespace-pre-line">{b.x}</p>
             ),
           )}
         </div>
