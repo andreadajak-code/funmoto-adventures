@@ -1,7 +1,8 @@
+import { usePageText } from "@/lib/use-page-content";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
-import logoAsset from "@/assets/funmoto-logo.png.asset.json";
+
 import { SITE_NAV } from "@/lib/site-navigation";
 import { MobileNavigation } from "./MobileNavigation";
 
@@ -10,6 +11,7 @@ import { MobileNavigation } from "./MobileNavigation";
  * header floats transparent with light text until the rider scrolls.
  */
 export function Header({ overlay = false }: { overlay?: boolean }) {
+  const pageText = usePageText("shared");
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -35,8 +37,8 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
         {/* Logo */}
         <Link to="/" className="group flex items-center">
           <img
-            src={logoAsset.url}
-            alt="Funmoto Adventures"
+            src={pageText("desktop_navigation_image_1")}
+            alt={pageText("desktop_navigation_text_1")}
             className={`h-9 md:h-10 w-auto transition-all duration-300 ${
               onDark ? "brightness-0 invert" : ""
             }`}
@@ -45,7 +47,7 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
 
         {/* Desktop nav */}
         <nav className="hidden items-center gap-7 lg:flex">
-          {SITE_NAV.map((n) => (
+          {SITE_NAV.map((n, index) => (
             <Link
               key={n.to}
               to={n.to}
@@ -54,15 +56,14 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
               }`}
               activeProps={{ className: "text-brand" }}
             >
-              {n.label}
+              {pageText(`nav_label_${index}`)}
             </Link>
           ))}
         </nav>
 
         <div className="flex items-center gap-2">
           <Link to="/tours" className="btn btn-primary hidden sm:inline-flex !px-5 !py-2.5 text-sm">
-            Book a ride
-            <ArrowRight />
+            {pageText("desktop_navigation_text_2")}<ArrowRight />
           </Link>
           {/* Mobile toggle */}
           <MobileNavigation onDark={onDark} />

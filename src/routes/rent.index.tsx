@@ -1,3 +1,5 @@
+import { applyPageHead } from "@/lib/page-head";
+import { usePageText } from "@/lib/use-page-content";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
@@ -9,7 +11,7 @@ import rentHero from "@/assets/rent-hero.webp.asset.json";
 
 export const Route = createFileRoute("/rent/")({
   loader: () => listBikesPublic(),
-  head: () => ({
+  head: ({ matches }) => applyPageHead("rent", ({
     meta: [
       { title: "Garage — Motorcycle rental | Funmoto ADVentures" },
       { name: "description", content: "Rent a Honda CRF or Yamaha Ténéré 700 in Split, Croatia. Dual-sport and adventure bikes built for the Dalmatian dirt." },
@@ -22,11 +24,12 @@ export const Route = createFileRoute("/rent/")({
       { name: "twitter:image", content: rentHero.url },
     ],
     links: [{ rel: "canonical", href: "/rent" }],
-  }),
+  }), matches),
   component: RentPage,
 });
 
 function RentPage() {
+  const pageText = usePageText("rent");
   const bikes = Route.useLoaderData() as Array<{
     slug: string; no: string; name: string; category: string;
     pricePerDay: number; image: string; tagline: string;
@@ -36,22 +39,20 @@ function RentPage() {
       <Header />
 
       <section className="relative isolate overflow-hidden border-b border-border bg-foreground pt-32 pb-16 text-background md:pt-40 md:pb-24">
-        <img src={rentHero.url} alt="Funmoto dual-sport motorcycles on a Croatian trail" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+        <img src={pageText("garage_image_1")} alt={pageText("garage_text_1")} className="absolute inset-0 -z-20 h-full w-full object-cover" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-foreground/90 via-foreground/65 to-foreground/30" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-foreground/70 via-transparent to-transparent" />
         <div className="container-x">
-          <p className="eyebrow">Garage</p>
+          <p className="eyebrow">{pageText("garage_text_2")}</p>
           <h1 className="mt-5 max-w-4xl font-display text-[clamp(2.8rem,8vw,5.5rem)] font-extrabold leading-[0.95] tracking-tight text-balance">
-            Pick a bike. <span className="text-brand">Book the days.</span>
+            {pageText("garage_text_3")}<span className="text-brand">{pageText("garage_text_4")}</span>
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-background/80 text-pretty">
-            9 motorcycles in the garage. All serviced between every ride, all set up for Croatian
-            dirt. Pick-up and drop-off in Split — or wherever your route ends, by arrangement.
-          </p>
+            {pageText("garage_text_5")}</p>
           <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-background/80">
-            <span className="inline-flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-brand" />Serviced between every ride</span>
-            <span className="inline-flex items-center gap-2"><Bike className="h-4 w-4 text-brand" />Dual-sport &amp; adventure</span>
-            <span className="inline-flex items-center gap-2"><MapPin className="h-4 w-4 text-brand" />Pick-up &amp; drop-off in Split or delivered</span>
+            <span className="inline-flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-brand" />{pageText("garage_text_6")}</span>
+            <span className="inline-flex items-center gap-2"><Bike className="h-4 w-4 text-brand" />{pageText("garage_text_7")}</span>
+            <span className="inline-flex items-center gap-2"><MapPin className="h-4 w-4 text-brand" />{pageText("garage_text_8")}</span>
           </div>
         </div>
       </section>
@@ -74,11 +75,10 @@ function RentPage() {
                 <div className="mt-5 flex items-center justify-between border-t border-border pt-4">
                   <div>
                     <span className="font-display text-2xl font-extrabold text-brand">€{b.pricePerDay}</span>
-                    <span className="text-sm text-muted-foreground"> / day</span>
+                    <span className="text-sm text-muted-foreground"> {pageText("garage_text_9")}</span>
                   </div>
                   <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand">
-                    Reserve
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                    {pageText("garage_text_10")}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </span>
                 </div>
               </div>

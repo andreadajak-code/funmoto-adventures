@@ -1,3 +1,4 @@
+import { usePageText } from "@/lib/use-page-content";
 import { useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
@@ -36,11 +37,7 @@ const addDays = (iso: string, days: number) => {
   return d.toISOString().slice(0, 10);
 };
 
-const STEPS = [
-  { id: "date", label: "Choose the date", Icon: CalendarDays },
-  { id: "bike", label: "Riders & bike", Icon: Bike },
-  { id: "extra", label: "Extra info", Icon: MessageSquare },
-] as const;
+
 
 export function EnlistDialog({
   open,
@@ -51,6 +48,13 @@ export function EnlistDialog({
   onOpenChange: (v: boolean) => void;
   tour: TourLite;
 }) {
+  const pageText = usePageText("book");
+  const STEPS = [
+  { id: "date", label: pageText("Booking_steps_1363"), Icon: CalendarDays },
+  { id: "bike", label: pageText("Booking_steps_1427"), Icon: Bike },
+  { id: "extra", label: pageText("Booking_steps_1482"), Icon: MessageSquare },
+] as const;
+
   const navigate = useNavigate();
   const [step, setStep] = useState(0);
   const [submitting, setSubmitting] = useState(false);
@@ -76,7 +80,7 @@ export function EnlistDialog({
   // Auto-derive end date from fixed tour duration
   const resolvedEnd = useMemo(() => {
     if (!startDate) return "";
-    if (fixedDuration) return addDays(startDate, durationDays! - 1);
+    if (durationDays !== null) return addDays(startDate, durationDays - 1);
     return endDate;
   }, [startDate, endDate, fixedDuration, durationDays]);
 
@@ -179,7 +183,7 @@ export function EnlistDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="max-w-2xl gap-0 overflow-hidden p-0">
         <div className="border-b border-border bg-card p-5">
-          <p className="eyebrow eyebrow-plain">Enlist</p>
+          <p className="eyebrow eyebrow-plain">{pageText("tour_booking_popup_text_1")}</p>
           <h2 className="mt-1 font-display text-2xl font-extrabold leading-tight">{tour.title}</h2>
         </div>
 
@@ -214,7 +218,7 @@ export function EnlistDialog({
           {step === 0 && (
             <div className="space-y-5">
               <div>
-                <label className="mb-1.5 block text-sm font-semibold">Start date</label>
+                <label className="mb-1.5 block text-sm font-semibold">{pageText("tour_booking_popup_text_2")}</label>
                 <input
                   type="date"
                   min={new Date().toISOString().slice(0, 10)}
@@ -226,12 +230,12 @@ export function EnlistDialog({
               {fixedDuration ? (
                 resolvedEnd && (
                   <p className="text-sm text-muted-foreground">
-                    {durationDays}-day expedition · returns <span className="font-semibold text-foreground">{resolvedEnd}</span>
+                    {durationDays}{pageText("tour_booking_popup_text_3")}<span className="font-semibold text-foreground">{resolvedEnd}</span>
                   </p>
                 )
               ) : (
                 <div>
-                  <label className="mb-1.5 block text-sm font-semibold">End date</label>
+                  <label className="mb-1.5 block text-sm font-semibold">{pageText("tour_booking_popup_text_4")}</label>
                   <input
                     type="date"
                     min={startDate || undefined}
@@ -249,7 +253,7 @@ export function EnlistDialog({
             <div className="space-y-5">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="sm:col-span-2">
-                  <label className="mb-1.5 block text-sm font-semibold">Full name *</label>
+                  <label className="mb-1.5 block text-sm font-semibold">{pageText("tour_booking_popup_text_5")}</label>
                   <input
                     value={customer.full_name}
                     onChange={(e) => setCustomer({ ...customer, full_name: e.target.value })}
@@ -257,7 +261,7 @@ export function EnlistDialog({
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-sm font-semibold">Email *</label>
+                  <label className="mb-1.5 block text-sm font-semibold">{pageText("tour_booking_popup_text_6")}</label>
                   <input
                     type="email"
                     value={customer.email}
@@ -266,7 +270,7 @@ export function EnlistDialog({
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-sm font-semibold">Phone</label>
+                  <label className="mb-1.5 block text-sm font-semibold">{pageText("tour_booking_popup_text_7")}</label>
                   <input
                     value={customer.phone}
                     onChange={(e) => setCustomer({ ...customer, phone: e.target.value })}
@@ -275,7 +279,7 @@ export function EnlistDialog({
                 </div>
               </div>
               <div>
-                <label className="mb-1.5 block text-sm font-semibold">How many riders?</label>
+                <label className="mb-1.5 block text-sm font-semibold">{pageText("tour_booking_popup_text_8")}</label>
                 <input
                   type="number"
                   min={1}
@@ -286,10 +290,10 @@ export function EnlistDialog({
                 />
               </div>
               <div className="space-y-3">
-                <label className="block text-sm font-semibold">Rent a bike? <span className="font-normal text-muted-foreground">(optional, per rider)</span></label>
+                <label className="block text-sm font-semibold">{pageText("tour_booking_popup_text_9")}<span className="font-normal text-muted-foreground">{pageText("tour_booking_popup_text_10")}</span></label>
                 {riderBikes.map((id, i) => (
                   <div key={i}>
-                    <label className="mb-1 block text-xs font-medium text-muted-foreground">Rider {i + 1}</label>
+                    <label className="mb-1 block text-xs font-medium text-muted-foreground">{pageText("tour_booking_popup_text_11")}{i + 1}</label>
                     <select
                       value={id}
                       onChange={(e) =>
@@ -301,11 +305,10 @@ export function EnlistDialog({
                       }
                       className="w-full border border-border bg-background px-3 py-2.5 text-sm outline-none focus:border-brand"
                     >
-                      <option value="">No bike — I'll bring my own</option>
+                      <option value="">{pageText("tour_booking_popup_text_12")}</option>
                       {(inv?.bikes ?? []).map((b) => (
                         <option key={b.id} value={b.id}>
-                          {b.name} — {fmt(b.daily_rate_cents, b.currency)} / day
-                        </option>
+                          {b.name} — {fmt(b.daily_rate_cents, b.currency)} {pageText("tour_booking_popup_text_13")}</option>
                       ))}
                     </select>
                   </div>
@@ -319,21 +322,20 @@ export function EnlistDialog({
           {step === 2 && (
             <div className="space-y-5">
               <div className="space-y-2">
-                <label className="block text-sm font-semibold">Anything else we should know?</label>
+                <label className="block text-sm font-semibold">{pageText("tour_booking_popup_text_14")}</label>
                 <textarea
                   rows={3}
                   value={extra}
                   onChange={(e) => setExtra(e.target.value)}
-                  placeholder="Experience level, special requests…"
+                  placeholder={pageText("tour_booking_popup_text_15")}
                   className="w-full border border-border bg-background px-3 py-2.5 text-sm outline-none focus:border-brand"
                 />
               </div>
               <p className="text-xs text-muted-foreground">
-                Dietary restrictions and riding-gear sizing will be collected in a separate form once your booking is approved.
-              </p>
+                {pageText("tour_booking_popup_text_16")}</p>
               {quote && (
                 <div className="border border-border bg-muted/30 p-4 text-sm">
-                  <p className="eyebrow eyebrow-plain">Summary</p>
+                  <p className="eyebrow eyebrow-plain">{pageText("tour_booking_popup_text_17")}</p>
                   <div className="mt-3 space-y-1.5">
                     {quote.lines.map((l, i) => (
                       <div key={i} className="flex justify-between gap-4">
@@ -342,11 +344,11 @@ export function EnlistDialog({
                       </div>
                     ))}
                     <div className="flex justify-between border-t border-border pt-2 font-semibold">
-                      <span>Total</span>
+                      <span>{pageText("tour_booking_popup_text_18")}</span>
                       <span className="tabular-nums">{fmt(quote.total_cents, quote.currency)}</span>
                     </div>
                     <div className="flex justify-between text-brand">
-                      <span>Deposit due now</span>
+                      <span>{pageText("tour_booking_popup_text_19")}</span>
                       <span className="tabular-nums">{fmt(quote.deposit_cents, quote.currency)}</span>
                     </div>
                   </div>
@@ -363,7 +365,7 @@ export function EnlistDialog({
             onClick={step === 0 ? () => handleOpenChange(false) : back}
             className="btn btn-ghost"
           >
-            {step === 0 ? <><X className="h-4 w-4" /> Cancel</> : <><ArrowLeft className="h-4 w-4" /> Back</>}
+            {step === 0 ? <><X className="h-4 w-4" /> {pageText("tour_booking_popup_text_20")}</> : <><ArrowLeft className="h-4 w-4" /> {pageText("tour_booking_popup_text_21")}</>}
           </button>
           {isLast ? (
             <button
@@ -372,7 +374,7 @@ export function EnlistDialog({
               disabled={!canQuote || submitting}
               className="btn btn-primary"
             >
-              {submitting ? "Reserving…" : quote ? `Reserve · ${fmt(quote.deposit_cents, quote.currency)}` : "Reserve"}
+              {submitting ? pageText("tour_booking_popup_text_22") : quote ? `${pageText("reserve_label")} · ${fmt(quote.deposit_cents, quote.currency)}` : pageText("reserve_label")}
             </button>
           ) : (
             <button
@@ -381,7 +383,7 @@ export function EnlistDialog({
               disabled={!stepValid(step)}
               className="btn btn-primary"
             >
-              Next <ArrowRight className="h-4 w-4" />
+              {pageText("tour_booking_popup_text_23")}<ArrowRight className="h-4 w-4" />
             </button>
           )}
         </div>

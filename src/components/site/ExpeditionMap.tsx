@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { usePageText } from "@/lib/use-page-content";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Compass, MapPin, ChevronLeft, ChevronRight } from "lucide-react";
 import "leaflet/dist/leaflet.css";
 
@@ -14,14 +15,7 @@ type Pin = {
 // Split is base camp — every route radiates from here.
 const BASE: [number, number] = [43.5081, 16.4402];
 
-const pins: Pin[] = [
-  { id: "split", label: "Split", sub: "Base camp", lat: 43.5081, lng: 16.4402, blurb: "Where every expedition begins. Coffee at sunrise, dust by noon." },
-  { id: "brac", label: "Brač", sub: "1 day · island gravel", lat: 43.31, lng: 16.62, blurb: "Olive groves, drywalls, secluded coves. Vidova Gora summit." },
-  { id: "vis", label: "Vis", sub: "2 days · military ruins", lat: 43.06, lng: 16.18, blurb: "Forgotten Yugoslav tunnels, secret coves, fishermen's wine." },
-  { id: "dalmatia", label: "Dalmatia Hinterland", sub: "2 days", lat: 43.78, lng: 16.72, blurb: "Karst plateaus, rocks for lunch, Austro-Hungarian dirt roads." },
-  { id: "velebit", label: "Velebit", sub: "7 days · highlands", lat: 44.46, lng: 15.36, blurb: "Croatia's mountain spine. Switchbacks above the clouds." },
-  { id: "biokovo", label: "Biokovo", sub: "Day ride", lat: 43.33, lng: 17.05, blurb: "Sea-to-summit climb. The wind decides if you make it." },
-];
+
 
 // Build a gently curved arc (quadratic bézier) between two points so routes
 // feel hand-traced rather than ruler-straight.
@@ -52,7 +46,18 @@ function curvedPath(
 }
 
 export function ExpeditionMap() {
-  const [active, setActive] = useState<Pin>(pins[3]);
+  const pageText = usePageText("home");
+  const pins: Pin[] = useMemo(() => [
+  { id: "split", label: pageText("Map_destinations_427"), sub: pageText("Map_destinations_441"), lat: 43.5081, lng: 16.4402, blurb: pageText("Map_destinations_489") },
+  { id: "brac", label: pageText("Map_destinations_581"), sub: pageText("Map_destinations_594"), lat: 43.31, lng: 16.62, blurb: pageText("Map_destinations_650") },
+  { id: "vis", label: pageText("Map_destinations_737"), sub: pageText("Map_destinations_749"), lat: 43.06, lng: 16.18, blurb: pageText("Map_destinations_807") },
+  { id: "dalmatia", label: pageText("Map_destinations_899"), sub: pageText("Map_destinations_927"), lat: 43.78, lng: 16.72, blurb: pageText("Map_destinations_968") },
+  { id: "velebit", label: pageText("Map_destinations_1061"), sub: pageText("Map_destinations_1077"), lat: 44.46, lng: 15.36, blurb: pageText("Map_destinations_1130") },
+  { id: "biokovo", label: pageText("Map_destinations_1217"), sub: pageText("Map_destinations_1233"), lat: 43.33, lng: 17.05, blurb: pageText("Map_destinations_1276") },
+ ], [pageText]);
+
+  const [active, setActive] = useState<Pin>(() => pins[3] ?? { id: "split", label: "Split", sub: "", lat: BASE[0], lng: BASE[1], blurb: "" });
+  useEffect(() => { setActive((current) => pins.find((pin) => pin.id === current.id) ?? current); }, [pins]);
   const activeRef = useRef(active);
   activeRef.current = active;
 
@@ -73,7 +78,7 @@ export function ExpeditionMap() {
       const center: [number, number] = isMobile ? [43.9, 16.45] : [43.65, 16.45];
       const zoom = isMobile ? 7 : 8;
 
-      map = L.map(containerRef.current, {
+      const leafletMap = L.map(containerRef.current, {
         center,
         zoom,
         zoomControl: false,
@@ -84,11 +89,12 @@ export function ExpeditionMap() {
         keyboard: false,
       });
 
+      map = leafletMap;
       // Light, editorial basemap — Esri light-gray canvas, no API key needed.
       L.tileLayer(
         "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
         { maxZoom: 16 }
-      ).addTo(map);
+      ).addTo(leafletMap);
 
       mapRef.current = map;
       // Curved routes from base camp to every destination.
@@ -102,7 +108,7 @@ export function ExpeditionMap() {
             lineCap: "round",
             lineJoin: "round",
             className: "exp-route",
-          }).addTo(map!);
+          }).addTo(leafletMap);
           const path = (line as unknown as { _path?: SVGPathElement })._path;
           if (path) path.style.animationDelay = `${0.12 * i}s`;
           routesRef.current[p.id] = line;
@@ -116,7 +122,7 @@ export function ExpeditionMap() {
             <span class="exp-marker" data-id="${p.id}">
               <span class="exp-marker__glow"></span>
               <span class="exp-marker__dot"></span>
-              <span class="exp-marker__label">${p.label}</span>
+              <span class="exp-marker__label">${p.label.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</span>
             </span>`,
           iconSize: [16, 16],
           iconAnchor: [8, 8],
@@ -131,7 +137,7 @@ export function ExpeditionMap() {
           el.addEventListener("mouseenter", select);
           el.addEventListener("click", select);
         });
-        marker.addTo(map!);
+        marker.addTo(leafletMap);
       });
 
       applyActive(activeRef.current.id);
@@ -143,7 +149,7 @@ export function ExpeditionMap() {
       markersRef.current = {};
       routesRef.current = {};
     };
-  }, []);
+  }, [pins]);
 
   function applyActive(id: string) {
     Object.entries(markersRef.current).forEach(([pid, { el }]) => {
@@ -173,7 +179,7 @@ export function ExpeditionMap() {
   }, [active]);
 
   const idx = pins.findIndex((p) => p.id === active.id);
-  const step = (d: number) => setActive(pins[(idx + d + pins.length) % pins.length]);
+  const step = (d: number) => setActive(pins[(idx + d + pins.length) % pins.length] ?? active);
 
   const siteNo = String(pins.findIndex((p) => p.id === active.id) + 1).padStart(2, "0");
 
@@ -181,14 +187,11 @@ export function ExpeditionMap() {
     <div className="grid min-w-0 grid-cols-1 items-stretch gap-8 lg:grid-cols-12 lg:gap-16">
       <div className="flex min-w-0 flex-col justify-between lg:col-span-4">
         <div>
-          <p className="eyebrow">02 · Field map</p>
+          <p className="eyebrow">{pageText("field_map_text_1")}</p>
           <h2 className="mt-5 font-display text-4xl font-extrabold leading-[0.98] text-balance sm:text-5xl md:text-6xl">
-            Routes <span className="text-brand">drawn</span> by tire, not by algorithm.
-          </h2>
+            {pageText("field_map_text_2")}<span className="text-brand">{pageText("field_map_text_3")}</span> {pageText("field_map_text_4")}</h2>
           <p className="mt-6 max-w-md text-lg leading-relaxed text-muted-foreground">
-            Every line on this map was found the slow way — by getting lost, talking to shepherds,
-            and following the rumour of an old smugglers' track.
-          </p>
+            {pageText("field_map_text_5")}</p>
         </div>
 
         <div className="mt-10 min-w-0 overflow-hidden rounded-2xl border border-border bg-card">
@@ -198,15 +201,15 @@ export function ExpeditionMap() {
               {active.sub}
             </p>
             <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-foreground/40">
-              Site {siteNo}
+              {pageText("field_map_text_6")}{siteNo}
             </span>
           </div>
           <div className="p-6">
             <h3 className="font-display text-3xl font-extrabold">{active.label}</h3>
             <p key={active.id} className="mt-3 max-w-sm text-sm text-muted-foreground animate-in fade-in slide-in-from-bottom-1 duration-500">{active.blurb}</p>
             <div className="mt-5 flex items-center gap-2">
-              <button type="button" onClick={() => step(-1)} aria-label="Previous site" className="grid h-9 w-9 place-items-center rounded-full border border-border transition-colors hover:border-brand hover:text-brand"><ChevronLeft className="h-4 w-4" /></button>
-              <button type="button" onClick={() => step(1)} aria-label="Next site" className="grid h-9 w-9 place-items-center rounded-full border border-border transition-colors hover:border-brand hover:text-brand"><ChevronRight className="h-4 w-4" /></button>
+              <button type="button" onClick={() => step(-1)} aria-label={pageText("field_map_text_7")} className="grid h-9 w-9 place-items-center rounded-full border border-border transition-colors hover:border-brand hover:text-brand"><ChevronLeft className="h-4 w-4" /></button>
+              <button type="button" onClick={() => step(1)} aria-label={pageText("field_map_text_8")} className="grid h-9 w-9 place-items-center rounded-full border border-border transition-colors hover:border-brand hover:text-brand"><ChevronRight className="h-4 w-4" /></button>
               <span className="ml-2 font-mono text-[11px] uppercase tracking-[0.18em] text-foreground/40">{idx + 1} / {pins.length}</span>
             </div>
           </div>
@@ -239,19 +242,16 @@ export function ExpeditionMap() {
 
           {/* live coordinate readout */}
           <div className="pointer-events-none absolute left-3 top-3 z-[500] rounded bg-background/75 px-2 py-1 font-mono text-[10px] uppercase tracking-widest text-foreground/60 backdrop-blur">
-            {active.lat.toFixed(3)}° N · {active.lng.toFixed(3)}° E
-          </div>
+            {active.lat.toFixed(3)}{pageText("field_map_text_9")}{active.lng.toFixed(3)}{pageText("field_map_text_10")}</div>
 
           {/* compass */}
           <div className="pointer-events-none absolute right-3 top-3 z-[500] inline-flex items-center gap-1 rounded bg-background/75 px-2 py-1 font-mono text-[10px] uppercase tracking-widest text-foreground/60 backdrop-blur">
             <Compass className="h-3.5 w-3.5" />
-            N
-          </div>
+            {pageText("field_map_text_11")}</div>
 
           {/* sheet label */}
           <div className="pointer-events-none absolute bottom-3 left-3 z-[500] rounded bg-background/75 px-2 py-1 font-mono text-[10px] uppercase tracking-widest text-foreground/60 backdrop-blur">
-            sheet 04 / Dalmatia · 1 : 250 000
-          </div>
+            {pageText("field_map_text_12")}</div>
 
           {/* scale bar */}
           <div className="pointer-events-none absolute bottom-3 right-3 z-[500] flex flex-col items-end gap-1 rounded bg-background/75 px-2 py-1.5 backdrop-blur">
@@ -260,8 +260,7 @@ export function ExpeditionMap() {
               <span className="w-8 border border-foreground/50" />
             </div>
             <span className="font-mono text-[9px] uppercase tracking-widest text-foreground/60">
-              0 — 50 km
-            </span>
+              {pageText("field_map_text_13")}</span>
           </div>
         </div>
       </div>

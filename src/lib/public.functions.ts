@@ -266,25 +266,6 @@ export const listBookableInventoryPublic = createServerFn({ method: "GET" }).han
   };
 });
 
-export const getPageContentPublic = createServerFn({ method: "GET" })
-  .inputValidator((d: { slug: string }) =>
-    z.object({ slug: z.string().min(1).max(80) }).parse(d),
-  )
-  .handler(async ({ data }) => {
-    const { data: row } = await supabaseAdmin
-      .from("pages")
-      .select("title, seo_title, seo_description, og_image_url, content")
-      .eq("slug", data.slug)
-      .maybeSingle();
-    if (!row) return { content: {} as Record<string, string>, seo_title: null, seo_description: null, og_image_url: null };
-    return {
-      content: (row.content as Record<string, string>) ?? {},
-      seo_title: row.seo_title as string | null,
-      seo_description: row.seo_description as string | null,
-      og_image_url: row.og_image_url as string | null,
-    };
-  });
-
 /* ============================================================
  * JOURNAL (Blog/Vlog) — public reads
  * ============================================================ */

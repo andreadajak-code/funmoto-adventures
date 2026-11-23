@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { X, ChevronLeft, ChevronRight, Camera } from "lucide-react";
+import { usePageText } from "@/lib/use-page-content";
 
 export type GalleryImage = { url: string; alt?: string };
 
 export function PhotoGallery({ images, title }: { images: GalleryImage[]; title: string }) {
+  const pageText = usePageText("bike_template");
   const [open, setOpen] = useState<number | null>(null);
 
   const close = useCallback(() => setOpen(null), []);
@@ -39,11 +41,11 @@ export function PhotoGallery({ images, title }: { images: GalleryImage[]; title:
         <div className="flex items-center gap-2 text-brand">
           <Camera className="h-4 w-4" />
           <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
-            {images.length} photos
+            {images.length} {pageText("gallery_count_label")}
           </span>
         </div>
         <h2 className="mt-4 font-display text-4xl font-extrabold leading-tight md:text-5xl">
-          From the <span className="text-brand">field</span>.
+          {pageText("gallery_title_start")} <span className="text-brand">{pageText("gallery_title_accent")}</span>.
         </h2>
         <div className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
           {images.map((img, i) => (

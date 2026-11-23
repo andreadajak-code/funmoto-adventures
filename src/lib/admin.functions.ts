@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import { PAGE_CATALOG } from "./page-catalog";
+import { validateContentField } from "./page-content-validation";
 
 export const getMyRoles = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -579,7 +581,7 @@ const PageSaveSchema = z.object({
   seo_description: z.string().max(400).nullable().optional(),
   og_image_url: z.string().max(2048).nullable().optional(),
   // Freeform content map of string keys → string values
-  content: z.record(z.string().min(1).max(80).regex(/^[a-zA-Z0-9_]+$/), z.string().max(8000)),
+  content: z.record(z.string().min(1).max(80).regex(/^[a-zA-Z0-9_]+$/), z.string().max(200000)),
 });
 
 export const savePageAdmin = createServerFn({ method: "POST" })
@@ -587,6 +589,13 @@ export const savePageAdmin = createServerFn({ method: "POST" })
   .inputValidator((d) => PageSaveSchema.parse(d))
   .handler(async ({ data, context }) => {
     await assertCanEdit(context.supabase, context.userId);
+    const definition = PAGE_CATALOG[data.slug];
+    if (!definition) throw new Error("Unsupported page");
+    for (const field of definition.fields) {
+      const value = data.content[field.key];
+      if (value !== undefined) validateContentField(field, value);
+    }
+    if (JSON.stringify(data.content).length > 1500000) throw new Error("Page content is too large");
     const { error } = await context.supabase
       .from("pages")
       .upsert(

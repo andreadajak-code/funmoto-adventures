@@ -1,14 +1,16 @@
+import { applyPageHead } from "@/lib/page-head";
+import { usePageText } from "@/lib/use-page-content";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { listToursPublic } from "@/lib/public.functions";
 import { resolveAsset } from "@/lib/asset-map";
-import toursHero from "@/assets/mountain.jpg";
+
 import { ArrowRight, MapPin, Clock, Gauge, Route as RouteIcon } from "lucide-react";
 
 export const Route = createFileRoute("/tours/")({
   loader: () => listToursPublic(),
-  head: () => ({
+  head: ({ matches }) => applyPageHead("tours", ({
     meta: [
       { title: "Expeditions — Funmoto ADVentures" },
       { name: "description", content: "Six signature off-road motorcycle expeditions through Croatia: islands, hinterland, the Velebit highlands." },
@@ -19,11 +21,12 @@ export const Route = createFileRoute("/tours/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [{ rel: "canonical", href: "/tours" }],
-  }),
+  }), matches),
   component: ToursPage,
 });
 
 function ToursPage() {
+  const pageText = usePageText("tours");
   const tours = Route.useLoaderData() as Array<{
     slug: string; no: string; title: string; region: string; duration: string;
     distance: string; difficulty: string; surface: string; price: string;
@@ -35,28 +38,26 @@ function ToursPage() {
 
       <section className="relative isolate overflow-hidden border-b border-border bg-foreground pt-32 pb-16 text-background md:pt-40 md:pb-20">
         <img
-          src={toursHero}
-          alt="Two adventure motorcycles overlooking the Dalmatian coast from a limestone plateau"
+          src={pageText("field_directory_image_1")}
+          alt={pageText("field_directory_text_1")}
           className="absolute inset-0 -z-20 h-full w-full object-cover"
         />
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-foreground/92 via-foreground/78 to-foreground/45" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-foreground/70 via-transparent to-transparent" />
         <div className="container-x">
-          <p className="eyebrow text-background">Field directory</p>
+          <p className="eyebrow text-background">{pageText("field_directory_text_2")}</p>
           <h1 className="mt-5 max-w-4xl font-display text-[clamp(2.8rem,8vw,6rem)] font-extrabold leading-[0.95] tracking-tight text-balance">
-            The <span className="text-brand">expeditions.</span>
+            {pageText("field_directory_text_3")}<span className="text-brand">{pageText("field_directory_text_4")}</span>
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-background/80 text-pretty">
-            From a single day above Split to a full week along the Velebit spine. Every route is
-            hand-built, group-small, and runs on weather, experience, and instinct as much as on a schedule.
-          </p>
+            {pageText("field_directory_text_5")}</p>
         </div>
       </section>
 
       <section className="container-x grid gap-6 pt-16 text-base leading-relaxed text-muted-foreground md:grid-cols-3 md:pt-20">
-        <p><strong className="text-foreground">Funmoto ADVentures</strong> tours are designed to show you around Croatia and beyond, relax you in the saddle and keep you going to see more. Tours are sightseeing trips with carefully picked scenic roads and light off-roads, educational, relaxing and adventurous.</p>
-        <p>Our adventurous tours will wake up your curiosity, taste buds and all the senses… Combination of off-road and on-road riding with a goal of leaving an imprint of Croatia in a different way than usual.</p>
-        <p className="font-display text-lg font-semibold text-foreground">Exploring, riding in the unknown, someone to show you around and tell you about – reasons to choose Funmoto ADVentures!</p>
+        <p><strong className="text-foreground">{pageText("tours_text_1")}</strong> {pageText("tours_text_2")}</p>
+        <p>{pageText("tours_text_3")}</p>
+        <p className="font-display text-lg font-semibold text-foreground">{pageText("tours_text_4")}</p>
       </section>
 
       <section className="container-x py-16 md:py-24">
@@ -91,12 +92,11 @@ function ToursPage() {
 
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <span className="text-xs text-muted-foreground">from </span>
+                    <span className="text-xs text-muted-foreground">{pageText("tours_text_5")}</span>
                     <span className="font-display text-xl font-extrabold">{t.price}</span>
                   </div>
                   <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand">
-                    View expedition
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                    {pageText("tours_text_6")}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </span>
                 </div>
               </div>
@@ -108,16 +108,16 @@ function ToursPage() {
       <section className="border-t border-border bg-card">
         <div className="container-x grid gap-6 py-16 md:grid-cols-3 md:py-20">
           {[
-            { label: "Requirements", items: [
-              "Only persons older than 21 years of age with a driving licence matching the category of the motorcycle can rent a motorcycle and book the tour!",
-              "Mid-level experience of off-road riding is obligatory to have for booking the tour!",
+            { label: pageText("Tours_6647"), items: [
+              pageText("Tours_6672"),
+              pageText("Tours_6833"),
             ] },
-            { label: "Pricing", items: [
-              "Prices of tours are based on guide service plus food and/or accommodation, depending on the type of the tour.",
-              "During the booking process there are options of choosing the motorcycle or marking you will ride your own, choosing the accommodation type and option of renting the riding gear. The final price is shown at the end of the booking process.",
+            { label: pageText("Tours_6972"), items: [
+              pageText("Tours_6992"),
+              pageText("Tours_7119"),
             ] },
-            { label: "Flexibility", items: [
-              "All tours can be adjusted according to weather conditions, rider’s experience and fitness.",
+            { label: pageText("Tours_7412"), items: [
+              pageText("Tours_7436"),
             ] },
           ].map((b) => (
             <div key={b.label} className="rounded-lg border border-border bg-background p-6">

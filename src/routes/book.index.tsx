@@ -1,3 +1,5 @@
+import { applyPageHead } from "@/lib/page-head";
+import { usePageText } from "@/lib/use-page-content";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
@@ -23,13 +25,13 @@ export const Route = createFileRoute("/book/")({
   validateSearch: (s) => search.parse(s),
   loader: () => listBookableInventoryPublic(),
   component: BookPage,
-  head: () => ({
+  head: ({ matches }) => applyPageHead("book", ({
     meta: [
       { title: "Book your ride · Funmoto ADVentures" },
       { name: "description", content: "Reserve a guided tour or rent a bike. Secure your dates with a deposit." },
       { name: "robots", content: "index,follow" },
     ],
-  }),
+  }), matches),
 });
 
 const fmt = (cents: number, ccy = "EUR") =>
@@ -50,6 +52,7 @@ type Quote = {
 };
 
 function BookPage() {
+  const pageText = usePageText("book");
   const inv = Route.useLoaderData() as unknown as Inv;
   const sp = Route.useSearch();
   const navigate = useNavigate();
@@ -143,21 +146,20 @@ function BookPage() {
     <Header />
     <main>
       <div className="max-w-3xl mx-auto px-5 pt-28 pb-16 md:px-6 md:pt-36 md:pb-24">
-        <p className="eyebrow">Enlist</p>
-        <h1 className="mt-4 font-display text-4xl font-extrabold leading-[0.98] md:text-6xl">Book your <span className="text-brand">ride.</span></h1>
+        <p className="eyebrow">{pageText("booking_form_text_1")}</p>
+        <h1 className="mt-4 font-display text-4xl font-extrabold leading-[0.98] md:text-6xl">{pageText("booking_form_text_2")}<span className="text-brand">{pageText("booking_form_text_3")}</span></h1>
         <p className="text-muted-foreground mt-2 max-w-prose">
-          Pick your dates, choose a tour or a bike, and lock it in with a deposit. We'll confirm by email within 24 hours.
-        </p>
+          {pageText("booking_form_text_4")}</p>
 
         <form onSubmit={handleSubmit} className="mt-10 space-y-10">
           {/* Type */}
           <section className="space-y-3">
-            <Label className="text-base">What are you booking?</Label>
+            <Label className="text-base">{pageText("booking_form_text_5")}</Label>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {([
-                ["tour", "Guided tour"],
-                ["rental", "Bike rental"],
-                ["tour_with_rental", "Tour + rental"],
+                ["tour", pageText("Booking_form_5477")],
+                ["rental", pageText("Booking_form_5520")],
+                ["tour_with_rental", pageText("Booking_form_5573")],
               ] as const).map(([val, label]) => (
                 <button
                   type="button"
@@ -176,7 +178,7 @@ function BookPage() {
           {/* Tour */}
           {(type === "tour" || type === "tour_with_rental") && (
             <section className="space-y-3">
-              <Label htmlFor="tour" className="text-base">Tour</Label>
+              <Label htmlFor="tour" className="text-base">{pageText("booking_form_text_6")}</Label>
               <select
                 id="tour"
                 value={tourId}
@@ -185,8 +187,7 @@ function BookPage() {
               >
                 {inv.tours.map((t) => (
                   <option key={t.id} value={t.id}>
-                    {t.title} — {fmt(t.price_cents, t.currency)} / person
-                  </option>
+                    {t.title} — {fmt(t.price_cents, t.currency)} {pageText("booking_form_text_7")}</option>
                 ))}
               </select>
             </section>
@@ -195,15 +196,15 @@ function BookPage() {
           {/* Dates + party */}
           <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <Label htmlFor="start">Start date</Label>
+              <Label htmlFor="start">{pageText("booking_form_text_8")}</Label>
               <Input id="start" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} required />
             </div>
             <div>
-              <Label htmlFor="end">End date</Label>
+              <Label htmlFor="end">{pageText("booking_form_text_9")}</Label>
               <Input id="end" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} required />
             </div>
             <div>
-              <Label htmlFor="party">Riders</Label>
+              <Label htmlFor="party">{pageText("booking_form_text_10")}</Label>
               <Input
                 id="party"
                 type="number"
@@ -218,7 +219,7 @@ function BookPage() {
           {/* Bikes */}
           {(type === "rental" || type === "tour_with_rental") && (
             <section className="space-y-3">
-              <Label className="text-base">Bikes</Label>
+              <Label className="text-base">{pageText("booking_form_text_11")}</Label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {inv.bikes.map((b) => {
                   const units = bikePicks[b.id] ?? 0;
@@ -227,8 +228,7 @@ function BookPage() {
                       <div className="min-w-0">
                         <div className="font-medium truncate">{b.name}</div>
                         <div className="text-sm text-muted-foreground">
-                          {fmt(b.daily_rate_cents, b.currency)} / day · {b.stock} in stock
-                        </div>
+                          {fmt(b.daily_rate_cents, b.currency)} {pageText("booking_form_text_12")}{b.stock} {pageText("booking_form_text_13")}</div>
                       </div>
                       <Input
                         type="number"
@@ -249,11 +249,11 @@ function BookPage() {
 
           {/* Quote */}
           <section className="rounded-2xl border border-border bg-card p-5 md:p-6">
-            <h2 className="mb-3 font-display text-xl font-bold">Your quote</h2>
+            <h2 className="mb-3 font-display text-xl font-bold">{pageText("booking_form_text_14")}</h2>
             {!canQuote && (
-              <p className="text-sm text-muted-foreground">Pick dates and selections to see pricing.</p>
+              <p className="text-sm text-muted-foreground">{pageText("booking_form_text_15")}</p>
             )}
-            {canQuote && isFetching && <p className="text-sm text-muted-foreground">Calculating…</p>}
+            {canQuote && isFetching && <p className="text-sm text-muted-foreground">{pageText("booking_form_text_16")}</p>}
             {quoteErr && (
               <p className="text-sm text-destructive">{(quoteErr as Error).message}</p>
             )}
@@ -266,11 +266,11 @@ function BookPage() {
                   </div>
                 ))}
                 <div className="flex justify-between border-t pt-2 mt-2">
-                  <span>Total</span>
+                  <span>{pageText("booking_form_text_17")}</span>
                   <span className="tabular-nums">{fmt(quote.total_cents, quote.currency)}</span>
                 </div>
                 <div className="flex justify-between font-medium">
-                  <span>Deposit due now</span>
+                  <span>{pageText("booking_form_text_18")}</span>
                   <span className="tabular-nums">{fmt(quote.deposit_cents, quote.currency)}</span>
                 </div>
               </div>
@@ -280,46 +280,46 @@ function BookPage() {
           {/* Customer */}
           <section className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="sm:col-span-2">
-              <Label htmlFor="full_name">Full name</Label>
+              <Label htmlFor="full_name">{pageText("booking_form_text_19")}</Label>
               <Input id="full_name" required value={customer.full_name} onChange={(e) => setCustomer({ ...customer, full_name: e.target.value })} />
             </div>
             <div>
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">{pageText("booking_form_text_20")}</Label>
               <Input id="email" type="email" required value={customer.email} onChange={(e) => setCustomer({ ...customer, email: e.target.value })} />
             </div>
             <div>
-              <Label htmlFor="phone">Phone</Label>
+              <Label htmlFor="phone">{pageText("booking_form_text_21")}</Label>
               <Input id="phone" value={customer.phone} onChange={(e) => setCustomer({ ...customer, phone: e.target.value })} />
             </div>
             <div>
-              <Label htmlFor="country">Country</Label>
+              <Label htmlFor="country">{pageText("booking_form_text_22")}</Label>
               <Input id="country" value={customer.country} onChange={(e) => setCustomer({ ...customer, country: e.target.value })} />
             </div>
             <div>
-              <Label htmlFor="license">License class</Label>
-              <Input id="license" placeholder="A, A2…" value={customer.license_class} onChange={(e) => setCustomer({ ...customer, license_class: e.target.value })} />
+              <Label htmlFor="license">{pageText("booking_form_text_23")}</Label>
+              <Input id="license" placeholder={pageText("booking_form_text_24")} value={customer.license_class} onChange={(e) => setCustomer({ ...customer, license_class: e.target.value })} />
             </div>
             <div className="sm:col-span-2">
-              <Label htmlFor="experience">Riding experience</Label>
-              <Input id="experience" placeholder="e.g. 5 years, off-road comfortable" value={customer.riding_experience} onChange={(e) => setCustomer({ ...customer, riding_experience: e.target.value })} />
+              <Label htmlFor="experience">{pageText("booking_form_text_25")}</Label>
+              <Input id="experience" placeholder={pageText("booking_form_text_26")} value={customer.riding_experience} onChange={(e) => setCustomer({ ...customer, riding_experience: e.target.value })} />
             </div>
             <div>
-              <Label htmlFor="ec_name">Emergency contact</Label>
+              <Label htmlFor="ec_name">{pageText("booking_form_text_27")}</Label>
               <Input id="ec_name" value={customer.emergency_contact_name} onChange={(e) => setCustomer({ ...customer, emergency_contact_name: e.target.value })} />
             </div>
             <div>
-              <Label htmlFor="ec_phone">Emergency phone</Label>
+              <Label htmlFor="ec_phone">{pageText("booking_form_text_28")}</Label>
               <Input id="ec_phone" value={customer.emergency_contact_phone} onChange={(e) => setCustomer({ ...customer, emergency_contact_phone: e.target.value })} />
             </div>
             <div className="sm:col-span-2">
-              <Label htmlFor="notes">Anything we should know?</Label>
+              <Label htmlFor="notes">{pageText("booking_form_text_29")}</Label>
               <Textarea id="notes" rows={3} value={customer.notes} onChange={(e) => setCustomer({ ...customer, notes: e.target.value })} />
             </div>
           </section>
 
           <div className="flex justify-end">
             <Button type="submit" size="lg" disabled={!canQuote || !quote || submitting}>
-              {submitting ? "Reserving…" : quote ? `Pay deposit · ${fmt(quote.deposit_cents, quote.currency)}` : "Continue"}
+              {submitting ? pageText("booking_form_text_30") : quote ? `${pageText("pay_deposit_label")} · ${fmt(quote.deposit_cents, quote.currency)}` : pageText("continue_label")}
             </Button>
           </div>
         </form>

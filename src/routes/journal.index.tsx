@@ -1,3 +1,5 @@
+import { applyPageHead } from "@/lib/page-head";
+import { usePageText } from "@/lib/use-page-content";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useSuspenseQuery, queryOptions } from "@tanstack/react-query";
@@ -9,12 +11,7 @@ import { listJournalPublic } from "@/lib/public.functions";
 const fmtDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", { month: "short", year: "numeric" });
 
-const CATEGORIES = [
-  { key: "all", label: "All" },
-  { key: "ad-ventures-rtw-trips", label: "AD.Ventures RTW Trips" },
-  { key: "blog", label: "Blog" },
-  { key: "vlog", label: "Vlog" },
-];
+
 
 const listQuery = queryOptions({ queryKey: ["journal-list"], queryFn: () => listJournalPublic() });
 
@@ -22,7 +19,7 @@ export const Route = createFileRoute("/journal/")({
   loader: ({ context }) => {
     context.queryClient.ensureQueryData(listQuery);
   },
-  head: () => ({
+  head: ({ matches }) => applyPageHead("journal", ({
     meta: [
       { title: "B/Vlog — Funmoto ADVentures" },
       { name: "description", content: "Travelogues, route reports and stories from Croatia's roads, islands and mountains." },
@@ -31,11 +28,19 @@ export const Route = createFileRoute("/journal/")({
       { property: "og:url", content: "/journal" },
     ],
     links: [{ rel: "canonical", href: "/journal" }],
-  }),
+  }), matches),
   component: Journal,
 });
 
 function Journal() {
+  const pageText = usePageText("journal");
+  const CATEGORIES = [
+  { key: "all", label: pageText("Journal_categories_563") },
+  { key: "ad-ventures-rtw-trips", label: pageText("Journal_categories_613") },
+  { key: "blog", label: pageText("Journal_categories_664") },
+  { key: "vlog", label: pageText("Journal_categories_698") },
+];
+
   const { data } = useSuspenseQuery(listQuery);
   const [active, setActive] = useState("all");
   const counts = data.counts ?? {};
@@ -46,13 +51,12 @@ function Journal() {
       <Header />
       <section className="border-b border-border bg-card pt-32 pb-16 md:pt-40 md:pb-20">
         <div className="container-x">
-          <p className="eyebrow">Blog &amp; Vlog</p>
+          <p className="eyebrow">{pageText("blog_vlog_text_1")}</p>
           <h1 className="mt-5 max-w-4xl font-display text-[clamp(2.8rem,8vw,5.5rem)] font-extrabold leading-[0.95] tracking-tight text-balance">
-            Notes <span className="text-brand">from the road.</span>
+            {pageText("blog_vlog_text_2")}<span className="text-brand">{pageText("blog_vlog_text_3")}</span>
           </h1>
           <p className="mt-6 max-w-2xl text-lg text-muted-foreground">
-            Travelogues, route reports and stories from Croatia's coast, islands and mountains — straight from the saddle.
-          </p>
+            {pageText("blog_vlog_text_4")}</p>
         </div>
       </section>
 
@@ -77,7 +81,7 @@ function Journal() {
           {/* Desktop sidebar */}
           <aside className="hidden lg:block">
             <div className="sticky top-28 overflow-hidden rounded-2xl border border-border bg-card">
-              <div className="bg-foreground px-5 py-4 font-display text-lg font-bold text-background">Categories</div>
+              <div className="bg-foreground px-5 py-4 font-display text-lg font-bold text-background">{pageText("latest_text_1")}</div>
               <ul>
                 {CATEGORIES.map((c) => {
                   const isActive = active === c.key;
@@ -107,7 +111,7 @@ function Journal() {
           {/* Posts */}
           <div>
             {filtered.length === 0 ? (
-              <p className="text-muted-foreground">No posts in this category yet.</p>
+              <p className="text-muted-foreground">{pageText("latest_text_2")}</p>
             ) : (
               <>
                 {featured && (
@@ -125,14 +129,13 @@ function Journal() {
                       <span className="absolute right-4 top-4 chip chip-glass uppercase tracking-wide">{featured.categoryLabel}</span>
                     </div>
                     <div className="flex flex-1 flex-col justify-center p-7 md:p-10">
-                      <span className="eyebrow text-brand">Latest</span>
+                      <span className="eyebrow text-brand">{pageText("latest_text_3")}</span>
                       <h2 className="mt-3 font-display text-2xl font-bold leading-tight transition-colors group-hover:text-brand md:text-4xl">
                         {featured.title}
                       </h2>
                       <p className="mt-4 text-muted-foreground line-clamp-4">{featured.excerpt}</p>
                       <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-brand">
-                        Read the story
-                        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                        {pageText("latest_text_4")}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                       </span>
                     </div>
                   </Link>
@@ -155,8 +158,7 @@ function Journal() {
                         </h2>
                         <p className="mt-3 flex-1 text-muted-foreground line-clamp-3">{p.excerpt}</p>
                         <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand">
-                          Read the story
-                          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                          {pageText("latest_text_5")}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                         </span>
                       </div>
                     </Link>

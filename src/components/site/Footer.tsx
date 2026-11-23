@@ -1,10 +1,12 @@
+import { usePageText } from "@/lib/use-page-content";
 import { Link } from "@tanstack/react-router";
-import logoAsset from "@/assets/funmoto-logo.png.asset.json";
+
 import { Mail, MapPin, Phone, Instagram, Youtube, Facebook, ArrowUpRight } from "lucide-react";
 import { useSiteSettings } from "@/lib/use-site-settings";
 import { phoneUrl, whatsappUrl } from "@/lib/site-settings";
 
 export function Footer() {
+  const pageText = usePageText("shared");
   const settings = useSiteSettings();
   const year = new Date().getFullYear();
   return (
@@ -14,12 +16,11 @@ export function Footer() {
       <div className="container-x relative grid gap-12 py-16 md:grid-cols-12 md:py-20">
         {/* Brand + closing line */}
         <div className="md:col-span-5">
-          <Link to="/" aria-label="Funmoto Adventures — home" className="inline-flex">
-            <img src={logoAsset.url} alt="Funmoto Adventures" className="h-10 w-auto brightness-0 invert" loading="lazy" />
+          <Link to="/" aria-label={pageText("footer_text_1")} className="inline-flex">
+            <img src={pageText("footer_image_1")} alt={pageText("footer_text_2")} className="h-10 w-auto brightness-0 invert" loading="lazy" />
           </Link>
           <h3 className="mt-6 max-w-sm font-display text-3xl font-extrabold leading-tight md:text-4xl">
-            The road is <span className="text-brand">there.</span> We know the offroads. Come find them with us.
-          </h3>
+            {pageText("footer_text_3")}<span className="text-brand">{pageText("footer_text_4")}</span> {pageText("footer_text_5")}</h3>
           <a
             href={`mailto:${settings.contact_email}`}
             className="mt-7 inline-flex items-center gap-2 rounded-lg border border-white/20 px-4 py-3 text-sm font-medium transition-colors hover:border-brand hover:text-brand"
@@ -31,34 +32,34 @@ export function Footer() {
 
         {/* Base */}
         <div className="md:col-span-3">
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-brand">Base camp</p>
+          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-brand">{pageText("footer_text_6")}</p>
           <ul className="mt-4 space-y-3 text-sm text-bone/75">
             <li className="flex gap-2.5">
               <MapPin className="mt-0.5 h-4 w-4 flex-none text-bone/50" />
-              <span>{settings.address}<br />21000 {settings.city}, {settings.country}</span>
+              <span>{settings.address}<br />{pageText("footer_text_7")}{settings.city}, {settings.country}</span>
             </li>
             <li className="flex gap-2.5">
               <Phone className="mt-0.5 h-4 w-4 flex-none text-bone/50" />
-              <span><a href={phoneUrl(settings.contact_phone)} className="hover:text-brand">{settings.contact_phone}</a> · <a href={whatsappUrl(settings.contact_whatsapp)} className="hover:text-brand">WhatsApp</a></span>
+              <span><a href={phoneUrl(settings.contact_phone)} className="hover:text-brand">{settings.contact_phone}</a> · <a href={whatsappUrl(settings.contact_whatsapp)} className="hover:text-brand">{pageText("footer_text_8")}</a></span>
             </li>
             <li className="flex gap-2.5">
               <MapPin className="mt-0.5 h-4 w-4 flex-none text-bone/50" />
-              <span className="font-mono text-xs">N 43°30′ · E 16°26′</span>
+              <span className="font-mono text-xs">{pageText("footer_text_9")}</span>
             </li>
           </ul>
         </div>
 
         {/* Explore */}
         <div className="md:col-span-2">
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-brand">Explore</p>
+          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-brand">{pageText("footer_text_10")}</p>
           <ul className="mt-4 space-y-2.5 text-sm">
             {[
-              ["/tours", "Expeditions"],
-              ["/rent", "Garage"],
-              ["/about", "The Crew"],
-              ["/journal", "Journal"],
-              ["/faq", "FAQ"],
-              ["/contact", "Contact"],
+              ["/tours", pageText("Footer_2882")],
+              ["/rent", pageText("Footer_2922")],
+              ["/about", pageText("Footer_2958")],
+              ["/journal", pageText("Footer_2998")],
+              ["/faq", pageText("Footer_3033")],
+              ["/contact", pageText("Footer_3068")],
             ].map(([to, label]) => (
               <li key={to}>
                 <Link to={to} className="text-bone/75 transition-colors hover:text-brand">
@@ -71,12 +72,12 @@ export function Footer() {
 
         {/* Follow */}
         <div className="md:col-span-2">
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-brand">Follow</p>
+          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-brand">{pageText("footer_text_11")}</p>
           <ul className="mt-4 space-y-2.5 text-sm">
             {[
-              [Instagram, "Instagram", settings.instagram_url],
-              [Youtube, "YouTube", settings.youtube_url],
-              [Facebook, "Facebook", settings.facebook_url],
+              [Instagram, pageText("Footer_3606"), settings.instagram_url],
+              [Youtube, pageText("Footer_3668"), settings.youtube_url],
+              [Facebook, pageText("Footer_3727"), settings.facebook_url],
             ].map(([Icon, label, href]) => {
               const I = Icon as typeof Instagram;
               return (
@@ -98,8 +99,8 @@ export function Footer() {
 
       <div className="relative border-t border-white/10 py-6 text-xs text-bone/50">
         <div className="container-x flex flex-wrap justify-between gap-4">
-          <span>© {year} {settings.brand_name} · Made of dust &amp; gas.</span>
-          <span className="font-mono">EST. 2023 · SPLIT — DALMATIA</span>
+          <span>© {year} {settings.brand_name} {pageText("footer_text_12")}</span>
+          <span className="font-mono">{pageText("footer_text_13")}</span>
         </div>
       </div>
     </footer>

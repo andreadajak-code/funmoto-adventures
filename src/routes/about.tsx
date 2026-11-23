@@ -1,17 +1,16 @@
+import { applyPageHead } from "@/lib/page-head";
+import { usePageText } from "@/lib/use-page-content";
 import { createFileRoute } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
-import { getPageContentPublic } from "@/lib/public.functions";
-import { PAGE_DEFAULTS } from "@/lib/page-defaults";
 import { Quote, Youtube } from "lucide-react";
-import andrea from "@/assets/andrea.jpg";
-import duje from "@/assets/about-duje.jpg";
-import sunset from "@/assets/about-sunset.jpg";
-import heroImg from "@/assets/hero-rider.jpg";
+
+
+
+
 
 export const Route = createFileRoute("/about")({
-  loader: () => getPageContentPublic({ data: { slug: "about" } }),
-  head: () => ({
+  head: ({ matches }) => applyPageHead("about", ({
     meta: [
       { title: "Your Guides — Funmoto ADVentures" },
       { name: "description", content: "Who is your Funmoto guide? Meet Andrea Dajak, Duje Laštre and Nada Dajak — the people behind Funmoto ADVentures in Split, Croatia." },
@@ -22,62 +21,62 @@ export const Route = createFileRoute("/about")({
       { property: "og:url", content: "/about" },
     ],
     links: [{ rel: "canonical", href: "/about" }],
-  }),
+  }), matches),
   component: About,
 });
 
 type Guide = { role: string; name: string; tagline?: string; img?: string; alt?: string; bio: string[]; youtube?: string };
 
-const GUIDES: Guide[] = [
+
+
+function About() {
+  const pageText = usePageText("about");
+  const GUIDES: Guide[] = [
   {
-    role: "Your guide",
-    name: "Andrea Dajak",
-    img: andrea,
-    alt: "Andrea Dajak, Funmoto guide",
+    role: pageText("Crew_profiles_1334"),
+    name: pageText("Crew_profiles_1358"),
+    img: pageText("Crew_profiles_image_1374"),
+    alt: pageText("Crew_profiles_1400"),
     bio: [
-      "The starter of Funmoto ADVentures motorcycle tours and rental. The mother of rovers. The idea and the energy of Funmoto rides.",
-      "Adventure seeker and venturess. Long life motorcycle rider and an off-road enthusiast. Life lover and knowledge messenger.",
-      "Ideas of taking people around on motorcycles showing the highlights and highgrounds of Croatia came as sparkles while riding around and exploring on her motorcycle. A passion, a hobby, now turned into a mission to share some good time on two wheels.",
-      "With a lot of dust behind her rear tyre, her riding portfolio comprises several rallies, motorcycle trips over the Balkans, South America and Western Africa and organizations of Petrolettes rally – women’s ride across Croatia.",
+      pageText("Crew_profiles_1442"),
+      pageText("Crew_profiles_1578"),
+      pageText("Crew_profiles_1710"),
+      pageText("Crew_profiles_1969"),
     ],
   },
   {
-    role: "Assistant guide",
-    name: "Duje Laštre",
-    tagline: "Mr. Know-It-All",
-    img: duje,
-    alt: "Duje Laštre, Funmoto assistant guide",
+    role: pageText("Crew_profiles_2231"),
+    name: pageText("Crew_profiles_2260"),
+    tagline: pageText("Crew_profiles_2288"),
+    img: pageText("Crew_profiles_image_2307"),
+    alt: pageText("Crew_profiles_2331"),
     bio: [
-      "A true sprited local of Split with 400 000 kms and plus in his back and a few broken bones and motorcycles in his portfolio.",
-      "There is no issue he won’t an opinion about or a question he won’t have an answer to. Just test him! Packed with so much knowledge and experience on road, finally he fell in love with the offroad and that’s when things were clear – we got an off-road addict!",
-      "He is wired up and a true adrenaline junkie so be ready to have some awesome time!",
-      "He is also known as ST MOTO and runs his YouTube canal with motorcycle reviews and tips so check his work:",
+      pageText("Crew_profiles_2382"),
+      pageText("Crew_profiles_2516"),
+      pageText("Crew_profiles_2784"),
+      pageText("Crew_profiles_2876"),
     ],
-    youtube: "https://www.youtube.com/channel/UCwUT9MfaBYB4E4zQdhHK-oQ",
+    youtube: pageText("Crew_profiles_3012"),
   },
   {
-    role: "Renting process guide",
-    name: "Nada Dajak",
+    role: pageText("Crew_profiles_3091"),
+    name: pageText("Crew_profiles_3126"),
     bio: [
-      "Nada is your renting process guide. For now. In the future we have plans for her being our tour guide but she doesn’t know it yet!",
-      "She is the keykeeper, the rider of all on two wheels, the coolest mom ever!",
-      "She knows her ways… As all of us here!",
+      pageText("Crew_profiles_3151"),
+      pageText("Crew_profiles_3291"),
+      pageText("Crew_profiles_3376"),
     ],
   },
 ];
 
-function About() {
-  const { content } = Route.useLoaderData() as { content: Record<string, string> };
-  const D = PAGE_DEFAULTS.about;
-  const c = (k: string) => content[k] || D[k] || "";
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Header />
 
       <section className="relative isolate overflow-hidden border-b border-border bg-foreground pt-32 pb-16 md:pt-40 md:pb-20">
         <img
-          src={heroImg}
-          alt="rider on a dualsport motorcycle on a Croatian gravel road"
+          src={pageText("hero_image_1")}
+          alt={pageText("hero_text_1")}
           loading="eager"
           className="absolute inset-0 -z-20 h-full w-full object-cover"
         />
@@ -85,13 +84,13 @@ function About() {
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-foreground/70 via-transparent to-transparent" />
         <div className="container-x grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <p className="eyebrow">{c("hero_eyebrow")}</p>
+            <p className="eyebrow">{pageText("hero_eyebrow")}</p>
             <h1 className="mt-5 font-display text-[clamp(2.6rem,7vw,5.5rem)] font-extrabold leading-[0.95] tracking-tight text-balance text-background">
-              Who is your <span className="text-brand">Funmoto guide?</span>
+              {pageText("hero_text_2")}<span className="text-brand">{pageText("hero_text_3")}</span>
             </h1>
           </div>
           <p className="max-w-md text-lg leading-relaxed text-background/80 lg:col-span-5 lg:mt-auto">
-            {c("hero_intro")}
+            {pageText("hero_intro")}
           </p>
         </div>
       </section>
@@ -100,19 +99,19 @@ function About() {
         <div className="mx-auto max-w-3xl">
           <Quote className="h-10 w-10 text-brand" />
           <div className="mt-6 space-y-6 font-serif text-xl italic leading-relaxed text-foreground/90 md:text-2xl">
-            {c("founder_story").split(/\n{2,}/).map((p, i) => (
+            {pageText("founder_story").split(/\n{2,}/).map((p, i) => (
               <p key={i}>{p}</p>
             ))}
           </div>
-          <p className="mt-6 font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">— Andrea Dajak</p>
+          <p className="mt-6 font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">{pageText("page_copy_text_1")}</p>
         </div>
       </section>
 
       <section className="border-t border-border bg-card py-16 md:py-24">
         <div className="container-x">
-          <p className="eyebrow">The crew</p>
+          <p className="eyebrow">{pageText("the_crew_text_1")}</p>
           <h2 className="mt-4 font-display text-4xl font-extrabold leading-tight md:text-6xl">
-            Your <span className="text-brand">guides</span>
+            {pageText("the_crew_text_2")}<span className="text-brand">{pageText("the_crew_text_3")}</span>
           </h2>
           <div className="mt-12 space-y-16 md:space-y-24">
             {GUIDES.map((g, i) => (
@@ -131,8 +130,7 @@ function About() {
                   </div>
                   {g.youtube && (
                     <a href={g.youtube} target="_blank" rel="noreferrer" className="btn btn-primary mt-6">
-                      <Youtube /> Youtube
-                    </a>
+                      <Youtube /> {pageText("the_crew_text_4")}</a>
                   )}
                 </div>
               </article>
@@ -142,7 +140,7 @@ function About() {
       </section>
 
       <section className="relative">
-        <img src={sunset} alt="woman on a dualsport motorcycle at sunset" loading="lazy" className="h-[50vh] min-h-[320px] w-full object-cover cinematic-img" />
+        <img src={pageText("page_copy_image_1")} alt={pageText("page_copy_text_2")} loading="lazy" className="h-[50vh] min-h-[320px] w-full object-cover cinematic-img" />
       </section>
 
       <Footer />

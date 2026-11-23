@@ -1,3 +1,5 @@
+import { applyPageHead } from "@/lib/page-head";
+import { usePageText } from "@/lib/use-page-content";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery, queryOptions } from "@tanstack/react-query";
 import { Header } from "@/components/site/Header";
@@ -20,11 +22,11 @@ export const Route = createFileRoute("/journal/$slug")({
     context.queryClient.ensureQueryData(listQuery);
     return { post };
   },
-  head: ({ loaderData }) => {
+  head: ({ loaderData , matches }) => {
     const p = loaderData?.post;
     if (!p) return {};
     const desc = (p.seoDescription ?? p.excerpt ?? "").slice(0, 155);
-    return {
+    return applyPageHead("journal_template", {
       meta: [
         { title: p.seoTitle ?? `${p.title} — Funmoto ADVentures` },
         { name: "description", content: desc },
@@ -36,7 +38,7 @@ export const Route = createFileRoute("/journal/$slug")({
         { name: "twitter:image", content: p.ogImage ?? p.cover },
       ],
       links: [{ rel: "canonical", href: `/journal/${p.slug}` }],
-    };
+    }, matches);
   },
   component: Post,
   notFoundComponent: NotFound,
@@ -47,6 +49,7 @@ const fmtDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
 function Post() {
+  const pageText = usePageText("journal_template");
   const { slug } = Route.useParams();
   const { data: post } = useSuspenseQuery(postQuery(slug));
   const { data: list } = useSuspenseQuery(listQuery);
@@ -83,8 +86,7 @@ function Post() {
             className="mb-8 inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground transition-colors hover:text-brand"
           >
             <ArrowLeft className="h-4 w-4" />
-            All stories
-          </Link>
+            {pageText("article_navigation_text_1")}</Link>
           {post.chapters.map((c, i) => (
             <ChapterContent key={i} chapter={c} />
           ))}
@@ -95,7 +97,7 @@ function Post() {
       {more.length > 0 && (
         <section className="border-t border-border bg-card py-16">
           <div className="container-x">
-            <h2 className="font-display text-2xl font-bold tracking-tight md:text-3xl">More from the road</h2>
+            <h2 className="font-display text-2xl font-bold tracking-tight md:text-3xl">{pageText("article_navigation_text_2")}</h2>
             <div className="mt-8 grid gap-6 md:grid-cols-3">
               {more.map((p) => (
                 <Link to="/journal/$slug" params={{ slug: p.slug }} key={p.slug} className="group card-surface">
@@ -120,13 +122,14 @@ function Post() {
 }
 
 function NotFound() {
+  const pageText = usePageText("journal_template");
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Header />
       <section className="container-x flex min-h-[60vh] flex-col items-center justify-center text-center">
-        <p className="eyebrow">404</p>
-        <h1 className="mt-4 font-display text-4xl font-bold">Story not found</h1>
-        <Link to="/journal" className="btn btn-primary mt-8">Back to B/Vlog</Link>
+        <p className="eyebrow">{pageText("404_text_1")}</p>
+        <h1 className="mt-4 font-display text-4xl font-bold">{pageText("404_text_2")}</h1>
+        <Link to="/journal" className="btn btn-primary mt-8">{pageText("404_text_3")}</Link>
       </section>
       <Footer />
     </div>

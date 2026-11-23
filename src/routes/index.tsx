@@ -1,3 +1,6 @@
+import { applyPageHead } from "@/lib/page-head";
+import { youtubeEmbedUrl } from "@/lib/page-content-validation";
+import { usePageText } from "@/lib/use-page-content";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
@@ -5,9 +8,8 @@ import { ExpeditionMap } from "@/components/site/ExpeditionMap";
 import { MovingPhotoGallery } from "@/components/site/MovingPhotoGallery";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogTrigger, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { listToursPublic, getPageContentPublic } from "@/lib/public.functions";
+import { listToursPublic } from "@/lib/public.functions";
 import { resolveAsset } from "@/lib/asset-map";
-import { PAGE_DEFAULTS } from "@/lib/page-defaults";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -20,17 +22,13 @@ import {
   ChevronDown,
   Play,
 } from "lucide-react";
-import heroImg from "@/assets/hero-rider.jpg";
+
 
 export const Route = createFileRoute("/")({
   loader: async () => {
-    const [tours, page] = await Promise.all([
-      listToursPublic(),
-      getPageContentPublic({ data: { slug: "home" } }),
-    ]);
-    return { tours, content: page.content };
+    return { tours: await listToursPublic() };
   },
-  head: () => ({
+  head: ({ matches }) => applyPageHead("home", ({
     meta: [
       { title: "Funmoto ADVentures — Croatia beyond the asphalt" },
       { name: "description", content: "Off-road motorcycle expeditions through Croatia's islands, mountains and forgotten roads. Guided from Split." },
@@ -65,7 +63,7 @@ export const Route = createFileRoute("/")({
         }),
       },
     ],
-  }),
+  }), matches),
   component: Index,
 });
 
@@ -74,46 +72,44 @@ type TourCard = {
   duration: string; difficulty?: string; distance?: string; price: string; image: string;
 };
 
-const D = PAGE_DEFAULTS.home;
-const c = (content: Record<string, string>, k: string) => content[k] || D[k] || "";
 const stripArrow = (s: string) => s.replace(/\s*[→›»]+\s*$/u, "").trim();
 
 function Index() {
-  const { tours, content } = Route.useLoaderData() as {
+  const { tours } = Route.useLoaderData() as {
     tours: TourCard[];
-    content: Record<string, string>;
   };
   return (
     <div className="min-h-screen overflow-x-hidden bg-background text-foreground">
       <Header overlay />
-      <Hero content={content} />
+      <Hero />
       <Marquee />
       <section className="container-x py-20 md:py-28">
         <ExpeditionMap />
       </section>
-      <UpcomingExpeditions content={content} />
-      <SignatureTours tours={tours} content={content} />
+      <UpcomingExpeditions />
+      <SignatureTours tours={tours} />
       <AboutIntro />
-      <Feeling content={content} />
+      <Feeling />
       <Reviews />
-      <CTA content={content} />
+      <CTA />
       <Footer />
     </div>
   );
 }
 
-function Hero({ content }: { content: Record<string, string> }) {
+function Hero() {
+  const pageText = usePageText("home");
   const stats = [
-    { icon: Compass, label: "Another way to discover Croatia", description: "Guided sightseeing adventure tours. On-road and off-road. Beginner, mid-level and advanced off-road experience." },
-    { icon: Users, label: "Adventure motorcycles for rent", description: "The motorcycle base in Croatia to rent dual-sport and adventure motorcycles." },
-    { icon: Mountain, label: "Tailor-made and self-guided tours", description: "Want to venture but not sure where to go? Riding your own motorcycle? We'll tailor the route for you!" },
-    { icon: CalendarDays, label: "Beginner off-road training course", description: "private and semi-private training course through one day or multi days riding experience" },
+    { icon: Compass, label: pageText("Hero_3370"), description: pageText("Hero_3418") },
+    { icon: Users, label: pageText("Hero_3561"), description: pageText("Hero_3608") },
+    { icon: Mountain, label: pageText("Hero_3719"), description: pageText("Hero_3769") },
+    { icon: CalendarDays, label: pageText("Hero_3909"), description: pageText("Hero_3959") },
   ];
   return (
     <section className="relative flex min-h-[100svh] flex-col overflow-hidden">
       <img
-        src={heroImg}
-        alt="Adventure motorcycle on a Croatian mountain dirt road"
+        src={pageText("hero_image_1")}
+        alt={pageText("hero_text_1")}
         width={1920}
         height={1080}
         className="absolute inset-0 h-full w-full object-cover cinematic-img"
@@ -124,21 +120,21 @@ function Hero({ content }: { content: Record<string, string> }) {
       <div className="container-x relative z-10 flex flex-1 flex-col pt-28">
         <div className="grid flex-1 grid-cols-[minmax(0,1fr)_auto] content-center gap-x-5 pb-10 sm:gap-x-8 lg:gap-x-12">
           <div className="contents">
-          <p className="eyebrow col-span-2 min-w-0 text-white/80">{c(content, "hero_kicker")}</p>
+          <p className="eyebrow col-span-2 min-w-0 text-white/80">{pageText("hero_kicker")}</p>
           <h1 className="col-start-1 row-start-2 mt-5 min-w-0 max-w-4xl font-display text-[clamp(2.8rem,8vw,6.5rem)] font-extrabold leading-[0.95] tracking-tight text-white text-balance">
-            {c(content, "hero_title_top")}{" "}
-            <span className="text-brand">{c(content, "hero_title_bottom")}</span>
+            {pageText("hero_title_top")}{" "}
+            <span className="text-brand">{pageText("hero_title_bottom")}</span>
           </h1>
           <p className="col-span-2 mt-7 max-w-xl text-lg leading-relaxed text-white/85 text-pretty lg:col-span-1">
-            {c(content, "hero_intro")}
+            {pageText("hero_intro")}
           </p>
           <div className="col-span-2 mt-9 flex flex-wrap items-center gap-4 lg:col-span-1 lg:col-start-1">
             <Link to="/tours" className="btn btn-primary btn-lg">
-              {stripArrow(c(content, "hero_cta_primary"))}
+              {stripArrow(pageText("hero_cta_primary"))}
               <ArrowRight />
             </Link>
             <Link to="/about" className="btn btn-ghost-light btn-lg">
-              {stripArrow(c(content, "hero_cta_secondary"))}
+              {stripArrow(pageText("hero_cta_secondary"))}
               <ArrowUpRight />
             </Link>
           </div>
@@ -147,18 +143,18 @@ function Hero({ content }: { content: Record<string, string> }) {
             <DialogTrigger asChild>
               <Button
                 size="icon"
-                aria-label="Play Funmoto video"
-                title="Play Funmoto video"
+                aria-label={pageText("hero_text_2")}
+                title={pageText("hero_text_3")}
                 className="hero-play-button relative col-start-2 row-start-2 mt-5 h-16 w-16 shrink-0 self-center justify-self-end border-2 border-bone/80 bg-brand text-primary-foreground shadow-hero-play transition-transform hover:scale-105 hover:bg-brand-dark sm:h-20 sm:w-20 lg:h-28 lg:w-28 [&_svg]:size-8 lg:[&_svg]:size-10 motion-reduce:transform-none"
               >
                 <Play className="fill-current" />
               </Button>
             </DialogTrigger>
             <DialogContent className="w-[calc(100%-2rem)] max-w-5xl gap-0 overflow-hidden border-border bg-charcoal p-0 pt-12 text-bone [&>button]:text-bone" aria-describedby={undefined}>
-              <DialogTitle className="sr-only">Funmoto ADVentures video</DialogTitle>
+              <DialogTitle className="sr-only">{pageText("hero_text_4")}</DialogTitle>
               <iframe
-                src="https://www.youtube-nocookie.com/embed/Jko8DeMH1Ws?autoplay=1&controls=0&rel=0&playsinline=1"
-                title="Funmoto ADVentures video"
+                src={youtubeEmbedUrl(pageText("hero_link_1"))}
+                title={pageText("hero_text_5")}
                 allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
                 allowFullScreen
                 referrerPolicy="strict-origin-when-cross-origin"
@@ -181,7 +177,7 @@ function Hero({ content }: { content: Record<string, string> }) {
       </div>
 
       <div className="relative z-10 hidden shrink-0 flex-col items-center gap-1 px-5 pb-4 text-center text-bone/60 sm:flex">
-        <span className="max-w-full font-mono text-[10px] uppercase tracking-[0.3em]">{stripArrow(c(content, "hero_scroll"))}</span>
+        <span className="max-w-full font-mono text-[10px] uppercase tracking-[0.3em]">{stripArrow(pageText("hero_scroll"))}</span>
         <ChevronDown className="h-4 w-4 shrink-0 animate-bounce motion-reduce:animate-none" />
       </div>
     </section>
@@ -189,7 +185,8 @@ function Hero({ content }: { content: Record<string, string> }) {
 }
 
 function Marquee() {
-  const words = ["dust", "ferry crossings", "limestone", "old bunkers", "olive groves", "switchbacks", "salt", "diesel", "wine", "gravel", "offroad training", "beginner tours", "medium level offroading", "gear rental", "scenic roads", "seaside rides", "camping", "sightseeing rides", "viewpoints", "campfires", "military bunkers", "swimming", "islands", "mountains", "rocky terrains", "local gastronomy"];
+  const pageText = usePageText("home");
+  const words = [pageText("Moving_text_8404"), pageText("Moving_text_8411"), pageText("Moving_text_8430"), pageText("Moving_text_8443"), pageText("Moving_text_8458"), pageText("Moving_text_8474"), pageText("Moving_text_8489"), pageText("Moving_text_8497"), pageText("Moving_text_8507"), pageText("Moving_text_8515"), pageText("Moving_text_8525"), pageText("Moving_text_8545"), pageText("Moving_text_8563"), pageText("Moving_text_8590"), pageText("Moving_text_8605"), pageText("Moving_text_8621"), pageText("Moving_text_8638"), pageText("Moving_text_8649"), pageText("Moving_text_8670"), pageText("Moving_text_8684"), pageText("Moving_text_8697"), pageText("Moving_text_8717"), pageText("Moving_text_8729"), pageText("Moving_text_8740"), pageText("Moving_text_8753"), pageText("Moving_text_8771")];
   return (
     <div className="relative overflow-hidden border-y border-white/10 bg-charcoal py-5 text-bone">
       <div className="flex w-max animate-[marquee_65s_linear_infinite] gap-10 whitespace-nowrap font-display text-2xl font-bold uppercase md:text-3xl motion-reduce:animate-none">
@@ -205,14 +202,15 @@ function Marquee() {
   );
 }
 
-function UpcomingExpeditions({ content }: { content: Record<string, string> }) {
+function UpcomingExpeditions() {
+  const pageText = usePageText("home");
   return (
     <section className="border-y border-border bg-card py-16 md:py-20">
       <div className="container-x">
-        <p className="eyebrow">03 · Coming next</p>
-        <h2 className="mt-4 font-display text-3xl font-extrabold leading-tight sm:text-4xl md:text-5xl">{c(content, "upcoming_title")}</h2>
+        <p className="eyebrow">{pageText("03_coming_next_text_1")}</p>
+        <h2 className="mt-4 font-display text-3xl font-extrabold leading-tight sm:text-4xl md:text-5xl">{pageText("upcoming_title")}</h2>
         <ul className="mt-8 divide-y divide-border border-y border-border">
-          {[c(content, "upcoming_tour_1"), c(content, "upcoming_tour_2")].map((title, i) => (
+          {[pageText("upcoming_tour_1"), pageText("upcoming_tour_2")].map((title, i) => (
             <li key={title} className="flex items-start gap-4 py-6 md:gap-6">
               <span className="pt-1 font-mono text-xs text-brand">{String(i + 1).padStart(2, "0")}</span>
               <h3 className="font-display text-xl font-bold leading-snug md:text-2xl">{title}</h3>
@@ -224,25 +222,26 @@ function UpcomingExpeditions({ content }: { content: Record<string, string> }) {
   );
 }
 
-function SignatureTours({ tours, content }: { tours: TourCard[]; content: Record<string, string> }) {
+function SignatureTours({ tours }: { tours: TourCard[] }) {
+  const pageText = usePageText("home");
   return (
     <section className="bg-background py-24 md:py-32">
       <div className="container-x">
         <div className="mb-14 flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-2xl">
-            <p className="eyebrow">{c(content, "signature_eyebrow")}</p>
+            <p className="eyebrow">{pageText("signature_eyebrow")}</p>
             <h2 className="mt-5 font-display text-5xl font-extrabold leading-[0.98] md:text-6xl">
-              {c(content, "signature_title_top")}{" "}
-              <span className="text-brand">{c(content, "signature_title_mid")}</span>{" "}
-              {c(content, "signature_title_end")}
+              {pageText("signature_title_top")}{" "}
+              <span className="text-brand">{pageText("signature_title_mid")}</span>{" "}
+              {pageText("signature_title_end")}
             </h2>
             <p className="mt-6 text-base leading-relaxed text-muted-foreground">
-              <span className="font-semibold">{c(content, "manifesto_title_bottom")}</span>{" "}
-              {c(content, "manifesto_body")}
+              <span className="font-semibold">{pageText("manifesto_title_bottom")}</span>{" "}
+              {pageText("manifesto_body")}
             </p>
           </div>
           <Link to="/tours" className="btn btn-outline">
-            {stripArrow(c(content, "signature_cta"))}
+            {stripArrow(pageText("signature_cta"))}
             <ArrowRight />
           </Link>
         </div>
@@ -271,12 +270,11 @@ function SignatureTours({ tours, content }: { tours: TourCard[]; content: Record
                 <p className="mt-2 line-clamp-2 text-sm italic text-muted-foreground">"{t.tagline}"</p>
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
                   <div>
-                    <span className="text-xs text-muted-foreground">from </span>
+                    <span className="text-xs text-muted-foreground">{pageText("expeditions_text_1")}</span>
                     <span className="font-display text-xl font-extrabold text-foreground">{t.price}</span>
                   </div>
                   <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand">
-                    View expedition
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                    {pageText("expeditions_text_2")}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </span>
                 </div>
               </div>
@@ -288,19 +286,20 @@ function SignatureTours({ tours, content }: { tours: TourCard[]; content: Record
   );
 }
 
-function Feeling({ content }: { content: Record<string, string> }) {
+function Feeling() {
+  const pageText = usePageText("home");
   return (
     <section className="bg-card py-24 md:py-32">
       <div className="container-x">
         <div className="mb-14 grid items-end gap-6 md:grid-cols-12">
           <div className="md:col-span-7">
-            <p className="eyebrow">{c(content, "feeling_eyebrow")}</p>
+            <p className="eyebrow">{pageText("feeling_eyebrow")}</p>
             <h2 className="mt-5 font-display text-5xl font-extrabold leading-[0.98] md:text-6xl">
-              {c(content, "feeling_title_l1")}{" "}
-              <span className="text-brand">{c(content, "feeling_title_l2")}</span>
+              {pageText("feeling_title_l1")}{" "}
+              <span className="text-brand">{pageText("feeling_title_l2")}</span>
             </h2>
           </div>
-          <p className="text-lg text-muted-foreground md:col-span-5">{c(content, "feeling_body")}</p>
+          <p className="text-lg text-muted-foreground md:col-span-5">{pageText("feeling_body")}</p>
         </div>
 
       </div>
@@ -309,23 +308,24 @@ function Feeling({ content }: { content: Record<string, string> }) {
   );
 }
 
-function CTA({ content }: { content: Record<string, string> }) {
+function CTA() {
+  const pageText = usePageText("home");
   return (
     <section className="relative overflow-hidden bg-gradient-to-br from-brand to-brand-dark py-24 text-white md:py-32">
       <div className="absolute inset-0 topo-bg opacity-[0.08]" />
       <div className="container-x relative text-center">
-        <p className="eyebrow eyebrow-plain justify-center !text-white/80">{c(content, "cta_eyebrow")}</p>
+        <p className="eyebrow eyebrow-plain justify-center !text-white/80">{pageText("cta_eyebrow")}</p>
         <h2 className="mx-auto mt-5 max-w-4xl font-display text-[clamp(2.6rem,7vw,5.5rem)] font-extrabold leading-[0.95] text-balance">
-          {c(content, "cta_title_top")}{" "}
-          <span className="text-charcoal">{c(content, "cta_title_bottom")}</span>
+          {pageText("cta_title_top")}{" "}
+          <span className="text-charcoal">{pageText("cta_title_bottom")}</span>
         </h2>
         <div className="mt-10 flex flex-wrap justify-center gap-4">
           <Link to="/tours" className="btn btn-light btn-lg">
-            {stripArrow(c(content, "cta_primary_label"))}
+            {stripArrow(pageText("cta_primary_label"))}
             <ArrowRight />
           </Link>
           <Link to="/contact" className="btn btn-ghost-light btn-lg">
-            {stripArrow(c(content, "cta_secondary_label"))}
+            {stripArrow(pageText("cta_secondary_label"))}
             <ArrowUpRight />
           </Link>
         </div>
@@ -335,36 +335,39 @@ function CTA({ content }: { content: Record<string, string> }) {
 }
 
 function AboutIntro() {
+  const pageText = usePageText("home");
   return (
     <section className="container-x py-20 md:py-28">
       <div className="max-w-3xl">
-        <p className="eyebrow">05 · What we do</p>
+        <p className="eyebrow">{pageText("05_what_we_do_text_1")}</p>
         <h2 className="mt-4 font-display text-4xl font-extrabold leading-[0.98] md:text-5xl">
-          All in one, and the goal is <span className="text-brand">fun.</span>
+          {pageText("05_what_we_do_text_2")}<span className="text-brand">{pageText("05_what_we_do_text_3")}</span>
         </h2>
         <p className="mt-6 text-lg leading-relaxed text-muted-foreground">
-          Funmoto ADVentures is a dualsport and adventure motorcycle rental base in Croatia. On-road and off-road tours starting from Split take you around Croatia, its islands and mountains, as well as the surrounding countries — road twists and dirt trails, heritage sites and natural beauty, local gastronomy and atmosphere.
-        </p>
+          {pageText("05_what_we_do_text_4")}</p>
       </div>
     </section>
   );
 }
 
-const REVIEWS = [
-  ["Elke & Andreas", "Vienna", "Andrea informed us in advance about the course of the tour and responded to our wishes. She also has a great historical knowledge of her country. The motorcycles are in top condition. We took unforgettable impressions from our tour and will definitely be back."],
-  ["Margareta", "", "Andrea is a great tour guide — a cheerful personality while always showing the highest level of professionalism. There are no two same tours with her — always taking you to new locations, making it as diverse as possible."],
-  ["Karla", "", "My first ride with Andrea was 6 months into my motorcycle licence. She gave me the confidence I was missing and the experience of riding different types of roads. Even if you are not an experienced rider, she will give you amazing memories. 10/10"],
-  ["Domina", "", "Amazing tour with a friendly guide. Two days on Vis gave us the opportunity to see places that are usually hard to reach. Bikes are easy to ride even for beginners and fun for experienced riders. 10/10"],
-  ["Branka", "", "Andrea is a unique person, real biker and adventure travel lover. Wherever she takes you, it will be fun and unforgettable. Pleasant, kind and amusing!"],
-];
+
 
 function Reviews() {
+  const pageText = usePageText("home");
+  const REVIEWS = [
+  [pageText("Rider_reviews_16522"), pageText("Rider_reviews_16539"), pageText("Rider_reviews_16549")],
+  [pageText("Rider_reviews_16818"), "", pageText("Rider_reviews_16834")],
+  [pageText("Rider_reviews_17064"), "", pageText("Rider_reviews_17076")],
+  [pageText("Rider_reviews_17331"), "", pageText("Rider_reviews_17344")],
+  [pageText("Rider_reviews_17554"), "", pageText("Rider_reviews_17567")],
+];
+
   return (
     <section className="bg-muted/40 py-20 md:py-28">
       <div className="container-x">
-        <p className="eyebrow">07 · Riders say</p>
+        <p className="eyebrow">{pageText("07_riders_say_text_1")}</p>
         <h2 className="mt-4 font-display text-4xl font-extrabold leading-[0.98] md:text-5xl">
-          Funmoto ADVentures <span className="text-brand">reviews.</span>
+          {pageText("07_riders_say_text_2")}<span className="text-brand">{pageText("07_riders_say_text_3")}</span>
         </h2>
         <div className="mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4 [scrollbar-width:none]">
           {REVIEWS.map(([n, w, t]) => (

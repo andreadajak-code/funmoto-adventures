@@ -6,7 +6,7 @@
 - Persist encrypted VAPID configuration and queue event notifications in the database; the dedicated messaging worker never caches app pages.
 - Use the managed authenticated maintenance callback for mailbox polling and notification delivery; publishing is required before hosted callbacks reach new code.
 - Share public contact/footer settings through the anonymous read-only site-settings function; dashboard controls must match actual public consumers, and unsupported saved fields remain preserved but hidden.
-- Keep homepage editor groups aligned with rendered sections and retain removed-section data on saves so layout changes do not erase stored content.
-- Keep the homepage photo collection in a browser-safe asset manifest and its animated gallery in a dedicated component so photo navigation and motion stay isolated from page content.
+- Keep stable page-content keys and frontend defaults in the browser-safe page catalogue; editors follow the public section order, omit obsolete fields, and preserve dormant stored data on saves.
+- Keep imported homepage gallery defaults in a browser-safe asset manifest; the dedicated moving gallery reads dashboard-managed photos so media editing and navigation stay isolated.
 - Limit public tour and bike pricing, blackout dates, and add-ons to published parents, and public site settings to the website singleton; preserve server-validated crew access so draft operations remain private without breaking dashboard editing.
 - Share public navigation destinations between desktop and mobile; isolate the animated mobile menu in a dialog with focus trapping and scroll locking so navigation stays accessible and does not alter desktop layout.

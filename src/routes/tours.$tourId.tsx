@@ -1,3 +1,5 @@
+import { applyPageHead } from "@/lib/page-head";
+import { usePageText } from "@/lib/use-page-content";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useState, useEffect, useRef } from "react";
 import { Header } from "@/components/site/Header";
@@ -16,7 +18,7 @@ export const Route = createFileRoute("/tours/$tourId")({
     if (!tour) throw notFound();
     return { tour, all };
   },
-  head: ({ loaderData }) => ({
+  head: ({ loaderData , matches }) => applyPageHead("tour_template", ({
     meta: loaderData
       ? [
           { title: `${loaderData.tour.title} — Funmoto ADVentures` },
@@ -78,7 +80,7 @@ export const Route = createFileRoute("/tours/$tourId")({
             : []),
         ]
       : [],
-  }),
+  }), matches),
   notFoundComponent: () => (
     <div className="flex min-h-screen items-center justify-center bg-background text-foreground">
       <div className="text-center">
@@ -101,6 +103,7 @@ export const Route = createFileRoute("/tours/$tourId")({
 });
 
 function TourPage() {
+  const pageText = usePageText("tour_template");
   const { tour, all } = Route.useLoaderData() as {
     tour: any;
     all: Array<{ slug: string; no: string; title: string; image: string; price: string; duration: string }>;
@@ -114,11 +117,11 @@ function TourPage() {
       : [{ url: tour.image, alt: tour.title }];
 
   const stats: Array<[typeof Clock, string, string]> = [
-    [Clock, "Duration", tour.duration],
-    [RouteIcon, "Distance", tour.distance],
-    [Gauge, "Surface", tour.surface],
-    [Mountain, "Level", tour.difficulty],
-    [Tag, "From", tour.price],
+    [Clock, pageText("Tour_details_5029"), tour.duration],
+    [RouteIcon, pageText("Tour_details_5073"), tour.distance],
+    [Gauge, pageText("Tour_details_5113"), tour.surface],
+    [Mountain, pageText("Tour_details_5154"), tour.difficulty],
+    [Tag, pageText("Tour_details_5191"), tour.price],
   ];
 
   const hasDetails =
@@ -130,10 +133,10 @@ function TourPage() {
     tour.minAge;
 
   const navSections = [
-    { id: "story", label: "The story" },
-    ...(tour.itinerary?.length ? [{ id: "itinerary", label: "Itinerary" }] : []),
-    ...(hasDetails ? [{ id: "details", label: "Included" }] : []),
-    ...(tour.faqs?.length ? [{ id: "faq", label: "FAQ" }] : []),
+    { id: "story", label: pageText("Tour_details_5450") },
+    ...(tour.itinerary?.length ? [{ id: "itinerary", label: pageText("Tour_details_5525") }] : []),
+    ...(hasDetails ? [{ id: "details", label: pageText("Tour_details_5593") }] : []),
+    ...(tour.faqs?.length ? [{ id: "faq", label: pageText("Tour_details_5663") }] : []),
   ];
 
   return (
@@ -175,17 +178,16 @@ function TourPage() {
         <div className="mx-auto max-w-3xl space-y-20 md:space-y-28">
           {/* Story */}
           <section id="story" className="scroll-mt-28">
-            <p className="eyebrow">The story</p>
+            <p className="eyebrow">{pageText("the_story_text_1")}</p>
             <h2 className="mt-4 font-display text-4xl font-extrabold leading-tight md:text-5xl">
-              What you'll <span className="text-brand">actually</span> remember.
-            </h2>
+              {pageText("the_story_text_2")}<span className="text-brand">{pageText("the_story_text_3")}</span> {pageText("the_story_text_4")}</h2>
             <p className="mt-6 text-lg leading-relaxed text-foreground/85">{tour.story}</p>
           </section>
 
           {/* Itinerary */}
           {tour.itinerary?.length > 0 && (
             <section id="itinerary" className="scroll-mt-28">
-              <p className="eyebrow">Field itinerary</p>
+              <p className="eyebrow">{pageText("field_itinerary_text_1")}</p>
               <Timeline items={tour.itinerary} />
             </section>
           )}
@@ -193,10 +195,10 @@ function TourPage() {
           {/* Included / not included / good to know */}
           {hasDetails && (
             <section id="details" className="scroll-mt-28 space-y-6">
-              <p className="eyebrow">What's included</p>
+              <p className="eyebrow">{pageText("what_s_included_text_1")}</p>
               {tour.includes?.length > 0 && (
                 <div className="border border-border bg-card p-6">
-                  <p className="eyebrow eyebrow-plain">Included</p>
+                  <p className="eyebrow eyebrow-plain">{pageText("what_s_included_text_2")}</p>
                   <ul className="mt-4 space-y-3 text-sm">
                     {tour.includes.map((i: string) => (
                       <li key={i} className="flex items-start gap-3">
@@ -212,7 +214,7 @@ function TourPage() {
 
               {tour.excludes?.length > 0 && (
                 <div className="border border-border bg-card p-6">
-                  <p className="eyebrow eyebrow-plain">Not included</p>
+                  <p className="eyebrow eyebrow-plain">{pageText("what_s_included_text_3")}</p>
                   <ul className="mt-4 space-y-3 text-sm">
                     {tour.excludes.map((i: string) => (
                       <li key={i} className="flex items-start gap-3">
@@ -228,30 +230,30 @@ function TourPage() {
 
               {(tour.meetingTime || tour.meetingPoint || tour.maxParticipants || tour.minAge) && (
                 <div className="border border-border bg-card p-6">
-                  <p className="eyebrow eyebrow-plain">Good to know</p>
+                  <p className="eyebrow eyebrow-plain">{pageText("what_s_included_text_4")}</p>
                   <ul className="mt-4 space-y-4 text-sm">
                     {tour.meetingTime && (
                       <li className="flex items-start gap-3">
                         <Clock className="mt-0.5 h-4 w-4 flex-none text-brand" />
-                        <span><span className="font-semibold">Meeting time</span><br />{tour.meetingTime}</span>
+                        <span><span className="font-semibold">{pageText("what_s_included_text_5")}</span><br />{tour.meetingTime}</span>
                       </li>
                     )}
                     {tour.meetingPoint && (
                       <li className="flex items-start gap-3">
                         <MapPin className="mt-0.5 h-4 w-4 flex-none text-brand" />
-                        <span><span className="font-semibold">Meeting point</span><br />{tour.meetingPoint}</span>
+                        <span><span className="font-semibold">{pageText("what_s_included_text_6")}</span><br />{tour.meetingPoint}</span>
                       </li>
                     )}
                     {tour.maxParticipants && (
                       <li className="flex items-start gap-3">
                         <Users className="mt-0.5 h-4 w-4 flex-none text-brand" />
-                        <span><span className="font-semibold">Max group size</span><br />{tour.maxParticipants} riders</span>
+                        <span><span className="font-semibold">{pageText("what_s_included_text_7")}</span><br />{tour.maxParticipants} {pageText("what_s_included_text_8")}</span>
                       </li>
                     )}
                     {tour.minAge && (
                       <li className="flex items-start gap-3">
                         <ShieldCheck className="mt-0.5 h-4 w-4 flex-none text-brand" />
-                        <span><span className="font-semibold">Minimum age</span><br />{tour.minAge}+</span>
+                        <span><span className="font-semibold">{pageText("what_s_included_text_9")}</span><br />{tour.minAge}+</span>
                       </li>
                     )}
                   </ul>
@@ -263,10 +265,9 @@ function TourPage() {
           {/* FAQ */}
           {tour.faqs && tour.faqs.length > 0 && (
             <section id="faq" className="scroll-mt-28">
-              <p className="eyebrow">Field questions</p>
+              <p className="eyebrow">{pageText("field_questions_text_1")}</p>
               <h2 className="mt-4 font-display text-4xl font-extrabold leading-tight md:text-5xl">
-                The things <span className="text-brand">people ask</span> before they enlist.
-              </h2>
+                {pageText("field_questions_text_2")}<span className="text-brand">{pageText("field_questions_text_3")}</span> {pageText("field_questions_text_4")}</h2>
               <ul className="mt-10 space-y-3">
                 {tour.faqs.map((f: { question: string; answer: string }, i: number) => (
                   <li key={i} className="overflow-hidden border border-border bg-card">
@@ -293,8 +294,8 @@ function TourPage() {
       <section className="border-t border-border bg-card py-20 md:py-28">
         <div className="container-x">
           <div className="mb-10 flex items-end justify-between gap-4">
-            <h2 className="font-display text-4xl font-extrabold leading-tight md:text-5xl">Other expeditions</h2>
-            <Link to="/tours" className="btn btn-outline">All<ArrowRight /></Link>
+            <h2 className="font-display text-4xl font-extrabold leading-tight md:text-5xl">{pageText("tour_details_text_1")}</h2>
+            <Link to="/tours" className="btn btn-outline">{pageText("tour_details_text_2")}<ArrowRight /></Link>
           </div>
           <div className="grid gap-6 md:grid-cols-3">
             {others.map((o) => (
@@ -440,6 +441,7 @@ function HeroGallery({
   duration?: string;
   onEnlist: () => void;
 }) {
+  const pageText = usePageText("tour_template");
   const [active, setActive] = useState(0);
   const [entered, setEntered] = useState(false);
   const count = images.length;
@@ -473,7 +475,7 @@ function HeroGallery({
             <button
               type="button"
               onClick={() => go(active - 1)}
-              aria-label="Previous photo"
+              aria-label={pageText("tour_gallery_text_1")}
               className="absolute left-3 top-1/2 z-10 grid h-9 w-9 -translate-y-1/2 place-items-center border border-bone/30 bg-charcoal/40 text-bone backdrop-blur transition-colors hover:bg-brand md:left-6 md:h-12 md:w-12"
             >
               <ChevronLeft className="h-5 w-5" />
@@ -481,7 +483,7 @@ function HeroGallery({
             <button
               type="button"
               onClick={() => go(active + 1)}
-              aria-label="Next photo"
+              aria-label={pageText("tour_gallery_text_2")}
               className="absolute right-3 top-1/2 z-10 grid h-9 w-9 -translate-y-1/2 place-items-center border border-bone/30 bg-charcoal/40 text-bone backdrop-blur transition-colors hover:bg-brand md:right-6 md:h-12 md:w-12"
             >
               <ChevronRight className="h-5 w-5" />
@@ -536,11 +538,11 @@ function HeroGallery({
               <span className="font-mono text-xs uppercase tracking-[0.16em] text-bone/70 md:text-sm">
                 {duration}
                 {duration && price ? " · " : ""}
-                {price ? `from ${price}` : ""}
+                {price ? `${pageText("price_prefix")} ${price}` : ""}
               </span>
             )}
             <button type="button" onClick={onEnlist} className="btn btn-primary btn-lg">
-              Enlist for this expedition<ArrowRight />
+              {pageText("tour_gallery_text_6")}<ArrowRight />
             </button>
           </div>
         </div>

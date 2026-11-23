@@ -1,3 +1,5 @@
+import { applyPageHead } from "@/lib/page-head";
+import { usePageText } from "@/lib/use-page-content";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { z } from "zod";
@@ -61,9 +63,9 @@ export const Route = createFileRoute("/rent/$bikeSlug")({
     if (!bike) throw notFound();
     return { bike, all };
   },
-  head: ({ loaderData }) => {
+  head: ({ loaderData , matches }) => {
     const b = loaderData?.bike;
-    return {
+    return applyPageHead("bike_template", {
       meta: [
         { title: b ? `${b.name} rental — Funmoto ADVentures` : "Bike rental" },
         { name: "description", content: b ? `Rent the ${b.name} in Split, Croatia. ${b.tagline}` : "" },
@@ -107,7 +109,7 @@ export const Route = createFileRoute("/rent/$bikeSlug")({
             },
           ]
         : [],
-    };
+    }, matches);
   },
   component: BikeDetail,
   notFoundComponent: () => (
@@ -153,6 +155,7 @@ type BookingState = {
 };
 
 function BikeDetail() {
+  const pageText = usePageText("bike_template");
   const { bike, all } = Route.useLoaderData() as {
     bike: any;
     all: Array<{ slug: string; name: string; image: string; pricePerDay: number }>;
@@ -247,11 +250,10 @@ function BikeDetail() {
             to="/rent"
             className="inline-flex items-center gap-2 text-sm font-medium text-white/65 transition-colors hover:text-white"
           >
-            <ArrowLeft className="h-4 w-4" /> The escadrille
-          </Link>
+            <ArrowLeft className="h-4 w-4" /> {pageText("motorcycle_booking_details_text_1")}</Link>
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <span className="chip chip-glass">{bike.no} · {bike.category}</span>
-            <span className="chip chip-red">€{bike.pricePerDay} / day</span>
+            <span className="chip chip-red">€{bike.pricePerDay} {pageText("motorcycle_booking_details_text_2")}</span>
           </div>
           <h1 className="mt-5 max-w-4xl font-display text-5xl font-extrabold uppercase leading-[0.9] tracking-tight text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.5)] md:text-7xl">
             {bike.name}
@@ -273,41 +275,38 @@ function BikeDetail() {
 
         <aside className="lg:col-span-5 lg:sticky lg:top-24">
           <div className="rounded-3xl border border-border bg-white p-6 shadow-[0_20px_50px_-30px_rgba(15,23,42,0.4)] md:p-8">
-            <p className="eyebrow eyebrow-plain">Reserve this bike</p>
+            <p className="eyebrow eyebrow-plain">{pageText("reserve_this_bike_text_1")}</p>
             <div className="mt-2 flex items-baseline gap-2">
               <span className="font-display text-5xl font-extrabold text-brand">€{bike.pricePerDay}</span>
-              <span className="text-sm text-muted-foreground">/ day</span>
+              <span className="text-sm text-muted-foreground">{pageText("reserve_this_bike_text_2")}</span>
             </div>
 
             {confirmed ? (
               <div className="mt-8">
                 <div className="flex items-center gap-2 text-success">
                   <CheckCircle2 className="h-6 w-6" />
-                  <p className="font-display text-2xl font-extrabold text-foreground">Request received.</p>
+                  <p className="font-display text-2xl font-extrabold text-foreground">{pageText("reserve_this_bike_text_3")}</p>
                 </div>
                 <p className="mt-4 text-sm text-muted-foreground">
-                  Your email client just opened with the booking summary. Hit send and we'll come
-                  back within 24 hours to confirm dates and bike availability.
-                </p>
+                  {pageText("reserve_this_bike_text_4")}</p>
                 <div className="mt-6 space-y-1 border-t border-border pt-4 font-mono text-xs uppercase tracking-widest text-foreground/70">
-                  <p>Ref · {confirmed.ref}</p>
-                  <p>{confirmed.days} day{confirmed.days === 1 ? "" : "s"} · €{confirmed.total}</p>
+                  <p>{pageText("reserve_this_bike_text_5")}{confirmed.ref}</p>
+                  <p>{confirmed.days} {pageText("reserve_this_bike_text_6")}{confirmed.days === 1 ? "" : pageText("reserve_this_bike_text_8")} · €{confirmed.total}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setConfirmed(null)}
                   className="mt-6 text-xs font-semibold uppercase tracking-[0.2em] text-brand hover:underline"
                 >
-                  Edit booking
-                </button>
+                  {pageText("reserve_this_bike_text_9")}</button>
               </div>
             ) : (
               <form onSubmit={onSubmit} className="mt-6 space-y-5" noValidate>
                 <div className="grid grid-cols-2 gap-4">
-                  <Field label="Start" error={errors.startDate}>
+                  <Field label={pageText("reserve_this_bike_text_10")} error={errors.startDate}>
                     <input type="date" value={form.startDate} min={today} onChange={(e) => update("startDate", e.target.value)} className="form-input" />
                   </Field>
-                  <Field label="End" error={errors.endDate}>
+                  <Field label={pageText("reserve_this_bike_text_11")} error={errors.endDate}>
                     <input type="date" value={form.endDate} min={form.startDate || today} onChange={(e) => update("endDate", e.target.value)} className="form-input" />
                   </Field>
                 </div>
@@ -324,40 +323,38 @@ function BikeDetail() {
                 </Field>
 
                 <div className="grid grid-cols-2 gap-4 border-t border-border pt-4">
-                  <Field label="Your name" error={errors.name}>
+                  <Field label={pageText("reserve_this_bike_text_12")} error={errors.name}>
                     <input type="text" value={form.name} onChange={(e) => update("name", e.target.value)} maxLength={80} className="form-input" />
                   </Field>
-                  <Field label="Email" error={errors.email}>
+                  <Field label={pageText("reserve_this_bike_text_13")} error={errors.email}>
                     <input type="email" value={form.email} onChange={(e) => update("email", e.target.value)} maxLength={200} className="form-input" />
                   </Field>
                 </div>
 
-                <Field label="Notes (optional)" error={errors.notes}>
+                <Field label={pageText("reserve_this_bike_text_14")} error={errors.notes}>
                   <textarea
                     value={form.notes}
                     onChange={(e) => update("notes", e.target.value)}
                     maxLength={500}
                     rows={3}
-                    placeholder="Riding experience, height, gear sizes…"
+                    placeholder={pageText("reserve_this_bike_text_15")}
                     className="form-input resize-none"
                   />
                 </Field>
 
                 <div className="space-y-1 rounded-xl bg-card p-4 font-mono text-sm">
-                  <Row label="Per day" value={`€${bike.pricePerDay}`} />
-                  <Row label="Days" value={days || "—"} />
-                  <Row label="Quantity" value={form.quantity} />
-                  <Row label="Total" value={total ? `€${total}` : "—"} bold />
+                  <Row label={pageText("reserve_this_bike_text_16")} value={`€${bike.pricePerDay}`} />
+                  <Row label={pageText("reserve_this_bike_text_17")} value={days || "—"} />
+                  <Row label={pageText("reserve_this_bike_text_18")} value={form.quantity} />
+                  <Row label={pageText("reserve_this_bike_text_19")} value={total ? `€${total}` : "—"} bold />
                 </div>
 
                 <button type="submit" className="btn btn-primary w-full">
-                  Book now
-                  <ArrowRight />
+                  {pageText("reserve_this_bike_text_20")}<ArrowRight />
                 </button>
                 <p className="flex items-start gap-2 text-[11px] leading-relaxed text-muted-foreground">
                   <ShieldCheck className="mt-0.5 h-4 w-4 flex-none text-success" />
-                  Sends a request to our base in Split. We confirm by email within 24 h — no charge until the bike is yours for the dates.
-                </p>
+                  {pageText("reserve_this_bike_text_21")}</p>
               </form>
             )}
           </div>
@@ -365,7 +362,7 @@ function BikeDetail() {
       </section>
 
       <section className="container-x mb-28 mt-24">
-        <p className="eyebrow">Also in the garage</p>
+        <p className="eyebrow">{pageText("also_in_the_garage_text_1")}</p>
         <div className="mt-6 grid gap-6 md:grid-cols-3">
           {otherBikes.map((b) => (
             <Link key={b.slug} to="/rent/$bikeSlug" params={{ bikeSlug: b.slug }} className="group card-surface">
@@ -374,7 +371,7 @@ function BikeDetail() {
               </div>
               <div className="flex items-center justify-between p-5">
                 <p className="font-display text-lg font-bold transition-colors group-hover:text-brand">{b.name}</p>
-                <p className="font-mono text-xs uppercase tracking-widest text-brand">€{b.pricePerDay}/day</p>
+                <p className="font-mono text-xs uppercase tracking-widest text-brand">€{b.pricePerDay}{pageText("also_in_the_garage_text_2")}</p>
               </div>
             </Link>
           ))}
@@ -393,6 +390,7 @@ function BikeDetail() {
 type Spec = { label: string; value: string };
 
 function SpecSheet({ specs }: { specs: Spec[] }) {
+  const pageText = usePageText("bike_template");
   // Pull the four headline numbers for a visual hero strip if present.
   const pick = (kw: string) => specs.find((s) => s.label.toLowerCase().includes(kw));
   const highlights = [
@@ -406,7 +404,7 @@ function SpecSheet({ specs }: { specs: Spec[] }) {
     <div className="mt-12">
       <div className="flex items-center gap-3">
         <span className="h-px flex-1 bg-border" />
-        <p className="eyebrow eyebrow-plain whitespace-nowrap">Technical sheet</p>
+        <p className="eyebrow eyebrow-plain whitespace-nowrap">{pageText("technical_sheet_text_1")}</p>
         <span className="h-px flex-1 bg-border" />
       </div>
 

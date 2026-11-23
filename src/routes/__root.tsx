@@ -10,6 +10,7 @@ import {
 import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Toaster } from "@/components/ui/sonner";
+import { websiteContentQuery } from "@/lib/use-page-content";
 
 import appCss from "../styles.css?url";
 
@@ -71,6 +72,7 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  loader: ({ context }) => context.queryClient.ensureQueryData(websiteContentQuery),
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -89,8 +91,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:title", content: "Funmoto ADVentures" },
       { property: "og:description", content: "Boutique off-road motorcycle expeditions and adventure-bike rentals from Split, Croatia." },
       { name: "twitter:description", content: "Boutique off-road motorcycle expeditions and adventure-bike rentals from Split, Croatia." },
-      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/08t15tTHPVVBO04B9wUYVEAXTrF3/social-images/social-1781725660016-Funmoto-Andrea-the-guide-1024x572.webp" },
-      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/08t15tTHPVVBO04B9wUYVEAXTrF3/social-images/social-1781725660016-Funmoto-Andrea-the-guide-1024x572.webp" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
