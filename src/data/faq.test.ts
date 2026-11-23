@@ -1,6 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { FAQ_CATEGORIES } from "./faq";
 
+describe("FAQ motorcycle insurance coverage", () => {
+  for (const category of FAQ_CATEGORIES) {
+    it(`limits coverage to compulsory third-party liability under Croatian law in ${category.title}`, () => {
+      const entry = category.items.find(item => item.q === "Are the motorcycles fully covered by the insurance?");
+      const answer = entry?.a.map(block => block.t === "p" ? block.x : block.i.join(" ")).join(" ") ?? "";
+      expect(answer).toContain("Compulsory Motor Third-Party Liability Insurance in accordance with Croatian law");
+      expect(answer).not.toContain("damage exceeding the deposit amount is covered");
+    });
+  }
+});
+
 describe("FAQ motorcycle damage policy", () => {
   for (const category of FAQ_CATEGORIES) {
     const answer = () => category.items.find(item => item.q === "What in case of a motorcycle damage?")?.a.map(block => block.t === "p" ? block.x : block.i.join(" ")).join(" ") ?? "";

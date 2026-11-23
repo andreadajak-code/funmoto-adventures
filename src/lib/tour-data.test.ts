@@ -14,6 +14,15 @@ async function readTours(): Promise<Tour[]> {
 }
 
 describe("current tour inclusions and capacity", () => {
+  it("limits motorcycle insurance to compulsory third-party liability under Croatian law in every tour FAQ", async () => {
+    const tours = await readTours();
+    expect(tours.length).toBeGreaterThanOrEqual(6);
+    for (const tour of tours) {
+      const faq = tour.tour_faqs.find(item => item.question === "Are the motorcycles fully covered by the insurance?");
+      expect(faq?.answer, tour.slug).toContain("Compulsory Motor Third-Party Liability Insurance in accordance with Croatian law");
+      expect(faq?.answer, tour.slug).not.toContain("damage exceeding the deposit amount is covered");
+    }
+  });
   it("charges motorcycle parts damage at current official prices in every tour FAQ", async () => {
     const tours = await readTours();
     expect(tours.length).toBeGreaterThanOrEqual(6);

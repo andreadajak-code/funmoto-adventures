@@ -67,7 +67,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     "a": [
      {
       "t": "p",
-      "x": "Yes. Apart from liability insurance coverage taken as a deposit, in case of any damage exceeding the deposit amount is covered by Funmoto ADVentures insurance policies. We expect the guests to have at least a basic traveller’s insurance covered by their insurance company before travel."
+      "x": "Motorcycles are covered by Compulsory Motor Third-Party Liability Insurance in accordance with Croatian law."
      }
     ]
    },
@@ -312,7 +312,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
      {
       "t": "ul",
       "i": [
-       "Yes. Apart from liability insurance coverage taken as a deposit, in case of any damage exceeding the deposit amount is covered by Funmoto ADVentures insurance policies. We expect the guests to have at least a basic traveller’s insurance covered by their insurance company before travel."
+       "Motorcycles are covered by Compulsory Motor Third-Party Liability Insurance in accordance with Croatian law."
       ]
      }
     ]
@@ -597,7 +597,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     "a": [
      {
       "t": "p",
-      "x": "Yes. Apart from liability insurance coverage taken as a deposit, in case of any damage exceeding the deposit amount is covered by Funmoto ADVentures insurance policies. We expect the guests to have at least a basic traveller’s insurance covered by their insurance company before travel."
+      "x": "Motorcycles are covered by Compulsory Motor Third-Party Liability Insurance in accordance with Croatian law."
      }
     ]
    },

@@ -1,4 +1,5 @@
 # Tour inclusions copy
+- [x] Replace insurance coverage FAQ answers with compulsory third-party liability wording; verified all six tours, three FAQ categories, dashboard answers, phone layout, and 30 rule tests.
 - [x] Replace damage FAQ answers with official-price-list charges and additional payment beyond the deposit; verified six tours, three FAQ categories, all dashboard answers, phone layout, and 26 rule tests.
 - [x] Format rental requirements into four lines; verified all six tour pages/editors, all three FAQ categories/editor fields, and phone layout.
 - [x] Replace rental-document FAQ answers across every tour and FAQ category with the client's 21+ / over-250cc wording; verified all six public tours, three FAQ categories, dashboard editors, and rule tests.
