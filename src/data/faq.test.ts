@@ -7,6 +7,8 @@ describe("FAQ motorcycle insurance coverage", () => {
       const entry = category.items.find(item => item.q === "Are the motorcycles fully covered by the insurance?");
       const answer = entry?.a.map(block => block.t === "p" ? block.x : block.i.join(" ")).join(" ") ?? "";
       expect(answer).toContain("Compulsory Motor Third-Party Liability Insurance in accordance with Croatian law");
+      expect(answer).toContain("applied accordingly to the situation to both rider and motorcycle, if an accident on road or with third party included");
+      expect(answer).toContain("Standard Croatian insurers do not underwrite off-road damage for rentals, so the motorcycle damage is handled through the rental agreement policy.");
       expect(answer).not.toContain("damage exceeding the deposit amount is covered");
     });
   }

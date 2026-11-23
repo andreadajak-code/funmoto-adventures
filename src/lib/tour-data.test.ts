@@ -20,6 +20,8 @@ describe("current tour inclusions and capacity", () => {
     for (const tour of tours) {
       const faq = tour.tour_faqs.find(item => item.question === "Are the motorcycles fully covered by the insurance?");
       expect(faq?.answer, tour.slug).toContain("Compulsory Motor Third-Party Liability Insurance in accordance with Croatian law");
+      expect(faq?.answer, tour.slug).toContain("applied accordingly to the situation to both rider and motorcycle, if an accident on road or with third party included");
+      expect(faq?.answer, tour.slug).toContain("Standard Croatian insurers do not underwrite off-road damage for rentals, so the motorcycle damage is handled through the rental agreement policy.");
       expect(faq?.answer, tour.slug).not.toContain("damage exceeding the deposit amount is covered");
     }
   });

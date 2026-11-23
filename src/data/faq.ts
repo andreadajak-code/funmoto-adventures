@@ -67,7 +67,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     "a": [
      {
       "t": "p",
-      "x": "Motorcycles are covered by Compulsory Motor Third-Party Liability Insurance in accordance with Croatian law."
+      "x": "Motorcycles are covered by Compulsory Motor Third-Party Liability Insurance in accordance with Croatian law, applied accordingly to the situation to both rider and motorcycle, if an accident on road or with third party included.  Standard Croatian insurers do not underwrite off-road damage for rentals, so the motorcycle damage is handled through the rental agreement policy."
      }
     ]
    },
@@ -312,7 +312,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
      {
       "t": "ul",
       "i": [
-       "Motorcycles are covered by Compulsory Motor Third-Party Liability Insurance in accordance with Croatian law."
+       "Motorcycles are covered by Compulsory Motor Third-Party Liability Insurance in accordance with Croatian law, applied accordingly to the situation to both rider and motorcycle, if an accident on road or with third party included.  Standard Croatian insurers do not underwrite off-road damage for rentals, so the motorcycle damage is handled through the rental agreement policy."
       ]
      }
     ]
@@ -597,7 +597,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     "a": [
      {
       "t": "p",
-      "x": "Motorcycles are covered by Compulsory Motor Third-Party Liability Insurance in accordance with Croatian law."
+      "x": "Motorcycles are covered by Compulsory Motor Third-Party Liability Insurance in accordance with Croatian law, applied accordingly to the situation to both rider and motorcycle, if an accident on road or with third party included.  Standard Croatian insurers do not underwrite off-road damage for rentals, so the motorcycle damage is handled through the rental agreement policy."
      }
     ]
    },
