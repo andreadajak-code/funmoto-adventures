@@ -1,3 +1,6 @@
+# Tour inclusions copy
+- [x] In every tour, rename "Motorcycle with ADV helmet and gloves" to "Motorcycle" and move it from NOT INCLUDED into INCLUDED; verify on all six tour pages.
+
 # Current page editing
 - [x] Connect current page text and media to page-by-page dashboard editors, keeping public layouts unchanged.
 - [x] Organize each page editor by the exact sections and section order shown on its public page.
