@@ -495,7 +495,7 @@ export const PAGE_CATALOG: Record<string, PageDefinition> = {
   "booking_pending": { title: "Booking received", path: "/book", fields: [
     { key: "request_received_text_1", label: "Booking received", section: "Request received", kind: "text", defaultValue: "Booking received" },
     { key: "request_received_text_2", label: "Reservation", section: "Request received", kind: "text", defaultValue: "Reservation " },
-    { key: "request_received_text_3", label: "We've recorded your request. Payment isn't live yet — our team will emai", section: "Request received", kind: "text", defaultValue: "We've recorded your request. Payment isn't live yet — our team will email you within 24 hours to finalise the deposit and confirm your dates.", multiline: true },
+    { key: "request_received_text_3", label: "We've recorded your request. Pay the deposit below to confirm your dates.", section: "Request received", kind: "text", defaultValue: "We've recorded your request. Pay the deposit below to confirm your dates — you'll get a confirmation as soon as it goes through.", multiline: true },
     { key: "request_received_text_4", label: "Deposit due:", section: "Request received", kind: "text", defaultValue: "Deposit due:" },
     { key: "request_received_text_5", label: "Back to home", section: "Request received", kind: "text", defaultValue: "Back to home" },
   ] },

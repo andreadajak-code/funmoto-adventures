@@ -278,45 +278,8 @@ export const createBookingIntent = createServerFn({ method: "POST" })
       );
     }
 
-    // Stripe Checkout — only when key is configured. Otherwise return a
-    // pending-confirmation URL so the flow is testable end-to-end without keys.
-    let checkoutUrl: string | null = null;
-    const stripeKey = process.env.STRIPE_SECRET_KEY;
-    if (stripeKey) {
-      try {
-        const params = new URLSearchParams();
-        params.set("mode", "payment");
-        params.set("payment_method_types[]", "card");
-        params.set("line_items[0][price_data][currency]", q.currency.toLowerCase());
-        params.set("line_items[0][price_data][product_data][name]", `Booking ${booking.code} — deposit`);
-        params.set("line_items[0][price_data][unit_amount]", String(q.deposit_cents));
-        params.set("line_items[0][quantity]", "1");
-        params.set("success_url", `${process.env.PUBLIC_SITE_URL ?? ""}/book/confirmed/${booking.code}`);
-        params.set("cancel_url", `${process.env.PUBLIC_SITE_URL ?? ""}/book/cancelled/${booking.code}`);
-        params.set("client_reference_id", booking.code);
-        params.set("customer_email", email);
-        const res = await fetch("https://api.stripe.com/v1/checkout/sessions", {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${stripeKey}`,
-            "Content-Type": "application/x-www-form-urlencoded",
-          },
-          body: params.toString(),
-        });
-        const json: any = await res.json();
-        if (res.ok && json.url) {
-          checkoutUrl = json.url;
-          await supabaseAdmin
-            .from("bookings")
-            .update({ stripe_session_id: json.id ?? null })
-            .eq("id", booking.id);
-        } else {
-          console.error("Stripe session error:", json);
-        }
-      } catch (e) {
-        console.error("Stripe call failed:", e);
-      }
-    }
+    // Deposit payment happens on the pending page (embedded checkout).
+    const checkoutUrl: string | null = null;
 
     // Fire-and-forget booking emails (don't block the checkout flow).
     const fmtMoney = `${(q.total_cents / 100).toLocaleString("en-US")} ${q.currency}`;
