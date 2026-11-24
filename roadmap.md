@@ -41,3 +41,7 @@
 - [ ] Hosted scheduled callback verification — requires publishing the new callback (published URL currently returns 404).
 - [ ] Real phone push delivery verification — browser sandbox rejects push registration; enable and send a test in the published/installed app.
 - [ ] Payment confirmation webhook verification — missing provider-issued STRIPE_WEBHOOK_SECRET; existing handler correctly refuses unverified requests.- [x] Replace booking-price closing sentence in tour "What is included in the price" FAQs with riding/camping gear wording
+
+
+# Homepage section titles
+- [x] Remove all numbered section titles (02 Field map, 03 Coming next, 04 Expeditions, 05 What we do, 06 Action in photos, 07 Riders say, 08 Enlist) from the homepage and their dashboard editors.

@@ -187,8 +187,7 @@ export function ExpeditionMap() {
     <div className="grid min-w-0 grid-cols-1 items-stretch gap-8 lg:grid-cols-12 lg:gap-16">
       <div className="flex min-w-0 flex-col justify-between lg:col-span-4">
         <div>
-          <p className="eyebrow">{pageText("field_map_text_1")}</p>
-          <h2 className="mt-5 font-display text-4xl font-extrabold leading-[0.98] text-balance sm:text-5xl md:text-6xl">
+          <h2 className="font-display text-4xl font-extrabold leading-[0.98] text-balance sm:text-5xl md:text-6xl">
             {pageText("field_map_text_2")}<span className="text-brand">{pageText("field_map_text_3")}</span> {pageText("field_map_text_4")}</h2>
           <p className="mt-6 max-w-md text-lg leading-relaxed text-muted-foreground">
             {pageText("field_map_text_5")}</p>

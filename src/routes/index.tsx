@@ -207,8 +207,7 @@ function UpcomingExpeditions() {
   return (
     <section className="border-y border-border bg-card py-16 md:py-20">
       <div className="container-x">
-        <p className="eyebrow">{pageText("03_coming_next_text_1")}</p>
-        <h2 className="mt-4 font-display text-3xl font-extrabold leading-tight sm:text-4xl md:text-5xl">{pageText("upcoming_title")}</h2>
+        <h2 className="font-display text-3xl font-extrabold leading-tight sm:text-4xl md:text-5xl">{pageText("upcoming_title")}</h2>
         <ul className="mt-8 divide-y divide-border border-y border-border">
           {[pageText("upcoming_tour_1"), pageText("upcoming_tour_2")].map((title, i) => (
             <li key={title} className="flex items-start gap-4 py-6 md:gap-6">
@@ -229,8 +228,7 @@ function SignatureTours({ tours }: { tours: TourCard[] }) {
       <div className="container-x">
         <div className="mb-14 flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-2xl">
-            <p className="eyebrow">{pageText("signature_eyebrow")}</p>
-            <h2 className="mt-5 font-display text-5xl font-extrabold leading-[0.98] md:text-6xl">
+            <h2 className="font-display text-5xl font-extrabold leading-[0.98] md:text-6xl">
               {pageText("signature_title_top")}{" "}
               <span className="text-brand">{pageText("signature_title_mid")}</span>{" "}
               {pageText("signature_title_end")}
@@ -293,8 +291,7 @@ function Feeling() {
       <div className="container-x">
         <div className="mb-14 grid items-end gap-6 md:grid-cols-12">
           <div className="md:col-span-7">
-            <p className="eyebrow">{pageText("feeling_eyebrow")}</p>
-            <h2 className="mt-5 font-display text-5xl font-extrabold leading-[0.98] md:text-6xl">
+            <h2 className="font-display text-5xl font-extrabold leading-[0.98] md:text-6xl">
               {pageText("feeling_title_l1")}{" "}
               <span className="text-brand">{pageText("feeling_title_l2")}</span>
             </h2>
@@ -314,8 +311,7 @@ function CTA() {
     <section className="relative overflow-hidden bg-gradient-to-br from-brand to-brand-dark py-24 text-white md:py-32">
       <div className="absolute inset-0 topo-bg opacity-[0.08]" />
       <div className="container-x relative text-center">
-        <p className="eyebrow eyebrow-plain justify-center !text-white/80">{pageText("cta_eyebrow")}</p>
-        <h2 className="mx-auto mt-5 max-w-4xl font-display text-[clamp(2.6rem,7vw,5.5rem)] font-extrabold leading-[0.95] text-balance">
+        <h2 className="mx-auto max-w-4xl font-display text-[clamp(2.6rem,7vw,5.5rem)] font-extrabold leading-[0.95] text-balance">
           {pageText("cta_title_top")}{" "}
           <span className="text-charcoal">{pageText("cta_title_bottom")}</span>
         </h2>
@@ -339,8 +335,7 @@ function AboutIntro() {
   return (
     <section className="container-x py-20 md:py-28">
       <div className="max-w-3xl">
-        <p className="eyebrow">{pageText("05_what_we_do_text_1")}</p>
-        <h2 className="mt-4 font-display text-4xl font-extrabold leading-[0.98] md:text-5xl">
+        <h2 className="font-display text-4xl font-extrabold leading-[0.98] md:text-5xl">
           {pageText("05_what_we_do_text_2")}<span className="text-brand">{pageText("05_what_we_do_text_3")}</span>
         </h2>
         <p className="mt-6 text-lg leading-relaxed text-muted-foreground">
@@ -365,8 +360,7 @@ function Reviews() {
   return (
     <section className="bg-muted/40 py-20 md:py-28">
       <div className="container-x">
-        <p className="eyebrow">{pageText("07_riders_say_text_1")}</p>
-        <h2 className="mt-4 font-display text-4xl font-extrabold leading-[0.98] md:text-5xl">
+        <h2 className="font-display text-4xl font-extrabold leading-[0.98] md:text-5xl">
           {pageText("07_riders_say_text_2")}<span className="text-brand">{pageText("07_riders_say_text_3")}</span>
         </h2>
         <div className="mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4 [scrollbar-width:none]">
