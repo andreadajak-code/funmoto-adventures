@@ -130,6 +130,28 @@ describe("current tour inclusions and capacity", () => {
       expect(faq.answer, tour.slug).not.toContain("upon choosing the motorcycle");
     }
   });
+  it("lists Motorcycle and Gas in every tour price-included FAQ", async () => {
+    const tours = await readTours();
+    expect(tours.length).toBeGreaterThanOrEqual(6);
+    for (const tour of tours) {
+      const faq = tour.tour_faqs.find(item => {
+        const q = item.question.toLowerCase();
+        return q.includes("included") && q.includes("price") && !q.includes("not included");
+      });
+      expect(faq?.answer, tour.slug).toMatch(/^Motorcycle\.\nGas\.\n/);
+    }
+  });
+  it("removes Motorcycle and Gas from every tour not-included FAQ", async () => {
+    const tours = await readTours();
+    expect(tours.length).toBeGreaterThanOrEqual(6);
+    for (const tour of tours) {
+      const faq = tour.tour_faqs.find(item => item.question.toLowerCase().includes("not included"));
+      expect(faq, tour.slug).toBeDefined();
+      expect(faq?.answer, tour.slug).not.toContain("Motorcycle");
+      expect(faq?.answer, tour.slug).not.toContain("Gas");
+      expect(faq?.answer, tour.slug).not.toContain("helmet and gloves");
+    }
+  });
   it("sets every published tour's maximum group to seven riders", async () => {
     const tours = await readTours();
     expect(tours.length).toBeGreaterThanOrEqual(6);

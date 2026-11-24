@@ -1,4 +1,5 @@
 # Tour inclusions copy
+- [x] Move Motorcycle and Gas out of tour "not included" FAQ answers into the "included in the price" answers; verified database, Vis Island page, and 42 rule tests.
 - [x] Replace pick-up location FAQ answer with Split city-center wording across all tours, FAQ categories, and dashboard editors; verified public pages, dashboard fields, and 39 rule tests.
 - [x] Replace private-tour group-size FAQ answer with 2-to-max-7 wording across all tours, FAQ categories, and dashboard editors; verified public pages, dashboard fields, and 36 rule tests.
 - [x] Replace group-booking FAQ answer with private-tour/individual-training wording across all tours, FAQ categories, and dashboard editors; verified public pages, dashboard fields, and 33 rule tests.
