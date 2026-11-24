@@ -2,6 +2,9 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { invokeEmailFn } from "./email.server";
+import { GEAR_IDS, priceTourBooking, readRentalGear, tourDays } from "./tour-pricing";
+import { PAGE_CATALOG } from "./page-catalog";
+import { readContent } from "./page-content-model";
 
 /* =========================================================================
  * Pricing + availability helpers
@@ -51,6 +54,10 @@ const QuoteInput = z.object({
     )
     .max(20)
     .default([]),
+  gear: z
+    .array(z.object({ id: z.enum(GEAR_IDS), qty: z.number().int().min(1).max(20) }))
+    .max(GEAR_IDS.length)
+    .default([]),
 });
 
 export type QuoteInputT = z.infer<typeof QuoteInput>;
@@ -66,25 +73,62 @@ export const quoteBooking = createServerFn({ method: "POST" })
     let currency = "EUR";
 
     if (data.type === "tour" || data.type === "tour_with_rental") {
+      // Tours always include a motorcycle per rider; price is tour fee + bike/day + optional gear/day.
       if (!data.tourId) throw new Error("tourId required for tour bookings");
-      const { data: tour, error } = await supabaseAdmin
-        .from("tours")
-        .select("id,title,price_cents,deposit_cents,currency,max_participants,min_age,published")
-        .eq("id", data.tourId)
-        .maybeSingle();
+      const [{ data: tour, error }, { data: page }] = await Promise.all([
+        supabaseAdmin
+          .from("tours")
+          .select("id,title,price_cents,deposit_cents,currency,max_participants,duration_days,published")
+          .eq("id", data.tourId)
+          .maybeSingle(),
+        supabaseAdmin.from("pages").select("content").eq("slug", "rent").maybeSingle(),
+      ]);
       if (error || !tour) throw new Error("Tour not found");
       if (!tour.published) throw new Error("Tour not available");
-      currency = tour.currency ?? "EUR";
       if (tour.max_participants && data.partySize > tour.max_participants) {
         throw new Error(`Party size exceeds maximum of ${tour.max_participants}`);
       }
-      const tourLine = (tour.price_cents ?? 0) * data.partySize;
-      lines.push({ label: `${tour.title} × ${data.partySize}`, cents: tourLine });
-      subtotal += tourLine;
-      deposit += (tour.deposit_cents ?? Math.round(tourLine * 0.3));
+      const units = data.bikes.reduce((n, b) => n + b.units, 0);
+      if (units !== data.partySize) throw new Error("Choose a motorcycle for every rider");
+      const { data: bikes, error: bErr } = await supabaseAdmin
+        .from("bikes")
+        .select("id,name,daily_rate_cents,stock,status,published")
+        .in("id", data.bikes.map((b) => b.bikeId));
+      if (bErr) throw new Error(bErr.message);
+      const byId = new Map((bikes ?? []).map((b) => [b.id, b]));
+      const pickedBikes = data.bikes.map((b) => {
+        const bike = byId.get(b.bikeId);
+        if (!bike || !bike.published || bike.status !== "active") throw new Error("Motorcycle unavailable");
+        if (b.units > (bike.stock ?? 0)) throw new Error(`${bike.name}: only ${bike.stock} available`);
+        return { name: bike.name, dailyCents: bike.daily_rate_cents ?? 0, units: b.units };
+      });
+      const stored = (page?.content ?? {}) as Record<string, string>;
+      const fields = PAGE_CATALOG["rent"]?.fields ?? [];
+      const gearList = readRentalGear((k) => readContent(stored, fields, k));
+      const pickedGear = data.gear.map((g) => {
+        const item = gearList.find((x) => x.id === g.id);
+        if (!item) throw new Error("Gear item unavailable");
+        if (g.qty > data.partySize) throw new Error("Gear quantity exceeds riders");
+        return { id: item.id, name: item.name, dailyCents: item.dailyCents, qty: g.qty };
+      });
+      const days = tourDays(tour.duration_days, data.startDate, data.endDate);
+      const q = priceTourBooking({
+        tourTitle: tour.title,
+        tourPriceCents: tour.price_cents ?? 0,
+        tourDepositCents: tour.deposit_cents ?? 0,
+        days,
+        riders: data.partySize,
+        bikes: pickedBikes,
+        gear: pickedGear,
+      });
+      return {
+        currency: tour.currency ?? "EUR",
+        ...q,
+        gear_lines: pickedGear.map((g) => ({ id: g.id, name: g.name, qty: g.qty, unit_cents: g.dailyCents * days })),
+      };
     }
 
-    if (data.type === "rental" || data.type === "tour_with_rental") {
+    if (data.type === "rental") {
       if (!data.bikes.length) throw new Error("Select at least one bike");
       const bikeIds = data.bikes.map((b) => b.bikeId);
       const { data: bikes, error } = await supabaseAdmin
@@ -149,6 +193,7 @@ export const quoteBooking = createServerFn({ method: "POST" })
       addons_cents: addonsCents,
       deposit_cents: deposit,
       total_cents: total,
+      gear_lines: [] as { id: string; name: string; qty: number; unit_cents: number }[],
     };
   });
 
@@ -278,6 +323,19 @@ export const createBookingIntent = createServerFn({ method: "POST" })
       );
     }
 
+    if (q.gear_lines.length) {
+      await supabaseAdmin.from("booking_addons").insert(
+        q.gear_lines.map((g) => ({
+          booking_id: booking.id,
+          addon_kind: "gear",
+          addon_id: null,
+          name: g.name,
+          qty: g.qty,
+          price_cents: g.unit_cents,
+        })),
+      );
+    }
+
     // Deposit payment happens on the pending page (embedded checkout).
     const checkoutUrl: string | null = null;
 
@@ -294,7 +352,8 @@ export const createBookingIntent = createServerFn({ method: "POST" })
         <p><strong>Type:</strong> ${esc(data.quote.type)}</p>
         <p><strong>Dates:</strong> ${esc(data.quote.startDate)} → ${esc(data.quote.endDate)}</p>
         <p><strong>Party size:</strong> ${data.quote.partySize}</p>
-        <p><strong>Total:</strong> ${fmtMoney}</p>
+        <ul>${q.lines.map((l) => `<li>${esc(l.label)}: ${(l.cents / 100).toLocaleString("en-US")} ${q.currency}</li>`).join("")}</ul>
+        <p><strong>Total:</strong> ${fmtMoney} · <strong>Deposit:</strong> ${(q.deposit_cents / 100).toLocaleString("en-US")} ${q.currency}</p>
         ${data.customer.notes ? `<p><strong>Notes:</strong> ${esc(data.customer.notes)}</p>` : ""}`,
     }).catch((e) => console.error("booking notify failed", e));
     await invokeEmailFn("email-send", {

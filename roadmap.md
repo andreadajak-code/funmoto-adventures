@@ -47,3 +47,6 @@
 - [x] Remove all numbered section titles (02 Field map, 03 Coming next, 04 Expeditions, 05 What we do, 06 Action in photos, 07 Riders say, 08 Enlist) from the homepage and their dashboard editors.
 
 - [x] Rewire booking deposit checkout to built-in payments
+
+# Tour booking form
+- [x] Rebuild tour booking popup: required bike per rider, gear step from Garage prices, live price panel, per-rider deposit fix, bike-inclusive tour prices, Ténéré hidden.

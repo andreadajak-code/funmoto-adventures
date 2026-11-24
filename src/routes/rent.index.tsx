@@ -14,9 +14,9 @@ export const Route = createFileRoute("/rent/")({
   head: ({ matches }) => applyPageHead("rent", ({
     meta: [
       { title: "Garage — Motorcycle rental | Funmoto ADVentures" },
-      { name: "description", content: "Rent a Honda CRF or Yamaha Ténéré 700 in Split, Croatia. Dual-sport and adventure bikes built for the Dalmatian dirt." },
+      { name: "description", content: "Rent a Honda CRF in Split, Croatia. Dual-sport and adventure bikes built for the Dalmatian dirt." },
       { property: "og:title", content: "Garage — Motorcycle rental | Funmoto ADVentures" },
-      { property: "og:description", content: "Honda CRF 250L, 300L, 300 Rally and Yamaha Ténéré 700 rentals from our Split garage." },
+      { property: "og:description", content: "Honda CRF 250L, 300L and 300 Rally rentals from our Split garage." },
       { property: "og:url", content: "/rent" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

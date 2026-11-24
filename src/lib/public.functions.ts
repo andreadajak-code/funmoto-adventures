@@ -3,6 +3,7 @@ import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { invokeEmailFn } from "./email.server";
 import { sendPush } from "./notify.server";
+import { tourPriceWithBike } from "./tour-pricing";
 
 const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -77,7 +78,18 @@ const fmtPriceCents = (cents: number, currency = "EUR") => {
 
 const padNo = (n: number) => String(n).padStart(2, "0");
 
-function mapTourCard(t: any) {
+async function cheapestBikeDailyCents(): Promise<number> {
+  const { data } = await supabaseAdmin
+    .from("bikes")
+    .select("daily_rate_cents")
+    .eq("published", true)
+    .eq("status", "active")
+    .order("daily_rate_cents", { ascending: true })
+    .limit(1);
+  return data?.[0]?.daily_rate_cents ?? 0;
+}
+
+function mapTourCard(t: any, bikeDaily = 0) {
   return {
     slug: t.slug as string,
     no: padNo(t.position ?? 0),
@@ -87,20 +99,23 @@ function mapTourCard(t: any) {
     distance: t.distance_km ? `≈ ${t.distance_km} km` : "",
     difficulty: difficultyLabel[t.difficulty] ?? "Intermediate",
     surface: (t.surface ?? "") as string,
-    price: fmtPriceCents(t.price_cents ?? 0, t.currency ?? "EUR"),
+    price: fmtPriceCents(tourPriceWithBike(t.price_cents ?? 0, t.duration_days, bikeDaily), t.currency ?? "EUR"),
     tagline: (t.tagline ?? "") as string,
     image: (t.hero_image_url ?? "") as string,
   };
 }
 
 export const listToursPublic = createServerFn({ method: "GET" }).handler(async () => {
-  const { data, error } = await supabaseAdmin
-    .from("tours")
-    .select("slug,title,region,duration_label,duration_days,distance_km,difficulty,surface,price_cents,currency,tagline,hero_image_url,position")
-    .eq("published", true)
-    .order("position", { ascending: true });
+  const [{ data, error }, bikeDaily] = await Promise.all([
+    supabaseAdmin
+      .from("tours")
+      .select("slug,title,region,duration_label,duration_days,distance_km,difficulty,surface,price_cents,currency,tagline,hero_image_url,position")
+      .eq("published", true)
+      .order("position", { ascending: true }),
+    cheapestBikeDailyCents(),
+  ]);
   if (error) throw new Error(error.message);
-  return (data ?? []).map(mapTourCard);
+  return (data ?? []).map((t) => mapTourCard(t, bikeDaily));
 });
 
 export const getTourBySlugPublic = createServerFn({ method: "GET" })
@@ -115,7 +130,7 @@ export const getTourBySlugPublic = createServerFn({ method: "GET" })
     if (error) throw new Error(error.message);
     if (!row) return null;
 
-    const [{ data: itinerary }, { data: incl }, { data: excl }, { data: faqs }, { data: gallery }] = await Promise.all([
+    const [{ data: itinerary }, { data: incl }, { data: excl }, { data: faqs }, { data: gallery }, bikeDaily] = await Promise.all([
       supabaseAdmin
         .from("tour_itinerary_items")
         .select("day_label,title,body,position")
@@ -143,10 +158,11 @@ export const getTourBySlugPublic = createServerFn({ method: "GET" })
         .select("position, media:media_id(url, alt)")
         .eq("tour_id", row.id)
         .order("position", { ascending: true }),
+      cheapestBikeDailyCents(),
     ]);
 
     return {
-      ...mapTourCard(row),
+      ...mapTourCard(row, bikeDaily),
       id: row.id as string,
       durationDays: (row.duration_days ?? null) as number | null,
       story: (row.story ?? "") as string,

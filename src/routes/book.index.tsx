@@ -14,6 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { tourPriceWithBike } from "@/lib/tour-pricing";
 
 const search = z.object({
   type: z.enum(["tour", "rental", "tour_with_rental"]).default("tour").catch("tour"),
@@ -38,7 +39,7 @@ const fmt = (cents: number, ccy = "EUR") =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: ccy, maximumFractionDigits: 0 }).format(cents / 100);
 
 type Inv = {
-  tours: { id: string; slug: string; title: string; price_cents: number; currency: string }[];
+  tours: { id: string; slug: string; title: string; price_cents: number; currency: string; duration_days: number | null }[];
   bikes: { id: string; slug: string; name: string; brand: string | null; daily_rate_cents: number; currency: string; stock: number; status: string }[];
 };
 type Quote = {
@@ -57,7 +58,7 @@ function BookPage() {
   const sp = Route.useSearch();
   const navigate = useNavigate();
 
-  const [type, setType] = useState<"tour" | "rental" | "tour_with_rental">(sp.type);
+  const [type, setType] = useState<"rental" | "tour_with_rental">(sp.type === "rental" ? "rental" : "tour_with_rental");
   const [tourId, setTourId] = useState<string>(() => {
     if (sp.tour) return inv.tours.find((t) => t.slug === sp.tour)?.id ?? "";
     return inv.tours[0]?.id ?? "";
@@ -111,8 +112,10 @@ function BookPage() {
     !!endDate &&
     new Date(endDate) >= new Date(startDate) &&
     (type === "rental" || tourId) &&
-    (type === "tour" || bikes.length > 0);
+    bikes.length > 0 &&
+    (type === "rental" || bikes.reduce((n, b) => n + b.units, 0) === partySize);
 
+  const cheapestDaily = inv.bikes.reduce((m, b) => Math.min(m, b.daily_rate_cents), Number.POSITIVE_INFINITY);
   const fetchQuote = useServerFn(quoteBooking);
   const { data: quote, error: quoteErr, isFetching } = useQuery<Quote>({
     queryKey: ["quote", quoteInput],
@@ -155,9 +158,8 @@ function BookPage() {
           {/* Type */}
           <section className="space-y-3">
             <Label className="text-base">{pageText("booking_form_text_5")}</Label>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {([
-                ["tour", pageText("Booking_form_5477")],
                 ["rental", pageText("Booking_form_5520")],
                 ["tour_with_rental", pageText("Booking_form_5573")],
               ] as const).map(([val, label]) => (
@@ -176,7 +178,7 @@ function BookPage() {
           </section>
 
           {/* Tour */}
-          {(type === "tour" || type === "tour_with_rental") && (
+          {type === "tour_with_rental" && (
             <section className="space-y-3">
               <Label htmlFor="tour" className="text-base">{pageText("booking_form_text_6")}</Label>
               <select
@@ -187,7 +189,7 @@ function BookPage() {
               >
                 {inv.tours.map((t) => (
                   <option key={t.id} value={t.id}>
-                    {t.title} — {fmt(t.price_cents, t.currency)} {pageText("booking_form_text_7")}</option>
+                    {t.title} — {fmt(tourPriceWithBike(t.price_cents, t.duration_days, Number.isFinite(cheapestDaily) ? cheapestDaily : 0), t.currency)} {pageText("booking_form_text_7")}</option>
                 ))}
               </select>
             </section>

@@ -24,7 +24,6 @@ export function RentalIntro() {
   [pageText("Fleet_overview_625"), pageText("Fleet_overview_629")],
   [pageText("Fleet_overview_652"), pageText("Fleet_overview_656")],
   [pageText("Fleet_overview_680"), pageText("Fleet_overview_684")],
-  [pageText("Fleet_overview_712"), pageText("Fleet_overview_716")],
 ];
 
   const QUESTIONS = [
