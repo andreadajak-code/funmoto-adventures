@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { invokeEmailFn } from "./email.server";
-import { GEAR_IDS, priceTourBooking, readRentalGear, tourDays } from "./tour-pricing";
+import { GEAR_IDS, PRIVATE_TOUR_DAILY_CENTS, priceTourBooking, readRentalGear, tourDays } from "./tour-pricing";
 import { PAGE_CATALOG } from "./page-catalog";
 import { readContent } from "./page-content-model";
 
@@ -58,6 +58,7 @@ const QuoteInput = z.object({
     .array(z.object({ id: z.enum(GEAR_IDS), qty: z.number().int().min(1).max(20) }))
     .max(GEAR_IDS.length)
     .default([]),
+  privateTour: z.boolean().default(false),
 });
 
 export type QuoteInputT = z.infer<typeof QuoteInput>;
@@ -120,11 +121,18 @@ export const quoteBooking = createServerFn({ method: "POST" })
         riders: data.partySize,
         bikes: pickedBikes,
         gear: pickedGear,
+        privateTour: data.privateTour && data.partySize === 1,
+        privateLabel: "Private tour supplement",
       });
       return {
         currency: tour.currency ?? "EUR",
         ...q,
-        gear_lines: pickedGear.map((g) => ({ id: g.id, name: g.name, qty: g.qty, unit_cents: g.dailyCents * days })),
+        gear_lines: [
+          ...pickedGear.map((g) => ({ id: g.id as string, name: g.name, qty: g.qty, unit_cents: g.dailyCents * days })),
+          ...(data.privateTour && data.partySize === 1
+            ? [{ id: "private", name: "Private tour supplement", qty: 1, unit_cents: PRIVATE_TOUR_DAILY_CENTS * days }]
+            : []),
+        ],
       };
     }
 

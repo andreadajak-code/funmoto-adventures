@@ -17,6 +17,19 @@ describe("tour pricing", () => {
     const q = priceTourBooking({ ...base, gear: [{ name: "Helmet", dailyCents: 1000, qty: 2 }] });
     expect(q.addons_cents).toBe(1000 * 2 * 2);
   });
+  it("deposit includes all extra gear", () => {
+    const q = priceTourBooking({ ...base, gear: [{ name: "Body armor", dailyCents: 1000, qty: 1 }, { name: "Knee", dailyCents: 500, qty: 2 }] });
+    expect(q.deposit_cents).toBe(34000 + 1000 * 2 + 500 * 2 * 2);
+  });
+  it("private solo tour adds 150€ per day, not to the deposit", () => {
+    const solo = { ...base, riders: 1, bikes: [{ name: "Honda", dailyCents: 12000, units: 1 }], privateTour: true };
+    const q = priceTourBooking(solo);
+    expect(q.total_cents).toBe(56000 + 12000 * 2 + 15000 * 2);
+    expect(q.deposit_cents).toBe(17000);
+  });
+  it("private supplement ignored for groups", () => {
+    expect(priceTourBooking({ ...base, privateTour: true }).total_cents).toBe(priceTourBooking(base).total_cents);
+  });
   it("advertised price includes the bike per day", () => {
     expect(tourPriceWithBike(34000, 1, 12000)).toBe(46000);
     expect(tourPriceWithBike(62000, 4, 12000)).toBe(110000);
@@ -28,7 +41,7 @@ describe("tour pricing", () => {
   it("reads gear from the Garage page defaults", () => {
     const fields = PAGE_CATALOG["rent"]?.fields ?? [];
     const gear = readRentalGear((k) => readContent({}, fields, k));
-    expect(gear.map((g) => g.dailyCents)).toEqual([1000, 3500, 1000, 1000]);
+    expect(gear.map((g) => g.dailyCents)).toEqual([1000, 1000, 500, 1000, 1000, 1000]);
     expect(parseEuroCents("€35")).toBe(3500);
   });
 });

@@ -1,13 +1,20 @@
 import type { ContentReader } from "./page-content-model";
 
 /** Rental gear sold during tour booking; names and prices come from the Garage page "Available for rent" section. */
-export const GEAR_IDS = ["helmet", "armor", "softbag", "camping"] as const;
+export const GEAR_IDS = ["helmet", "body_armor", "knee", "boots", "softbag", "camping"] as const;
 export type GearId = (typeof GEAR_IDS)[number];
+/** Additional riding equipment is offered as checkboxes in the booking form. */
+export const RIDING_EQUIPMENT_IDS: readonly GearId[] = ["body_armor", "knee", "boots"];
 export type GearItem = { id: GearId; name: string; dailyCents: number };
+
+/** Supplement per day when a single rider books a private tour. */
+export const PRIVATE_TOUR_DAILY_CENTS = 15000;
 
 const GEAR_KEYS: Record<GearId, { name: string; price: string }> = {
   helmet: { name: "not_included_helmet_desc", price: "not_included_helmet_price" },
-  armor: { name: "included_equipment_gear_text_4", price: "included_equipment_gear_text_5" },
+  body_armor: { name: "booking_gear_body_armor_name", price: "booking_gear_body_armor_price" },
+  knee: { name: "booking_gear_knee_name", price: "booking_gear_knee_price" },
+  boots: { name: "booking_gear_boots_name", price: "booking_gear_boots_price" },
   softbag: { name: "not_included_enduristan_desc", price: "not_included_enduristan_price" },
   camping: { name: "not_included_camping_desc", price: "not_included_camping_price" },
 };
@@ -51,6 +58,9 @@ export type TourQuoteInput = {
   riders: number;
   bikes: { name: string; dailyCents: number; units: number }[];
   gear: { name: string; dailyCents: number; qty: number }[];
+  /** Single rider chose a private tour: adds PRIVATE_TOUR_DAILY_CENTS per day. */
+  privateTour?: boolean;
+  privateLabel?: string;
 };
 
 export type TourQuote = {
@@ -80,7 +90,14 @@ export function priceTourBooking(q: TourQuoteInput): TourQuote {
     lines.push({ label: `${g.name} × ${g.qty} · ${q.days}d`, cents });
     addons += cents;
   }
+  // Deposit = dashboard tour deposit per rider + all selected extra gear.
+  const gearCents = addons;
+  if (q.privateTour && q.riders === 1) {
+    const cents = PRIVATE_TOUR_DAILY_CENTS * q.days;
+    lines.push({ label: `${q.privateLabel ?? "Private tour"} · ${q.days}d`, cents });
+    addons += cents;
+  }
   const total = subtotal + addons;
-  const deposit = Math.min(total, q.tourDepositCents * q.riders);
+  const deposit = Math.min(total, q.tourDepositCents * q.riders + gearCents);
   return { days: q.days, lines, subtotal_cents: subtotal, addons_cents: addons, deposit_cents: deposit, total_cents: total };
 }

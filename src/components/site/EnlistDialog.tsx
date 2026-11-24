@@ -5,9 +5,10 @@ import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { listBookableInventoryPublic } from "@/lib/public.functions";
 import { createBookingIntent } from "@/lib/booking.functions";
-import { priceTourBooking, readRentalGear, tourDays, type GearId } from "@/lib/tour-pricing";
+import { submitContactForm } from "@/lib/public.functions";
+import { priceTourBooking, readRentalGear, tourDays, RIDING_EQUIPMENT_IDS, type GearId } from "@/lib/tour-pricing";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { ArrowRight, ArrowLeft, Check, CalendarDays, Bike, Backpack, User, Minus, Plus, ChevronUp } from "lucide-react";
+import { ArrowRight, ArrowLeft, Check, CalendarDays, Bike, Backpack, User, Minus, Plus, ChevronUp, Users, Crown } from "lucide-react";
 import { toast } from "sonner";
 
 type TourLite = { id: string; title: string; durationDays: number | null; maxParticipants?: number | null };
@@ -51,6 +52,7 @@ function Stepper({ value, min, max, onChange, label }: { value: number; min: num
 export function EnlistDialog({ open, onOpenChange, tour }: { open: boolean; onOpenChange: (v: boolean) => void; tour: TourLite }) {
   const pageText = usePageText("book");
   const garageText = usePageText("rent");
+  const homeText = usePageText("home");
   const STEPS = [
     { id: "date", label: pageText("Booking_steps_1363"), Icon: CalendarDays },
     { id: "bike", label: pageText("Booking_steps_1427"), Icon: Bike },
@@ -69,6 +71,12 @@ export function EnlistDialog({ open, onOpenChange, tour }: { open: boolean; onOp
   const [gearQty, setGearQty] = useState<Partial<Record<GearId, number>>>({});
   const [customer, setCustomer] = useState({ full_name: "", email: "", phone: "" });
   const [extra, setExtra] = useState("");
+  const [soloChoice, setSoloChoice] = useState<"" | "private" | "join">("");
+  const [notify, setNotify] = useState({ name: "", email: "", interest: "" });
+  const [notifyState, setNotifyState] = useState<"idle" | "sending" | "sent">("idle");
+  const sendNotify = useServerFn(submitContactForm);
+  const upcoming = [homeText("upcoming_tour_1"), homeText("upcoming_tour_2")].map((t) => t.trim()).filter(Boolean);
+  const isPrivate = riders === 1 && soloChoice === "private";
 
   const fetchInv = useServerFn(listBookableInventoryPublic);
   const { data: inv } = useQuery<Inv>({
@@ -122,14 +130,17 @@ export function EnlistDialog({ open, onOpenChange, tour }: { open: boolean; onOp
       riders,
       bikes: bikeLines,
       gear: gearList.map((g) => ({ name: g.name, dailyCents: g.dailyCents, qty: gearQty[g.id] ?? 0 })),
+      privateTour: isPrivate,
+      privateLabel: pageText("booking_private_line"),
     });
-  }, [tourRow, bikes, bikeIds, bikesAgg, cheapest, days, riders, gearList, gearQty, tour.title, pageText]);
+  }, [tourRow, bikes, bikeIds, bikesAgg, cheapest, days, riders, gearList, gearQty, tour.title, pageText, isPrivate]);
 
   const submit = useServerFn(createBookingIntent);
 
   function reset() {
     setStep(0); setStartDate(""); setEndDate(""); setRiders(1); setBikeIds([""]); setGearQty({});
     setCustomer({ full_name: "", email: "", phone: "" }); setExtra(""); setSummaryOpen(false);
+    setSoloChoice(""); setNotify({ name: "", email: "", interest: "" }); setNotifyState("idle");
   }
   function handleOpenChange(v: boolean) {
     if (!v) reset();
@@ -137,7 +148,7 @@ export function EnlistDialog({ open, onOpenChange, tour }: { open: boolean; onOp
   }
 
   const detailsValid = Boolean(customer.full_name.trim() && /.+@.+\..+/.test(customer.email));
-  const stepValid = (s: number) => (s === 0 ? datesValid : s === 1 ? allBikesChosen : s === 3 ? detailsValid : true);
+  const stepValid = (s: number) => (s === 0 ? datesValid && (riders > 1 || soloChoice === "private") : s === 1 ? allBikesChosen : s === 3 ? detailsValid : true);
   const firstInvalid = [0, 1, 2, 3].find((s) => !stepValid(s)) ?? 4;
   const isLast = step === STEPS.length - 1;
 
@@ -155,6 +166,7 @@ export function EnlistDialog({ open, onOpenChange, tour }: { open: boolean; onOp
             partySize: riders,
             bikes: bikesAgg,
             addons: [],
+            privateTour: isPrivate,
             gear: Object.entries(gearQty).filter(([, q]) => (q ?? 0) > 0).map(([id, qty]) => ({ id: id as GearId, qty: qty as number })),
           },
           customer: { ...customer, notes: extra.trim() },
@@ -170,7 +182,22 @@ export function EnlistDialog({ open, onOpenChange, tour }: { open: boolean; onOp
     }
   }
 
-  const summaryHint = !datesValid ? pageText("booking_pick_date_hint") : !allBikesChosen ? pageText("booking_pick_bike_hint") : "";
+  async function handleNotify() {
+    if (!notify.name.trim() || !/.+@.+\..+/.test(notify.email)) return;
+    setNotifyState("sending");
+    try {
+      await sendNotify({ data: {
+        name: notify.name.trim(), email: notify.email.trim(), dates: startDate ? niceDate(startDate) : "",
+        message: `Solo rider wants to join a group tour.\nViewing: ${tour.title}\nInterested in: ${notify.interest || "Any upcoming group tour"}`,
+      } });
+      setNotifyState("sent");
+    } catch (err: any) {
+      setNotifyState("idle");
+      toast.error(err?.message ?? "Couldn't send");
+    }
+  }
+
+  const summaryHint = !datesValid ? pageText("booking_pick_date_hint") : riders === 1 && soloChoice !== "private" ? pageText("booking_solo_hint") : !allBikesChosen ? pageText("booking_pick_bike_hint") : "";
 
   const Summary = (
     <div className="space-y-4">
@@ -275,6 +302,69 @@ export function EnlistDialog({ open, onOpenChange, tour }: { open: boolean; onOp
                     </div>
                     <Stepper value={riders} min={1} max={maxRiders} onChange={setRiders} label="riders" />
                   </div>
+                  {riders === 1 && (
+                    <div className="space-y-3">
+                      <p className="font-semibold">{pageText("booking_solo_title")}</p>
+                      <div className="grid gap-2 sm:grid-cols-2" role="radiogroup">
+                        {([
+                          { id: "private", Icon: Crown, title: pageText("booking_private_label"), desc: pageText("booking_private_desc") },
+                          { id: "join", Icon: Users, title: pageText("booking_join_label"), desc: pageText("booking_join_desc") },
+                        ] as const).map((o) => {
+                          const sel = soloChoice === o.id;
+                          return (
+                            <button key={o.id} type="button" role="radio" aria-checked={sel} onClick={() => setSoloChoice(o.id)}
+                              className={`flex min-w-0 items-start gap-3 border p-4 text-left transition-colors ${sel ? "border-brand bg-brand/10" : "border-border hover:border-foreground/40"}`}>
+                              <o.Icon className={`mt-0.5 h-5 w-5 shrink-0 ${sel ? "text-brand" : "text-muted-foreground"}`} />
+                              <span className="min-w-0">
+                                <span className="block text-sm font-bold">{o.title}</span>
+                                <span className="mt-1 block text-sm text-muted-foreground">{o.desc}</span>
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {soloChoice === "join" && (
+                        <div className="space-y-4 border border-border bg-card p-4">
+                          {notifyState === "sent" ? (
+                            <p className="flex items-center gap-2 text-sm font-semibold"><Check className="h-4 w-4 text-brand" />{pageText("booking_join_sent")}</p>
+                          ) : (
+                            <>
+                              {upcoming.length ? (
+                                <div>
+                                  <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">{pageText("booking_join_upcoming")}</p>
+                                  <div className="grid gap-2">
+                                    {upcoming.map((u) => {
+                                      const sel = notify.interest === u;
+                                      return (
+                                        <button key={u} type="button" aria-pressed={sel} onClick={() => setNotify({ ...notify, interest: sel ? "" : u })}
+                                          className={`flex items-center justify-between gap-3 border px-3 py-2.5 text-left text-sm font-semibold transition-colors ${sel ? "border-brand bg-brand/10" : "border-border hover:border-foreground/40"}`}>
+                                          <span className="min-w-0 break-words">{u}</span>
+                                          <span className={`grid h-5 w-5 shrink-0 place-items-center border ${sel ? "border-brand bg-brand text-primary-foreground" : "border-border"}`}>{sel && <Check className="h-3 w-3" />}</span>
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
+                                </div>
+                              ) : (
+                                <p className="text-sm text-muted-foreground">{pageText("booking_join_none")}</p>
+                              )}
+                              <div className="grid gap-3 sm:grid-cols-2">
+                                <input aria-label={pageText("tour_booking_popup_text_5")} placeholder={pageText("tour_booking_popup_text_5")} autoComplete="name"
+                                  value={notify.name} onChange={(e) => setNotify({ ...notify, name: e.target.value })} className={inputCls} />
+                                <input aria-label={pageText("tour_booking_popup_text_6")} placeholder={pageText("tour_booking_popup_text_6")} type="email" autoComplete="email"
+                                  value={notify.email} onChange={(e) => setNotify({ ...notify, email: e.target.value })} className={inputCls} />
+                              </div>
+                              <button type="button" onClick={handleNotify}
+                                disabled={notifyState === "sending" || !notify.name.trim() || !/.+@.+\..+/.test(notify.email)}
+                                className="inline-flex w-full items-center justify-center gap-2 bg-foreground px-4 py-3 text-sm font-bold text-background transition-opacity hover:opacity-90 disabled:opacity-40 sm:w-auto">
+                                {pageText("booking_join_notify")}
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -315,6 +405,7 @@ export function EnlistDialog({ open, onOpenChange, tour }: { open: boolean; onOp
                       </div>
                     </fieldset>
                   ))}
+                  <p className="text-xs text-muted-foreground">{pageText("booking_bike_note")}</p>
                 </div>
               )}
 
@@ -325,7 +416,7 @@ export function EnlistDialog({ open, onOpenChange, tour }: { open: boolean; onOp
                     <p className="mt-1 text-sm text-muted-foreground">{pageText("booking_gear_help")}</p>
                   </div>
                   <ul className="divide-y divide-border border border-border">
-                    {gearList.map((g) => (
+                    {gearList.filter((g) => !RIDING_EQUIPMENT_IDS.includes(g.id)).map((g) => (
                       <li key={g.id} className="flex items-center justify-between gap-3 p-4">
                         <div className="min-w-0">
                           <p className="break-words text-sm font-semibold">{g.name}</p>
@@ -336,6 +427,34 @@ export function EnlistDialog({ open, onOpenChange, tour }: { open: boolean; onOp
                       </li>
                     ))}
                   </ul>
+                  {gearList.some((g) => RIDING_EQUIPMENT_IDS.includes(g.id)) && (
+                    <div>
+                      <p className="mb-2 font-semibold">{pageText("booking_riding_equipment_title")}</p>
+                      <ul className="divide-y divide-border border border-border">
+                        {gearList.filter((g) => RIDING_EQUIPMENT_IDS.includes(g.id)).map((g) => {
+                          const qty = gearQty[g.id] ?? 0;
+                          const checked = qty > 0;
+                          return (
+                            <li key={g.id} className="flex items-center justify-between gap-3 p-4">
+                              <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
+                                <input type="checkbox" checked={checked} className="h-5 w-5 shrink-0 accent-brand"
+                                  onChange={(e) => setGearQty((q) => ({ ...q, [g.id]: e.target.checked ? riders : 0 }))} />
+                                <span className="min-w-0">
+                                  <span className="block break-words text-sm font-semibold">{g.name}</span>
+                                  <span className="block text-xs text-muted-foreground">{fmt(g.dailyCents, currency)} {pageText("tour_booking_popup_text_13")}</span>
+                                </span>
+                              </label>
+                              {checked && riders > 1 && (
+                                <Stepper value={qty} min={1} max={riders} label={g.name}
+                                  onChange={(v) => setGearQty((q) => ({ ...q, [g.id]: v }))} />
+                              )}
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  )}
+                  <p className="text-xs text-muted-foreground">{pageText("booking_gear_note")}</p>
                 </div>
               )}
 
