@@ -97,3 +97,45 @@ describe("FAQ insurance deposit", () => {
     });
   }
 });
+
+describe("FAQ cancellation policy", () => {
+  const rules = [
+  [
+    "written notice",
+    "All cancellation or rescheduling requests must be sent in writing via e-mail to [info@funmoto-adventures.com]. Refunds are calculated based on the date we receive your written notice:"
+  ],
+  [
+    "more than 30 days",
+    "More than 30 days: Full refund of the paid deposit and any additional payments made, minus bank/Stripe processing fees — or free rescheduling (subject to availability)."
+  ],
+  [
+    "15 to 30 days",
+    "15 to 30 days:\t50% refund of the paid deposit and any additional payments made, minus bank/Stripe processing fees."
+  ],
+  [
+    "3 to 15 days",
+    "3 to 15 days:\tThe 30% booking deposit is non-refundable; any additional payments made beyond the deposit are refunded in full."
+  ],
+  [
+    "less than 3 days or no-show",
+    "Less than 3 days or No-Show:\t100% non-refundable. No refund is issued for late cancellations, no-shows, early returns, or arriving without valid required documents (Category A or A2 license, passport/ID, or minimum age 21)."
+  ],
+  [
+    "absence notice",
+    "Regardless of time frame, we request that you let us know by email, contact form or by phone at +385 91 545 3696 if you do not plan to attend so we re-open bookings."
+  ]
+] as const;
+  for (const category of FAQ_CATEGORIES) {
+    for (const [rule, expected] of rules) {
+      it(`applies ${rule} in both cancellation answers in ${category.title}`, () => {
+        for (const question of ["Do I get refund if I cancel the tour?", "What is your cancellation policy?"]) {
+          const entry = category.items.find(item => item.q === question);
+          const answer = entry?.a.map(block => block.t === "p" ? block.x : block.i.join("\n")).join("\n") ?? "";
+          expect(answer).toContain(expected);
+          expect(answer).not.toContain("Within 72 hours of the tour");
+          expect(answer).not.toContain("no show fee");
+        }
+      });
+    }
+  }
+});

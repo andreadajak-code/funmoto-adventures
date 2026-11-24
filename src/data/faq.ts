@@ -227,10 +227,8 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     "q": "Do I get refund if I cancel the tour?",
     "a": [
      {
-      "t": "ul",
-      "i": [
-       "For cancellations received at least 72 hours prior to the booked date, we will provide a 100% refund of the deposit. Within 72 hours of the tour, the deposit is non-refundable. Regardless of time frame, we request that you let us know by email, contact form or by phone at +385 91 545 3696 if you do not plan to attend so we re-open bookings."
-      ]
+      "t": "p",
+      "x": "All cancellation or rescheduling requests must be sent in writing via e-mail to [info@funmoto-adventures.com]. Refunds are calculated based on the date we receive your written notice:\n\nMore than 30 days: Full refund of the paid deposit and any additional payments made, minus bank/Stripe processing fees — or free rescheduling (subject to availability).\n15 to 30 days:\t50% refund of the paid deposit and any additional payments made, minus bank/Stripe processing fees.\n3 to 15 days:\tThe 30% booking deposit is non-refundable; any additional payments made beyond the deposit are refunded in full.\nLess than 3 days or No-Show:\t100% non-refundable. No refund is issued for late cancellations, no-shows, early returns, or arriving without valid required documents (Category A or A2 license, passport/ID, or minimum age 21). Regardless of time frame, we request that you let us know by email, contact form or by phone at +385 91 545 3696 if you do not plan to attend so we re-open bookings."
      }
     ]
    },
@@ -238,10 +236,8 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     "q": "What is your cancellation policy?",
     "a": [
      {
-      "t": "ul",
-      "i": [
-       "For guests that do not show up at the requested bookings without notice or that cancel less than 24 hours before the tour, we will charge the billing credit card a 40EUR no show fee per motorcycle."
-      ]
+      "t": "p",
+      "x": "All cancellation or rescheduling requests must be sent in writing via e-mail to [info@funmoto-adventures.com]. Refunds are calculated based on the date we receive your written notice:\n\nMore than 30 days: Full refund of the paid deposit and any additional payments made, minus bank/Stripe processing fees — or free rescheduling (subject to availability).\n15 to 30 days:\t50% refund of the paid deposit and any additional payments made, minus bank/Stripe processing fees.\n3 to 15 days:\tThe 30% booking deposit is non-refundable; any additional payments made beyond the deposit are refunded in full.\nLess than 3 days or No-Show:\t100% non-refundable. No refund is issued for late cancellations, no-shows, early returns, or arriving without valid required documents (Category A or A2 license, passport/ID, or minimum age 21). Regardless of time frame, we request that you let us know by email, contact form or by phone at +385 91 545 3696 if you do not plan to attend so we re-open bookings."
      }
     ]
    }
@@ -523,7 +519,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     "a": [
      {
       "t": "p",
-      "x": "For cancellations received at least 72 hours prior to the booked date, we will provide a 100% refund of the deposit. Within 72 hours of the tour, the deposit is non-refundable. Regardless of time frame, we request that you let us know by email, contact form or by phone at +385 91 545 3696 if you do not plan to attend so we re-open bookings."
+      "x": "All cancellation or rescheduling requests must be sent in writing via e-mail to [info@funmoto-adventures.com]. Refunds are calculated based on the date we receive your written notice:\n\nMore than 30 days: Full refund of the paid deposit and any additional payments made, minus bank/Stripe processing fees — or free rescheduling (subject to availability).\n15 to 30 days:\t50% refund of the paid deposit and any additional payments made, minus bank/Stripe processing fees.\n3 to 15 days:\tThe 30% booking deposit is non-refundable; any additional payments made beyond the deposit are refunded in full.\nLess than 3 days or No-Show:\t100% non-refundable. No refund is issued for late cancellations, no-shows, early returns, or arriving without valid required documents (Category A or A2 license, passport/ID, or minimum age 21). Regardless of time frame, we request that you let us know by email, contact form or by phone at +385 91 545 3696 if you do not plan to attend so we re-open bookings."
      }
     ]
    },
@@ -532,7 +528,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     "a": [
      {
       "t": "p",
-      "x": "For guests that do not show up at the requested bookings without notice or that cancel less than 24 hours before the tour, we will charge the billing credit card a 60EUR no show fee per person or a motorcycle on the tour."
+      "x": "All cancellation or rescheduling requests must be sent in writing via e-mail to [info@funmoto-adventures.com]. Refunds are calculated based on the date we receive your written notice:\n\nMore than 30 days: Full refund of the paid deposit and any additional payments made, minus bank/Stripe processing fees — or free rescheduling (subject to availability).\n15 to 30 days:\t50% refund of the paid deposit and any additional payments made, minus bank/Stripe processing fees.\n3 to 15 days:\tThe 30% booking deposit is non-refundable; any additional payments made beyond the deposit are refunded in full.\nLess than 3 days or No-Show:\t100% non-refundable. No refund is issued for late cancellations, no-shows, early returns, or arriving without valid required documents (Category A or A2 license, passport/ID, or minimum age 21). Regardless of time frame, we request that you let us know by email, contact form or by phone at +385 91 545 3696 if you do not plan to attend so we re-open bookings."
      }
     ]
    }
@@ -825,7 +821,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     "a": [
      {
       "t": "p",
-      "x": "For cancellations received at least 72 hours prior to the booked date, we will provide a 100% refund of the deposit. Within 72 hours of the tour, the deposit is non-refundable. Regardless of time frame, we request that you let us know by email, contact form or by phone at +385 91 545 3696 if you do not plan to attend so we re-open bookings."
+      "x": "All cancellation or rescheduling requests must be sent in writing via e-mail to [info@funmoto-adventures.com]. Refunds are calculated based on the date we receive your written notice:\n\nMore than 30 days: Full refund of the paid deposit and any additional payments made, minus bank/Stripe processing fees — or free rescheduling (subject to availability).\n15 to 30 days:\t50% refund of the paid deposit and any additional payments made, minus bank/Stripe processing fees.\n3 to 15 days:\tThe 30% booking deposit is non-refundable; any additional payments made beyond the deposit are refunded in full.\nLess than 3 days or No-Show:\t100% non-refundable. No refund is issued for late cancellations, no-shows, early returns, or arriving without valid required documents (Category A or A2 license, passport/ID, or minimum age 21). Regardless of time frame, we request that you let us know by email, contact form or by phone at +385 91 545 3696 if you do not plan to attend so we re-open bookings."
      }
     ]
    },
@@ -834,7 +830,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     "a": [
      {
       "t": "p",
-      "x": "For guests that do not show up at the requested bookings without notice or that cancel less than 24 hours before the tour, we will charge the billing credit card a 60EUR no show fee per person and motorcycle on the tour."
+      "x": "All cancellation or rescheduling requests must be sent in writing via e-mail to [info@funmoto-adventures.com]. Refunds are calculated based on the date we receive your written notice:\n\nMore than 30 days: Full refund of the paid deposit and any additional payments made, minus bank/Stripe processing fees — or free rescheduling (subject to availability).\n15 to 30 days:\t50% refund of the paid deposit and any additional payments made, minus bank/Stripe processing fees.\n3 to 15 days:\tThe 30% booking deposit is non-refundable; any additional payments made beyond the deposit are refunded in full.\nLess than 3 days or No-Show:\t100% non-refundable. No refund is issued for late cancellations, no-shows, early returns, or arriving without valid required documents (Category A or A2 license, passport/ID, or minimum age 21). Regardless of time frame, we request that you let us know by email, contact form or by phone at +385 91 545 3696 if you do not plan to attend so we re-open bookings."
      }
     ]
    }

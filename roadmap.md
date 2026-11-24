@@ -1,3 +1,6 @@
+# Cancellation policy
+- [x] Update refund/cancellation answers across all six tour FAQs, three FAQ categories, and dashboard editors; verified all refund tiers, signed-in FAQ save/reload, public readback, phone fit, and 67 passing tests.
+
 # Tour inclusions copy
 - [x] Rename tour equipment FAQ to "Can I rent riding gear?" with the new gear/camping rental prices, add the Enduristan soft bag/panniers sentence, and delete the older "at your office" duplicate (client confirmed); verified database, Vis Island page, and rule tests.
 - [x] Move Motorcycle and Gas out of tour "not included" FAQ answers into the "included in the price" answers; verified database, Vis Island page, and 42 rule tests.
