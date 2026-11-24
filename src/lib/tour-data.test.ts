@@ -158,7 +158,7 @@ describe("current tour inclusions and capacity", () => {
     for (const tour of tours) {
       const faq = tour.tour_faqs.find(item => item.question === "Can I rent riding gear?");
       expect(faq, tour.slug).toBeDefined();
-      expect(faq?.answer, tour.slug).toBe("We offer both riding and camping gear for rent. An ADV helmet and gloves are 10€ per day. Body armor, knee protectors and ADV boots are additional 35€ per day. Prices are adjusted according to the amount of rental period (more days, less price per day). We also rent a tent, a sleeping bag and matress for 20€ per day.");
+      expect(faq?.answer, tour.slug).toBe("We offer both riding and camping gear for rent. An ADV helmet and gloves are 10€ per day. Body armor, knee protectors and ADV boots are additional 35€ per day. Prices are adjusted according to the amount of rental period (more days, less price per day). We also rent a tent, a sleeping bag and matress for 20€ per day. There is also a possibility of renting the Enduristan soft bag or panniers for 20€ per day.");
       expect(tour.tour_faqs.some(item => item.question === "What equipment do I get for the tour?"), tour.slug).toBe(false);
       expect(tour.tour_faqs.some(item => /riding gear at yo.*office/i.test(item.question)), tour.slug).toBe(false);
     }
