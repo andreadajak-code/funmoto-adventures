@@ -119,6 +119,17 @@ describe("current tour inclusions and capacity", () => {
     }
   });
 
+  it("mentions riding and camping gear rental in every tour price-included FAQ", async () => {
+    const tours = await readTours();
+    expect(tours.length).toBeGreaterThanOrEqual(6);
+    for (const tour of tours) {
+      const faq = tour.tour_faqs.find(item => item.question.startsWith("What is included in the price"));
+      if (!faq) continue;
+      expect(faq.answer, tour.slug).toContain("There is also a possibility of renting a riding and camping gear.");
+      expect(faq.answer, tour.slug).toContain("If chosen, at the end of the booking process the final price is defined.");
+      expect(faq.answer, tour.slug).not.toContain("upon choosing the motorcycle");
+    }
+  });
   it("sets every published tour's maximum group to seven riders", async () => {
     const tours = await readTours();
     expect(tours.length).toBeGreaterThanOrEqual(6);
