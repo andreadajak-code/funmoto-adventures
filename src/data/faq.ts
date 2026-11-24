@@ -163,8 +163,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       "t": "ul",
       "i": [
        "The address of the office and a pick-up/drop-off location is Dubrovačka 26, 21000 Split.",
-       "The office is just at the entrance to the city of Split, conviniently placed by the coastal road to make it easier to start navigating the traffic for the start and avoid the inner city traffic stress. It is also set by Pub&Grill “Ventil”, a biker’s meet up place and bar in Split.",
-       "You can take a taxi or local buses.",
+       "The office and a pick-up/drop-off location is in the city of Split, just 15mins walking distance from the city center. Any taxi service can take you there.",
        "If you would like a transfer to be arranged, please contact us"
       ]
      }
@@ -381,8 +380,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       "t": "ul",
       "i": [
        "The address of the office and a pick-up/drop-off location is Dubrovačka 26, 21000 Split.",
-       "The office is just at the entrance to the city of Split, conviniently placed by the coastal road to make it easier to start navigating the traffic for the start and avoid the inner city traffic stress. It is also set by Pub&Grill “Ventil”, a biker’s meet up place and bar in Split.",
-       "You can take a taxi or local buses.",
+       "The office and a pick-up/drop-off location is in the city of Split, just 15mins walking distance from the city center. Any taxi service can take you there.",
        "If you would like a transfer to be arranged, please contact us"
       ]
      }
@@ -670,8 +668,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       "t": "ul",
       "i": [
        "The address of the office and a pick-up/drop-off location is Dubrovačka 26, 21000 Split.",
-       "The office is just at the entrance to the city of Split, conviniently placed by the coastal road to make it easier to start navigating the traffic for the start and avoid the inner city traffic stress. It is also set by Pub&Grill “Ventil”, a biker’s meet up place and bar in Split.",
-       "You can take a taxi or local buses.",
+       "The office and a pick-up/drop-off location is in the city of Split, just 15mins walking distance from the city center. Any taxi service can take you there.",
        "If you would like a transfer to be arranged, please contact us"
       ]
      }

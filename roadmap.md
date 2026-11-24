@@ -1,4 +1,5 @@
 # Tour inclusions copy
+- [x] Replace pick-up location FAQ answer with Split city-center wording across all tours, FAQ categories, and dashboard editors; verified public pages, dashboard fields, and 39 rule tests.
 - [x] Replace private-tour group-size FAQ answer with 2-to-max-7 wording across all tours, FAQ categories, and dashboard editors; verified public pages, dashboard fields, and 36 rule tests.
 - [x] Replace group-booking FAQ answer with private-tour/individual-training wording across all tours, FAQ categories, and dashboard editors; verified public pages, dashboard fields, and 33 rule tests.
 - [x] Replace insurance coverage FAQ answers with compulsory third-party liability wording; verified all six tours, three FAQ categories, dashboard answers, phone layout, and 30 rule tests.

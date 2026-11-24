@@ -72,6 +72,20 @@ describe("FAQ private tour group size", () => {
   }
 });
 
+describe("FAQ pick-up location", () => {
+  for (const category of FAQ_CATEGORIES) {
+    const entry = category.items.find(item => item.q === "Where is the pick-up/drop-off location and how do I get there?");
+    if (!entry) continue;
+    it(`places the office in Split near the city center in ${category.title}`, () => {
+      const lines = entry.a.flatMap(block => block.t === "p" ? [block.x] : block.i);
+      expect(lines).toContain("The address of the office and a pick-up/drop-off location is Dubrovačka 26, 21000 Split.");
+      expect(lines).toContain("The office and a pick-up/drop-off location is in the city of Split, just 15mins walking distance from the city center. Any taxi service can take you there.");
+      expect(lines.join(" ")).not.toContain("Duće");
+      expect(lines.join(" ")).not.toContain("Bracera");
+    });
+  }
+});
+
 describe("FAQ insurance deposit", () => {
   for (const category of FAQ_CATEGORIES) {
     it(`states 300€ in ${category.title}`, () => {

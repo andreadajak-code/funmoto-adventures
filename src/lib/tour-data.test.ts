@@ -89,6 +89,17 @@ describe("current tour inclusions and capacity", () => {
       expect(faq?.answer, tour.slug).not.toContain("max 6 people");
     }
   });
+  it("places the pick-up office in Split near the city center in every tour FAQ", async () => {
+    const tours = await readTours();
+    expect(tours.length).toBeGreaterThanOrEqual(6);
+    for (const tour of tours) {
+      const faq = tour.tour_faqs.find(item => item.question === "Where is the pick-up/drop-off location and how do I get there?");
+      expect(faq?.answer, tour.slug).toContain("in the city of Split, just 15mins walking distance from the city center");
+      expect(faq?.answer, tour.slug).toContain("Any taxi service can take you there.");
+      expect(faq?.answer, tour.slug).not.toContain("Duće");
+      expect(faq?.answer, tour.slug).not.toContain("Bracera");
+    }
+  });
   it("states a 300€ insurance deposit in every published tour FAQ", async () => {
     const tours = await readTours();
     expect(tours.length).toBeGreaterThanOrEqual(6);
