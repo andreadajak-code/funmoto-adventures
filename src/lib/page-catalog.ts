@@ -326,8 +326,8 @@ export const PAGE_CATALOG: Record<string, PageDefinition> = {
     { key: "Riding_equipment_image_1766", label: "Equipment photo 10", section: "Riding equipment", kind: "image", defaultValue: pageAsset16.url },
     { key: "Riding_equipment_1787", label: "Body armor, ADV boots, knee protectors", section: "Riding equipment", kind: "text", defaultValue: "Body armor, ADV boots, knee protectors" },
     { key: "included_equipment_gear_text_7", label: "Riding equipment", section: "Riding equipment", kind: "text", defaultValue: "Riding equipment" },
-    { key: "included_equipment_gear_text_8", label: "In price of the rent", section: "Riding equipment", kind: "text", defaultValue: "In price of the rent" },
-    { key: "included_equipment_gear_text_9", label: "For rent", section: "Riding equipment", kind: "text", defaultValue: "For rent" },
+    { key: "included_equipment_gear_text_8", label: "For rent badge", section: "Riding equipment", kind: "text", defaultValue: "For rent" },
+    { key: "included_equipment_gear_text_9", label: "Available for rent badge", section: "Riding equipment", kind: "text", defaultValue: "Available for rent" },
   ] },
   "tours": { title: "Tours", path: "/tours", fields: [
     { key: "field_directory_image_1", label: "Photo", section: "Hero", kind: "image", defaultValue: pageAsset6 },
