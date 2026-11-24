@@ -45,3 +45,5 @@
 
 # Homepage section titles
 - [x] Remove all numbered section titles (02 Field map, 03 Coming next, 04 Expeditions, 05 What we do, 06 Action in photos, 07 Riders say, 08 Enlist) from the homepage and their dashboard editors.
+
+- [ ] Rewire booking deposit checkout to built-in payments (Croatia, tax calculation only since tours are in-person) — waiting on user go-ahead
