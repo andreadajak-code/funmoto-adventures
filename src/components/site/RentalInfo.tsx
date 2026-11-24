@@ -107,16 +107,25 @@ export function RentalExtras() {
           </div>
           <div className="rounded-xl border border-border bg-background p-6">
             <h2 className="font-display text-2xl font-extrabold">{pageText("included_equipment_gear_text_3")}</h2>
-            <div className="mt-4 flex gap-3">
-              <X className="mt-0.5 h-5 w-5 flex-none text-muted-foreground" />
-              <div className="min-w-0">
-                <p>{pageText("included_equipment_gear_text_4")}</p>
-                <p className="mt-2">
-                  <span className="font-display text-2xl font-extrabold text-brand">{pageText("included_equipment_gear_text_5")}</span>
-                  <span className="text-sm text-muted-foreground"> {pageText("included_equipment_gear_text_6")}</span>
-                </p>
-              </div>
-            </div>
+            <ul className="mt-4 space-y-5">
+              {[
+                ["not_included_helmet_desc", "not_included_helmet_price"],
+                ["included_equipment_gear_text_4", "included_equipment_gear_text_5"],
+                ["not_included_enduristan_desc", "not_included_enduristan_price"],
+                ["not_included_camping_desc", "not_included_camping_price"],
+              ].map(([descKey, priceKey]) => (
+                <li key={descKey} className="flex gap-3">
+                  <X className="mt-0.5 h-5 w-5 flex-none text-muted-foreground" />
+                  <div className="min-w-0">
+                    <p>{pageText(descKey)}</p>
+                    <p className="mt-2">
+                      <span className="font-display text-2xl font-extrabold text-brand">{pageText(priceKey)}</span>
+                      <span className="text-sm text-muted-foreground"> {pageText("included_equipment_gear_text_6")}</span>
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
 
