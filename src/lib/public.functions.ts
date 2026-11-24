@@ -350,3 +350,32 @@ export const getJournalPostPublic = createServerFn({ method: "GET" })
       })),
     };
   });
+/* =========================================================================
+ * Upcoming group departures for a tour (confirmed bookings only).
+ * Returns only dates and rider counts — never customer data.
+ * =======================================================================*/
+export const listTourGroupDepartures = createServerFn({ method: "GET" })
+  .inputValidator((d: unknown) => z.object({ tourId: z.string().uuid() }).parse(d))
+  .handler(async ({ data }) => {
+    const today = new Date().toISOString().slice(0, 10);
+    const [{ data: tour }, { data: rows }] = await Promise.all([
+      supabaseAdmin.from("tours").select("max_participants,published").eq("id", data.tourId).maybeSingle(),
+      supabaseAdmin
+        .from("bookings")
+        .select("start_date,end_date,party_size")
+        .eq("tour_id", data.tourId)
+        .eq("status", "confirmed")
+        .gt("start_date", today)
+        .order("start_date"),
+    ]);
+    if (!tour?.published) return [];
+    const max = tour.max_participants ?? 7;
+    const byDate = new Map<string, { start_date: string; end_date: string; riders: number }>();
+    for (const r of rows ?? []) {
+      const key = `${r.start_date}|${r.end_date}`;
+      const cur = byDate.get(key) ?? { start_date: r.start_date, end_date: r.end_date, riders: 0 };
+      cur.riders += r.party_size ?? 1;
+      byDate.set(key, cur);
+    }
+    return [...byDate.values()].map((d) => ({ ...d, spots_left: Math.max(0, max - d.riders) })).filter((d) => d.spots_left > 0);
+  });

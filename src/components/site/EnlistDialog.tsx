@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { listBookableInventoryPublic } from "@/lib/public.functions";
 import { createBookingIntent } from "@/lib/booking.functions";
-import { submitContactForm } from "@/lib/public.functions";
+import { submitContactForm, listTourGroupDepartures } from "@/lib/public.functions";
 import { priceTourBooking, readRentalGear, tourDays, RIDING_EQUIPMENT_IDS, type GearId } from "@/lib/tour-pricing";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { ArrowRight, ArrowLeft, Check, CalendarDays, Bike, Backpack, User, Minus, Plus, ChevronUp, Users, Crown } from "lucide-react";
@@ -52,7 +52,6 @@ function Stepper({ value, min, max, onChange, label }: { value: number; min: num
 export function EnlistDialog({ open, onOpenChange, tour }: { open: boolean; onOpenChange: (v: boolean) => void; tour: TourLite }) {
   const pageText = usePageText("book");
   const garageText = usePageText("rent");
-  const homeText = usePageText("home");
   const STEPS = [
     { id: "date", label: pageText("Booking_steps_1363"), Icon: CalendarDays },
     { id: "bike", label: pageText("Booking_steps_1427"), Icon: Bike },
@@ -75,7 +74,14 @@ export function EnlistDialog({ open, onOpenChange, tour }: { open: boolean; onOp
   const [notify, setNotify] = useState({ name: "", email: "", interest: "" });
   const [notifyState, setNotifyState] = useState<"idle" | "sending" | "sent">("idle");
   const sendNotify = useServerFn(submitContactForm);
-  const upcoming = [homeText("upcoming_tour_1"), homeText("upcoming_tour_2")].map((t) => t.trim()).filter(Boolean);
+  const fetchDepartures = useServerFn(listTourGroupDepartures);
+  const { data: departures = [], isLoading: departuresLoading } = useQuery({
+    queryKey: ["tour-departures", tour.id],
+    queryFn: () => fetchDepartures({ data: { tourId: tour.id } }),
+    enabled: open && riders === 1 && soloChoice === "join",
+    staleTime: 60_000,
+  });
+  const [joinKey, setJoinKey] = useState("");
   const isPrivate = riders === 1 && soloChoice === "private";
 
   const fetchInv = useServerFn(listBookableInventoryPublic);
@@ -140,7 +146,7 @@ export function EnlistDialog({ open, onOpenChange, tour }: { open: boolean; onOp
   function reset() {
     setStep(0); setStartDate(""); setEndDate(""); setRiders(1); setBikeIds([""]); setGearQty({});
     setCustomer({ full_name: "", email: "", phone: "" }); setExtra(""); setSummaryOpen(false);
-    setSoloChoice(""); setNotify({ name: "", email: "", interest: "" }); setNotifyState("idle");
+    setSoloChoice(""); setNotify({ name: "", email: "", interest: "" }); setNotifyState("idle"); setJoinKey("");
   }
   function handleOpenChange(v: boolean) {
     if (!v) reset();
@@ -148,7 +154,7 @@ export function EnlistDialog({ open, onOpenChange, tour }: { open: boolean; onOp
   }
 
   const detailsValid = Boolean(customer.full_name.trim() && /.+@.+\..+/.test(customer.email));
-  const stepValid = (s: number) => (s === 0 ? datesValid && (riders > 1 || soloChoice === "private") : s === 1 ? allBikesChosen : s === 3 ? detailsValid : true);
+  const stepValid = (s: number) => (s === 0 ? datesValid && (riders > 1 || soloChoice === "private" || (soloChoice === "join" && Boolean(joinKey))) : s === 1 ? allBikesChosen : s === 3 ? detailsValid : true);
   const firstInvalid = [0, 1, 2, 3].find((s) => !stepValid(s)) ?? 4;
   const isLast = step === STEPS.length - 1;
 
@@ -188,7 +194,7 @@ export function EnlistDialog({ open, onOpenChange, tour }: { open: boolean; onOp
     try {
       await sendNotify({ data: {
         name: notify.name.trim(), email: notify.email.trim(), dates: startDate ? niceDate(startDate) : "",
-        message: `Solo rider wants to join a group tour.\nViewing: ${tour.title}\nInterested in: ${notify.interest || "Any upcoming group tour"}`,
+        message: `Solo rider wants to join a group tour.\nViewing: ${tour.title}\nWants to be notified about the next group departure of this tour.`,
       } });
       setNotifyState("sent");
     } catch (err: any) {
@@ -197,7 +203,7 @@ export function EnlistDialog({ open, onOpenChange, tour }: { open: boolean; onOp
     }
   }
 
-  const summaryHint = !datesValid ? pageText("booking_pick_date_hint") : riders === 1 && soloChoice !== "private" ? pageText("booking_solo_hint") : !allBikesChosen ? pageText("booking_pick_bike_hint") : "";
+  const summaryHint = !datesValid ? pageText("booking_pick_date_hint") : riders === 1 && soloChoice !== "private" && !joinKey ? pageText("booking_solo_hint") : !allBikesChosen ? pageText("booking_pick_bike_hint") : "";
 
   const Summary = (
     <div className="space-y-4">
@@ -280,7 +286,7 @@ export function EnlistDialog({ open, onOpenChange, tour }: { open: boolean; onOp
                     <div className="min-w-0">
                       <label htmlFor="enlist-start" className="mb-1.5 block text-sm font-semibold">{pageText("tour_booking_popup_text_2")}</label>
                       <input id="enlist-start" type="date" min={new Date().toISOString().slice(0, 10)} value={startDate}
-                        onChange={(e) => setStartDate(e.target.value)} className={inputCls} />
+                        onChange={(e) => { setStartDate(e.target.value); setJoinKey(""); }} className={inputCls} />
                     </div>
                     {!fixedDays && (
                       <div className="min-w-0">
@@ -312,7 +318,7 @@ export function EnlistDialog({ open, onOpenChange, tour }: { open: boolean; onOp
                         ] as const).map((o) => {
                           const sel = soloChoice === o.id;
                           return (
-                            <button key={o.id} type="button" role="radio" aria-checked={sel} onClick={() => setSoloChoice(o.id)}
+                            <button key={o.id} type="button" role="radio" aria-checked={sel} onClick={() => { setSoloChoice(o.id); if (o.id === "private") setJoinKey(""); }}
                               className={`flex min-w-0 items-start gap-3 border p-4 text-left transition-colors ${sel ? "border-brand bg-brand/10" : "border-border hover:border-foreground/40"}`}>
                               <o.Icon className={`mt-0.5 h-5 w-5 shrink-0 ${sel ? "text-brand" : "text-muted-foreground"}`} />
                               <span className="min-w-0">
@@ -329,21 +335,29 @@ export function EnlistDialog({ open, onOpenChange, tour }: { open: boolean; onOp
                             <p className="flex items-center gap-2 text-sm font-semibold"><Check className="h-4 w-4 text-brand" />{pageText("booking_join_sent")}</p>
                           ) : (
                             <>
-                              {upcoming.length ? (
+                              {departuresLoading ? (
+                                <div className="h-12 animate-pulse bg-muted" />
+                              ) : departures.length ? (
                                 <div>
                                   <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">{pageText("booking_join_upcoming")}</p>
                                   <div className="grid gap-2">
-                                    {upcoming.map((u) => {
-                                      const sel = notify.interest === u;
+                                    {departures.map((d) => {
+                                      const key = `${d.start_date}|${d.end_date}`;
+                                      const sel = joinKey === key;
                                       return (
-                                        <button key={u} type="button" aria-pressed={sel} onClick={() => setNotify({ ...notify, interest: sel ? "" : u })}
-                                          className={`flex items-center justify-between gap-3 border px-3 py-2.5 text-left text-sm font-semibold transition-colors ${sel ? "border-brand bg-brand/10" : "border-border hover:border-foreground/40"}`}>
-                                          <span className="min-w-0 break-words">{u}</span>
+                                        <button key={key} type="button" aria-pressed={sel}
+                                          onClick={() => { setJoinKey(key); setStartDate(d.start_date); setEndDate(d.end_date); }}
+                                          className={`flex items-center justify-between gap-3 border px-3 py-2.5 text-left text-sm transition-colors ${sel ? "border-brand bg-brand/10" : "border-border hover:border-foreground/40"}`}>
+                                          <span className="min-w-0">
+                                            <span className="block font-semibold">{niceDate(d.start_date)}{d.end_date !== d.start_date ? ` → ${niceDate(d.end_date)}` : ""}</span>
+                                            <span className="block text-xs text-muted-foreground">{d.riders} {pageText("booking_join_riders")} · {d.spots_left} {pageText("booking_join_spots")}</span>
+                                          </span>
                                           <span className={`grid h-5 w-5 shrink-0 place-items-center border ${sel ? "border-brand bg-brand text-primary-foreground" : "border-border"}`}>{sel && <Check className="h-3 w-3" />}</span>
                                         </button>
                                       );
                                     })}
                                   </div>
+                                  <p className="mt-3 text-xs text-muted-foreground">{pageText("booking_join_or_notify")}</p>
                                 </div>
                               ) : (
                                 <p className="text-sm text-muted-foreground">{pageText("booking_join_none")}</p>
