@@ -99,6 +99,12 @@ describe("FAQ insurance deposit", () => {
 });
 
 describe("FAQ cancellation policy", () => {
+  for (const category of FAQ_CATEGORIES) {
+    it(`removes the duplicate refund entry but retains cancellation policy in ${category.title}`, () => {
+      expect(category.items.filter(item => item.q.toLowerCase() === "do i get refund if i cancel the tour?")).toHaveLength(0);
+      expect(category.items.filter(item => item.q === "What is your cancellation policy?")).toHaveLength(1);
+    });
+  }
   const rules = [
   [
     "written notice",
@@ -127,8 +133,8 @@ describe("FAQ cancellation policy", () => {
 ] as const;
   for (const category of FAQ_CATEGORIES) {
     for (const [rule, expected] of rules) {
-      it(`applies ${rule} in both cancellation answers in ${category.title}`, () => {
-        for (const question of ["Do I get refund if I cancel the tour?", "What is your cancellation policy?"]) {
+      it(`applies ${rule} in the cancellation policy answer in ${category.title}`, () => {
+        for (const question of ["What is your cancellation policy?"]) {
           const entry = category.items.find(item => item.q === question);
           const answer = entry?.a.map(block => block.t === "p" ? block.x : block.i.join("\n")).join("\n") ?? "";
           expect(answer).toContain(expected);

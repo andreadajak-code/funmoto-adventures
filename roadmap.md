@@ -1,3 +1,6 @@
+# Refund FAQ removal
+- [x] Remove the duplicate refund question from all FAQ categories, tours, and dashboard editors; verified all public pages and signed-in editors, preserved cancellation policy, and passed 71 tests.
+
 # Cancellation policy
 - [x] Update refund/cancellation answers across all six tour FAQs, three FAQ categories, and dashboard editors; verified all refund tiers, signed-in FAQ save/reload, public readback, phone fit, and 67 passing tests.
 

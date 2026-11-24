@@ -171,6 +171,14 @@ describe("current tour inclusions and capacity", () => {
 });
 
 describe("tour cancellation policy", () => {
+  it("removes the duplicate refund entry but retains cancellation policy across every tour", async () => {
+    const tours = await readTours();
+    expect(tours.length).toBeGreaterThanOrEqual(6);
+    for (const tour of tours) {
+      expect(tour.tour_faqs.filter(item => item.question.toLowerCase() === "do i get refund if i cancel the tour?"), tour.slug).toHaveLength(0);
+      expect(tour.tour_faqs.filter(item => item.question === "What is your cancellation policy?"), tour.slug).toHaveLength(1);
+    }
+  });
   const rules = [
   [
     "written notice",
@@ -198,11 +206,11 @@ describe("tour cancellation policy", () => {
   ]
 ] as const;
   for (const [rule, expected] of rules) {
-    it(`applies ${rule} in both cancellation answers across every tour`, async () => {
+    it(`applies ${rule} in the cancellation policy answer across every tour`, async () => {
       const tours = await readTours();
       expect(tours.length).toBeGreaterThanOrEqual(6);
       for (const tour of tours) {
-        for (const question of ["Do I get refund if I cancel the tour?", "What is your cancellation policy?"]) {
+        for (const question of ["What is your cancellation policy?"]) {
           const faq = tour.tour_faqs.find(item => item.question === question);
           expect(faq?.answer, tour.slug).toContain(expected);
           expect(faq?.answer, tour.slug).not.toContain("Within 72 hours of the tour");

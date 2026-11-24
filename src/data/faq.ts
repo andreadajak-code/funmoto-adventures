@@ -224,15 +224,6 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     ]
    },
    {
-    "q": "Do I get refund if I cancel the tour?",
-    "a": [
-     {
-      "t": "p",
-      "x": "All cancellation or rescheduling requests must be sent in writing via e-mail to [info@funmoto-adventures.com]. Refunds are calculated based on the date we receive your written notice:\n\nMore than 30 days: Full refund of the paid deposit and any additional payments made, minus bank/Stripe processing fees — or free rescheduling (subject to availability).\n15 to 30 days:\t50% refund of the paid deposit and any additional payments made, minus bank/Stripe processing fees.\n3 to 15 days:\tThe 30% booking deposit is non-refundable; any additional payments made beyond the deposit are refunded in full.\nLess than 3 days or No-Show:\t100% non-refundable. No refund is issued for late cancellations, no-shows, early returns, or arriving without valid required documents (Category A or A2 license, passport/ID, or minimum age 21). Regardless of time frame, we request that you let us know by email, contact form or by phone at +385 91 545 3696 if you do not plan to attend so we re-open bookings."
-     }
-    ]
-   },
-   {
     "q": "What is your cancellation policy?",
     "a": [
      {
@@ -511,15 +502,6 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
      {
       "t": "p",
       "x": "If the weather appears to be really bad on your requested booking date (in case of showers or strong wind on the booked date), we will reschedule your booking for the following date, if possible. If not, we will refund you the amount paid during the booking process on the website."
-     }
-    ]
-   },
-   {
-    "q": "Do I get refund if I cancel the tour?",
-    "a": [
-     {
-      "t": "p",
-      "x": "All cancellation or rescheduling requests must be sent in writing via e-mail to [info@funmoto-adventures.com]. Refunds are calculated based on the date we receive your written notice:\n\nMore than 30 days: Full refund of the paid deposit and any additional payments made, minus bank/Stripe processing fees — or free rescheduling (subject to availability).\n15 to 30 days:\t50% refund of the paid deposit and any additional payments made, minus bank/Stripe processing fees.\n3 to 15 days:\tThe 30% booking deposit is non-refundable; any additional payments made beyond the deposit are refunded in full.\nLess than 3 days or No-Show:\t100% non-refundable. No refund is issued for late cancellations, no-shows, early returns, or arriving without valid required documents (Category A or A2 license, passport/ID, or minimum age 21). Regardless of time frame, we request that you let us know by email, contact form or by phone at +385 91 545 3696 if you do not plan to attend so we re-open bookings."
      }
     ]
    },
@@ -813,15 +795,6 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
      {
       "t": "p",
       "x": "If the weather appears to be really bad on your booked date (in case of showers or strong wind), we will reschedule your booking for the following date, if possible. If not, we will refund you the amount paid during the booking process on the website."
-     }
-    ]
-   },
-   {
-    "q": "Do I get refund if I cancel the tour?",
-    "a": [
-     {
-      "t": "p",
-      "x": "All cancellation or rescheduling requests must be sent in writing via e-mail to [info@funmoto-adventures.com]. Refunds are calculated based on the date we receive your written notice:\n\nMore than 30 days: Full refund of the paid deposit and any additional payments made, minus bank/Stripe processing fees — or free rescheduling (subject to availability).\n15 to 30 days:\t50% refund of the paid deposit and any additional payments made, minus bank/Stripe processing fees.\n3 to 15 days:\tThe 30% booking deposit is non-refundable; any additional payments made beyond the deposit are refunded in full.\nLess than 3 days or No-Show:\t100% non-refundable. No refund is issued for late cancellations, no-shows, early returns, or arriving without valid required documents (Category A or A2 license, passport/ID, or minimum age 21). Regardless of time frame, we request that you let us know by email, contact form or by phone at +385 91 545 3696 if you do not plan to attend so we re-open bookings."
      }
     ]
    },
