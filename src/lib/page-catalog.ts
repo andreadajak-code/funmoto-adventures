@@ -295,7 +295,7 @@ export const PAGE_CATALOG: Record<string, PageDefinition> = {
     { key: "Included_equipment___gear_4998", label: "ADV helmet and gloves", section: "Included / not included", kind: "text", defaultValue: "" },
     { key: "Included_equipment___gear_5022", label: "USB Plug and mobile phone holder", section: "Included / not included", kind: "text", defaultValue: "USB Plug and mobile phone holder" },
     { key: "Included_equipment___gear_5058", label: "Taxes and insurance", section: "Included / not included", kind: "text", defaultValue: "Taxes and insurance" },
-    { key: "included_equipment_gear_text_3", label: "Not included in price", section: "Included / not included", kind: "text", defaultValue: "Not included in price" },
+    { key: "included_equipment_gear_text_3", label: "Available for rent", section: "Included / not included", kind: "text", defaultValue: "Available for rent" },
     { key: "included_equipment_gear_text_4", label: "Additional riding equipment: body armor, knee protectors, ADV boots", section: "Included / not included", kind: "text", defaultValue: "Additional riding equipment: body armor, knee protectors, ADV boots" },
     { key: "included_equipment_gear_text_5", label: "€35", section: "Included / not included", kind: "text", defaultValue: "€35" },
     { key: "included_equipment_gear_text_6", label: "/ day", section: "Included / not included", kind: "text", defaultValue: "/ day" },

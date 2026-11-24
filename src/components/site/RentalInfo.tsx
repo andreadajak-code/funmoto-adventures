@@ -96,11 +96,11 @@ export function RentalExtras() {
           <Wrench className="h-4 w-4 text-brand" />
           {pageText("included_equipment_gear_text_1")}</p>
 
-        <div className="mt-10 grid gap-6 md:grid-cols-2">
+        <div className="mt-10 grid gap-6">
           <div className="rounded-xl border border-border bg-background p-6">
             <h2 className="font-display text-2xl font-extrabold">{pageText("included_equipment_gear_text_2")}</h2>
             <ul className="mt-4 space-y-3">
-              {[pageText("Included_equipment___gear_4998"), pageText("Included_equipment___gear_5022"), pageText("Included_equipment___gear_5058")].map((t) => (
+              {[pageText("Included_equipment___gear_4998"), pageText("Included_equipment___gear_5022"), pageText("Included_equipment___gear_5058")].filter((t) => t.trim()).map((t) => (
                 <li key={t} className="flex gap-3"><Check className="mt-0.5 h-5 w-5 flex-none text-brand" />{t}</li>
               ))}
             </ul>
