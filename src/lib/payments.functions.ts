@@ -18,11 +18,12 @@ export const createDepositCheckout = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: booking } = await supabaseAdmin
       .from("bookings")
-      .select("id,code,status,currency,deposit_cents,customers(email)")
+      .select("id,code,status,approved_at,paid_at,currency,deposit_cents,customers(email)")
       .eq("code", data.code)
       .maybeSingle();
     if (!booking) return { error: "Booking not found." };
-    if (booking.status !== "pending") return { error: "This booking is already paid or closed." };
+    if (booking.status === "cancelled" || booking.status === "refunded" || booking.paid_at) return { error: "This booking is already paid or closed." };
+    if (!booking.approved_at) return { error: "This booking hasn't been approved yet. We'll email you a payment link once it is." };
     if (!booking.deposit_cents || booking.deposit_cents < 50) return { error: "No deposit is due for this booking." };
 
     const email = (booking as any).customers?.email as string | undefined;

@@ -387,6 +387,8 @@ export type Database = {
       bookings: {
         Row: {
           addons_cents: number
+          approved_at: string | null
+          calendar_event_id: string | null
           code: string
           created_at: string
           currency: string
@@ -395,6 +397,7 @@ export type Database = {
           end_date: string
           id: string
           notes: string | null
+          paid_at: string | null
           party_size: number
           start_date: string
           status: Database["public"]["Enums"]["booking_status"]
@@ -408,6 +411,8 @@ export type Database = {
         }
         Insert: {
           addons_cents?: number
+          approved_at?: string | null
+          calendar_event_id?: string | null
           code: string
           created_at?: string
           currency?: string
@@ -416,6 +421,7 @@ export type Database = {
           end_date: string
           id?: string
           notes?: string | null
+          paid_at?: string | null
           party_size?: number
           start_date: string
           status?: Database["public"]["Enums"]["booking_status"]
@@ -429,6 +435,8 @@ export type Database = {
         }
         Update: {
           addons_cents?: number
+          approved_at?: string | null
+          calendar_event_id?: string | null
           code?: string
           created_at?: string
           currency?: string
@@ -437,6 +445,7 @@ export type Database = {
           end_date?: string
           id?: string
           notes?: string | null
+          paid_at?: string | null
           party_size?: number
           start_date?: string
           status?: Database["public"]["Enums"]["booking_status"]

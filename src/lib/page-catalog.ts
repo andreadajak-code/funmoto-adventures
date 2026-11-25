@@ -525,7 +525,9 @@ export const PAGE_CATALOG: Record<string, PageDefinition> = {
   "booking_pending": { title: "Booking received", path: "/book", fields: [
     { key: "request_received_text_1", label: "Booking received", section: "Request received", kind: "text", defaultValue: "Booking received" },
     { key: "request_received_text_2", label: "Reservation", section: "Request received", kind: "text", defaultValue: "Reservation " },
-    { key: "request_received_text_3", label: "We've recorded your request. Pay the deposit below to confirm your dates.", section: "Request received", kind: "text", defaultValue: "We've recorded your request. Pay the deposit below to confirm your dates — you'll get a confirmation as soon as it goes through.", multiline: true },
+    { key: "request_received_text_3", label: "Text after approval", section: "Request received", kind: "text", defaultValue: "Your booking is approved. Pay the deposit below to confirm your dates — you'll get a confirmation as soon as it goes through.", multiline: true },
+    { key: "request_awaiting_text", label: "Text before approval", section: "Request received", kind: "text", defaultValue: "We've recorded your request — nothing has been charged. We'll review it and email you a link to pay the deposit once it's approved.", multiline: true },
+    { key: "request_paid_text", label: "Text after deposit paid", section: "Request received", kind: "text", defaultValue: "Your deposit is paid and your booking is confirmed. See you on the road!", multiline: true },
     { key: "request_received_text_4", label: "Deposit due:", section: "Request received", kind: "text", defaultValue: "Deposit due:" },
     { key: "request_received_text_5", label: "Back to home", section: "Request received", kind: "text", defaultValue: "Back to home" },
   ] },

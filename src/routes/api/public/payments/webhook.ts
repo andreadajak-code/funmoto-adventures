@@ -9,17 +9,20 @@ async function confirmBooking(session: any) {
     .from("bookings")
     .update({
       status: "confirmed",
+      paid_at: new Date().toISOString(),
       stripe_session_id: session.id,
       stripe_payment_intent: (session.payment_intent as string | null) ?? null,
     })
     .eq("code", code)
-    .eq("status", "pending")
+    .not("approved_at", "is", null)
+    .is("paid_at", null)
+    .in("status", ["pending", "confirmed"])
     .select("id");
   if (updated?.length) {
     const { sendPush } = await import("@/lib/notify.server");
     await sendPush({
       event: "booking",
-      title: "New booking confirmed",
+      title: "Deposit paid",
       body: `Booking ${code} deposit has been paid.`,
       url: "/admin/bookings",
     }).catch((e) => console.error("push failed", e));

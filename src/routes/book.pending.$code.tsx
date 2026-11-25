@@ -15,7 +15,7 @@ export const Route = createFileRoute("/book/pending/$code")({
 function PendingBookingPage() {
   const pageText = usePageText("booking_pending");
   const { code } = Route.useParams();
-  const booking = Route.useLoaderData() as { code: string; total_cents: number; deposit_cents: number; currency: string; status: string } | null;
+  const booking = Route.useLoaderData() as { code: string; total_cents: number; deposit_cents: number; currency: string; status: string; approved_at: string | null; paid_at: string | null } | null;
   return (
     <main className="min-h-screen">
       <PaymentTestModeBanner />
@@ -23,7 +23,7 @@ function PendingBookingPage() {
         <p className="text-sm uppercase tracking-widest text-muted-foreground">{pageText("request_received_text_1")}</p>
         <h1 className="font-display text-4xl font-extrabold mt-3">{pageText("request_received_text_2")}{code}</h1>
         <p className="text-muted-foreground mt-4">
-          {pageText("request_received_text_3")}</p>
+          {booking?.paid_at ? pageText("request_paid_text") : booking?.approved_at ? pageText("request_received_text_3") : pageText("request_awaiting_text")}</p>
         {booking && (
           <p className="mt-6 text-sm">
             {pageText("request_received_text_4")}{" "}
@@ -32,7 +32,7 @@ function PendingBookingPage() {
             </strong>
           </p>
         )}
-        {booking && booking.status === "pending" && booking.deposit_cents >= 50 && (
+        {booking && booking.approved_at && !booking.paid_at && booking.status !== "cancelled" && booking.deposit_cents >= 50 && (
           <div className="mt-8 text-left">
             <ClientOnly fallback={<div className="h-96 rounded-md border border-border bg-card" />}>
               <DepositCheckout code={code} />

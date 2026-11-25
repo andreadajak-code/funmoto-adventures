@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { invokeEmailFn } from "./email.server";
@@ -366,14 +367,14 @@ export const createBookingIntent = createServerFn({ method: "POST" })
     }).catch((e) => console.error("booking notify failed", e));
     await invokeEmailFn("email-send", {
       to: email,
-      subject: `Your Funmoto booking ${booking.code}`,
+      subject: `We received your Funmoto booking request ${booking.code}`,
       store: false,
       html: `<p>Hi ${esc(data.customer.full_name)},</p>
-        <p>Thanks for booking with Funmoto ADVentures! Your reference is <strong>${booking.code}</strong>.</p>
+        <p>Thanks for your booking request with Funmoto ADVentures! Your reference is <strong>${booking.code}</strong>.</p>
         <p><strong>Dates:</strong> ${esc(data.quote.startDate)} → ${esc(data.quote.endDate)}<br>
         <strong>Party size:</strong> ${data.quote.partySize}<br>
         <strong>Total:</strong> ${fmtMoney}</p>
-        <p>We'll be in touch shortly to confirm the details. Reply to this email any time.</p>
+        <p>Nothing has been charged yet. We'll review your request and, once approved, email you a link to pay the deposit. Reply to this email any time.</p>
         <p>Ride on,<br>The Funmoto crew</p>`,
     }).catch((e) => console.error("booking confirm failed", e));
 
@@ -390,7 +391,7 @@ export const getBookingByCode = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row, error } = await supabaseAdmin
       .from("bookings")
-      .select("code,type,start_date,end_date,party_size,status,currency,subtotal_cents,addons_cents,deposit_cents,total_cents,tour_id")
+      .select("code,type,start_date,end_date,party_size,status,currency,subtotal_cents,addons_cents,deposit_cents,total_cents,tour_id,approved_at,paid_at")
       .eq("code", data.code)
       .maybeSingle();
     if (error) throw new Error(error.message);
@@ -430,6 +431,88 @@ export const getBookingAdmin = createServerFn({ method: "GET" })
     return { booking: b, bikes: bikes.data ?? [], addons: addons.data ?? [] };
   });
 
+/** Side effects of crew approval: calendar event + pay-link email. Runs with admin client after an RLS-checked update. */
+async function onBookingApproved(id: string, origin: string) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: b } = await supabaseAdmin
+    .from("bookings")
+    .select("id,code,type,start_date,end_date,party_size,deposit_cents,total_cents,currency,notes,calendar_event_id,customers(full_name,email,phone),tours(title)")
+    .eq("id", id)
+    .maybeSingle();
+  if (!b) return { calendar: false };
+  const [{ data: bikes }, { data: addons }] = await Promise.all([
+    supabaseAdmin.from("booking_bikes").select("units,bikes(name)").eq("booking_id", id),
+    supabaseAdmin.from("booking_addons").select("name,qty").eq("booking_id", id),
+  ]);
+  const c = (b as any).customers ?? {};
+  const title = (b as any).tours?.title ?? (b.type === "rental" ? "Motorcycle rental" : "Booking");
+  const money = (cents: number) => `${(cents / 100).toLocaleString("en-US")} ${b.currency}`;
+  let calendar = Boolean(b.calendar_event_id);
+  if (!b.calendar_event_id) {
+    try {
+      const { createCalendarEvent } = await import("./calendar.server");
+      const eventId = await createCalendarEvent({
+        summary: `${title} · ${c.full_name ?? ""} (${b.party_size}) · ${b.code}`,
+        startDate: b.start_date,
+        endDate: b.end_date,
+        description: [
+          `Booking ${b.code}`,
+          `Customer: ${c.full_name ?? ""} · ${c.email ?? ""} · ${c.phone ?? ""}`,
+          `Riders: ${b.party_size}`,
+          ...(bikes ?? []).map((x: any) => `Bike: ${x.bikes?.name ?? ""} × ${x.units}`),
+          ...(addons ?? []).map((x: any) => `Extra: ${x.name} × ${x.qty}`),
+          `Total: ${money(b.total_cents)} · Deposit: ${money(b.deposit_cents)}`,
+          b.notes ? `Notes: ${b.notes}` : "",
+          `${origin}/admin/bookings/${b.id}`,
+        ].filter(Boolean).join("\n"),
+      });
+      await supabaseAdmin.from("bookings").update({ calendar_event_id: eventId }).eq("id", id);
+      calendar = true;
+    } catch (e) {
+      console.error("calendar event failed", e);
+    }
+  }
+  if (c.email && b.deposit_cents >= 50) {
+    const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    await invokeEmailFn("email-send", {
+      to: c.email,
+      subject: `Your Funmoto booking ${b.code} is approved — pay your deposit`,
+      store: false,
+      html: `<p>Hi ${esc(c.full_name ?? "")},</p>
+        <p>Great news — we've approved your booking <strong>${b.code}</strong> (${esc(title)}, ${b.start_date} → ${b.end_date}).</p>
+        <p>To secure your place, please pay the deposit of <strong>${money(b.deposit_cents)}</strong>:</p>
+        <p><a href="${origin}/book/pending/${b.code}">Pay deposit</a></p>
+        <p>Ride on,<br>The Funmoto crew</p>`,
+    }).catch((e) => console.error("approval email failed", e));
+  }
+  return { calendar };
+}
+
+function requestOrigin() {
+  try {
+    const h = getRequest().headers;
+    const o = h.get("origin") ?? (h.get("host") ? `https://${h.get("host")}` : null);
+    if (o) return o;
+  } catch {}
+  return "https://funmoto-adventures.lovable.app";
+}
+
+export const approveBooking = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ context, data }) => {
+    const { data: row, error } = await context.supabase
+      .from("bookings")
+      .update({ approved_at: new Date().toISOString() })
+      .eq("id", data.id)
+      .is("approved_at", null)
+      .eq("status", "pending")
+      .select("id");
+    if (error) throw error;
+    if (!row?.length) throw new Error("Booking is already approved or not pending");
+    return onBookingApproved(data.id, requestOrigin());
+  });
+
 export const updateBookingStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) =>
@@ -442,8 +525,21 @@ export const updateBookingStatus = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ context, data }) => {
-    const patch = { status: data.status, ...(data.notes !== undefined ? { notes: data.notes } : {}) };
-    const { data: updated, error } = await context.supabase.from("bookings").update(patch).eq("id", data.id).select("id").single();
+    const { data: before } = await context.supabase.from("bookings").select("approved_at,calendar_event_id").eq("id", data.id).maybeSingle();
+    const approving = data.status === "confirmed" && !before?.approved_at;
+    const patch = {
+      status: data.status,
+      ...(approving ? { approved_at: new Date().toISOString() } : {}),
+      ...(data.notes !== undefined ? { notes: data.notes } : {}),
+    };
+    const { error } = await context.supabase.from("bookings").update(patch).eq("id", data.id).select("id").single();
     if (error) throw error;
+    if (approving) await onBookingApproved(data.id, requestOrigin());
+    if ((data.status === "cancelled" || data.status === "refunded") && before?.calendar_event_id) {
+      const { deleteCalendarEvent } = await import("./calendar.server");
+      await deleteCalendarEvent(before.calendar_event_id);
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      await supabaseAdmin.from("bookings").update({ calendar_event_id: null }).eq("id", data.id);
+    }
     return { ok: true };
   });
