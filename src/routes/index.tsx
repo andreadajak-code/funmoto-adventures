@@ -83,11 +83,11 @@ function Index() {
       <Header overlay />
       <Hero />
       <Marquee />
+      <SignatureTours tours={tours} />
+      <UpcomingExpeditions />
       <section className="container-x py-20 md:py-28">
         <ExpeditionMap />
       </section>
-      <UpcomingExpeditions />
-      <SignatureTours tours={tours} />
       <AboutIntro />
       <Feeling />
       <Reviews />
