@@ -74,7 +74,7 @@ export const PAGE_CATALOG: Record<string, PageDefinition> = {
     { key: "signature_title_top", label: "signature title top", section: "Expeditions", kind: "text", defaultValue: "Countless routes." },
     { key: "signature_title_mid", label: "signature title mid", section: "Expeditions", kind: "text", defaultValue: "Part of the world" },
     { key: "signature_title_end", label: "signature title end", section: "Expeditions", kind: "text", defaultValue: "you have never seen. Not this way." },
-    { key: "manifesto_title_bottom", label: "manifesto title bottom", section: "Expeditions", kind: "text", defaultValue: "tourism." },
+    { key: "manifesto_title_bottom", label: "manifesto title bottom", section: "Expeditions", kind: "text", defaultValue: "This is not tourism." },
     { key: "manifesto_body", label: "manifesto body", section: "Expeditions", kind: "text", defaultValue: "We have nothing against beach umbrellas. We just don't ride to them. Funmoto exists because Croatia has a second country hidden inside the first one — and it can only be reached on two wheels and a bit of dirt.", multiline: true },
     { key: "signature_cta", label: "signature cta", section: "Expeditions", kind: "text", defaultValue: "All expeditions →" },
     { key: "expeditions_text_1", label: "from", section: "Expeditions", kind: "text", defaultValue: "from " },
