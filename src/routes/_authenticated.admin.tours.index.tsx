@@ -14,6 +14,7 @@ import {
 import { Plus, Trash2, Pencil, Copy } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/admin/PageHeader";
+import { tourDifficultyLabel } from "@/lib/tour-difficulty";
 import { QueryState } from "@/components/admin/QueryState";
 
 export const Route = createFileRoute("/_authenticated/admin/tours/")({
@@ -129,7 +130,7 @@ function ToursAdmin() {
                 </td>
                 <td data-label="Region" className="px-4 py-3">{t.region ?? "—"}</td>
                 <td data-label="Duration" className="px-4 py-3">{t.duration_label ?? "—"}</td>
-                <td data-label="Difficulty" className="px-4 py-3 capitalize">{t.difficulty}</td>
+                <td data-label="Difficulty" className="px-4 py-3">{tourDifficultyLabel(t.difficulty)}</td>
                 <td data-label="Price" className="px-4 py-3 text-right">{t.currency} {(t.price_cents / 100).toFixed(0)}</td>
                 <td data-label="Status" className="px-4 py-3">
                   <span className={`inline-block px-2 py-0.5 text-xs ${t.published ? "bg-olive/15 text-olive" : "bg-muted text-muted-foreground"}`}>

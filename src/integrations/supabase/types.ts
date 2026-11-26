@@ -1529,7 +1529,12 @@ export type Database = {
         | "completed"
         | "refunded"
       booking_type: "tour" | "rental" | "tour_with_rental"
-      tour_difficulty: "beginner" | "intermediate" | "advanced"
+      tour_difficulty:
+        | "beginner"
+        | "intermediate"
+        | "advanced"
+        | "beginner_intermediate"
+        | "intermediate_advanced"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1667,7 +1672,13 @@ export const Constants = {
         "refunded",
       ],
       booking_type: ["tour", "rental", "tour_with_rental"],
-      tour_difficulty: ["beginner", "intermediate", "advanced"],
+      tour_difficulty: [
+        "beginner",
+        "intermediate",
+        "advanced",
+        "beginner_intermediate",
+        "intermediate_advanced",
+      ],
     },
   },
 } as const

@@ -1,0 +1,2 @@
+UPDATE public.tours SET difficulty = 'beginner_intermediate' WHERE slug IN ('above-and-beyond-split','brac-island','vis-island','dalmatia-hinterland','four-adventurous-days');
+UPDATE public.tours SET difficulty = 'intermediate_advanced' WHERE slug = 'croatia-and-bosnia-and-herzegovina';

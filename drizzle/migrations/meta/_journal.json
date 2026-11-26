@@ -50,6 +50,20 @@
       "when": 1795566170556,
       "tag": "0006_booking_approval",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795656662005,
+      "tag": "0007_add_combined_tour_difficulties",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795656670064,
+      "tag": "0008_label_tours_with_combined_difficulties",
+      "breakpoints": true
     }
   ]
 }

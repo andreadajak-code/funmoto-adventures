@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { PAGE_CATALOG } from "./page-catalog";
+import { TOUR_DIFFICULTY_VALUES } from "./tour-difficulty";
 import { validateContentField } from "./page-content-validation";
 
 export const getMyRoles = createServerFn({ method: "GET" })
@@ -159,7 +160,7 @@ const TourSaveSchema = z.object({
   duration_label: z.string().max(120).nullable().optional(),
   duration_days: z.number().int().min(0).max(60).nullable().optional(),
   distance_km: z.number().int().min(0).max(20000).nullable().optional(),
-  difficulty: z.enum(["beginner", "intermediate", "advanced"]),
+  difficulty: z.enum(TOUR_DIFFICULTY_VALUES),
   surface: z.string().max(200).nullable().optional(),
   price_cents: z.number().int().min(0),
   deposit_cents: z.number().int().min(0),

@@ -1,3 +1,5 @@
+import { type TourDifficultyLabel } from "./tour-difficulty";
+
 export type Tour = {
   slug: string;
   no: string;
@@ -5,7 +7,7 @@ export type Tour = {
   region: string;
   duration: string;
   distance: string;
-  difficulty: "Beginner-friendly" | "Intermediate" | "Advanced";
+  difficulty: TourDifficultyLabel;
   surface: string;
   price: string;
   tagline: string;
@@ -30,7 +32,7 @@ export const tours: Tour[] = [
     region: "Dalmatian Hinterland",
     duration: "1 day · 10 hours",
     distance: "≈ 220 km",
-    difficulty: "Beginner-friendly",
+    difficulty: "Beginner to intermediate",
     surface: "70% asphalt · 30% gravel",
     price: "€150",
     tagline: "The first taste. Switchbacks, sea, a stone village lunch.",
@@ -53,7 +55,7 @@ export const tours: Tour[] = [
     region: "Brač",
     duration: "1 day · 12 hours",
     distance: "≈ 180 km · ferry",
-    difficulty: "Intermediate",
+    difficulty: "Beginner to intermediate",
     surface: "60% gravel · 40% trail",
     price: "€210",
     tagline: "White stone roads, abandoned hamlets, the highest peak in the Adriatic.",
@@ -76,7 +78,7 @@ export const tours: Tour[] = [
     region: "Vis Island",
     duration: "2 days",
     distance: "≈ 260 km · ferry",
-    difficulty: "Intermediate",
+    difficulty: "Beginner to intermediate",
     surface: "Mixed gravel & asphalt",
     price: "€340",
     tagline: "Yugoslav military tunnels, a fishermen's village, a night under stars.",
@@ -99,7 +101,7 @@ export const tours: Tour[] = [
     region: "Dalmatia",
     duration: "2 days",
     distance: "≈ 420 km",
-    difficulty: "Intermediate",
+    difficulty: "Beginner to intermediate",
     surface: "50% gravel · 50% asphalt",
     price: "€280",
     tagline: "Karst plateaus, lavender fields, an old Austro-Hungarian road no map will admit exists.",
@@ -121,7 +123,7 @@ export const tours: Tour[] = [
     region: "Coast → Islands → Mountain",
     duration: "4 days",
     distance: "≈ 720 km",
-    difficulty: "Intermediate",
+    difficulty: "Beginner to intermediate",
     surface: "Truly mixed",
     price: "€620",
     tagline: "Coast, islands, mountains — the whole country, the slow way.",
@@ -143,7 +145,7 @@ export const tours: Tour[] = [
     region: "Velebit & beyond",
     duration: "7 days",
     distance: "≈ 1 600 km",
-    difficulty: "Advanced",
+    difficulty: "Intermediate to advanced",
     surface: "Heavy gravel & trail",
     price: "€1 110",
     tagline: "The full expedition. The mountain spine of Croatia, end to end.",

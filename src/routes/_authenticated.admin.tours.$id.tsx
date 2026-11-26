@@ -14,6 +14,7 @@ import { Plus, Trash2, ChevronLeft } from "lucide-react";
 import { ImageUploadField, GalleryEditor } from "@/components/admin/media-upload";
 import { toast } from "sonner";
 import { QueryState } from "@/components/admin/QueryState";
+import { TOUR_DIFFICULTY_OPTIONS } from "@/lib/tour-difficulty";
 
 export const Route = createFileRoute("/_authenticated/admin/tours/$id")({
   component: TourEditor,
@@ -143,9 +144,9 @@ function TourEditor() {
           <Row><Field label="Region"><Input value={t.region ?? ""} onChange={(e) => update("region", e.target.value)} /></Field>
             <Field label="Difficulty">
               <select className="h-9 border border-input bg-background px-3 text-sm rounded-md w-full" value={t.difficulty} onChange={(e) => update("difficulty", e.target.value)}>
-                <option value="beginner">beginner</option>
-                <option value="intermediate">intermediate</option>
-                <option value="advanced">advanced</option>
+                {TOUR_DIFFICULTY_OPTIONS.map((o) => (
+                  <option key={o.value} value={o.value}>{o.label}</option>
+                ))}
               </select>
             </Field></Row>
           <Field label="Tagline"><Input value={t.tagline ?? ""} onChange={(e) => update("tagline", e.target.value)} /></Field>

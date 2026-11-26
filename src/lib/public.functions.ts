@@ -4,6 +4,7 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { invokeEmailFn } from "./email.server";
 import { sendPush } from "./notify.server";
 import { tourPriceWithBike } from "./tour-pricing";
+import { tourDifficultyLabel } from "./tour-difficulty";
 
 const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -64,12 +65,6 @@ export const submitContactForm = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-const difficultyLabel: Record<string, "Beginner-friendly" | "Intermediate" | "Advanced"> = {
-  beginner: "Beginner-friendly",
-  intermediate: "Intermediate",
-  advanced: "Advanced",
-};
-
 const fmtPriceCents = (cents: number, currency = "EUR") => {
   const sym = currency === "EUR" ? "€" : `${currency} `;
   const n = Math.round(cents / 100);
@@ -97,7 +92,7 @@ function mapTourCard(t: any, bikeDaily = 0) {
     region: (t.region ?? "") as string,
     duration: (t.duration_label ?? (t.duration_days ? `${t.duration_days} days` : "")) as string,
     distance: t.distance_km ? `≈ ${t.distance_km} km` : "",
-    difficulty: difficultyLabel[t.difficulty] ?? "Intermediate",
+    difficulty: tourDifficultyLabel(t.difficulty),
     surface: (t.surface ?? "") as string,
     price: fmtPriceCents(tourPriceWithBike(t.price_cents ?? 0, t.duration_days, bikeDaily), t.currency ?? "EUR"),
     tagline: (t.tagline ?? "") as string,
