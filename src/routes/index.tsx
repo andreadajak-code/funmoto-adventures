@@ -165,7 +165,7 @@ function Hero() {
         </div>
 
         {/* Glass stat tiles */}
-        <div className="grid grid-cols-2 gap-2 pb-8 sm:gap-3 md:grid-cols-4 md:gap-4 md:pb-10">
+        <div className="grid grid-cols-2 gap-2 pb-4 sm:gap-3 md:grid-cols-4 md:gap-4 md:pb-6">
           {stats.map((s) => (
             <div key={s.label} className="glass-tile min-w-0 p-3 md:p-5">
               <s.icon className="mt-0.5 h-4 w-4 shrink-0 text-brand md:h-5 md:w-5" />
@@ -173,6 +173,16 @@ function Hero() {
               <p className="mt-2 text-xs leading-relaxed text-bone/80 md:text-sm">{s.description}</p>
             </div>
           ))}
+        </div>
+
+        {/* Gear rental line */}
+        <div className="pb-8 md:pb-10">
+          <h2 className="font-display text-[clamp(1.9rem,5vw,3.25rem)] font-extrabold leading-[1.02] tracking-tight text-brand text-balance">
+            {pageText("hero_fly_title")}
+          </h2>
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-bone/80 md:text-base">
+            {pageText("hero_fly_sub")}
+          </p>
         </div>
       </div>
 

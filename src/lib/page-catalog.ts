@@ -45,6 +45,8 @@ export const PAGE_CATALOG: Record<string, PageDefinition> = {
     { key: "hero_link_1", label: "Hero video (YouTube embed URL)", section: "Hero", kind: "link", defaultValue: "https://www.youtube-nocookie.com/embed/Jko8DeMH1Ws?autoplay=1&controls=0&rel=0&playsinline=1" },
     { key: "hero_text_5", label: "Funmoto ADVentures video", section: "Hero", kind: "text", defaultValue: "Funmoto ADVentures video" },
     { key: "hero_scroll", label: "Scroll cue", section: "Hero", kind: "text", defaultValue: "Scroll · the road keeps going" },
+    { key: "hero_fly_title", label: "Gear rental headline", section: "Hero", kind: "text", defaultValue: "Fly in and ride." },
+    { key: "hero_fly_sub", label: "Gear rental line", section: "Hero", kind: "text", defaultValue: "Ready for your ventures - riding and camping gear rental" },
     { key: "Moving_text_8404", label: "dust", section: "Moving text", kind: "text", defaultValue: "dust" },
     { key: "Moving_text_8411", label: "ferry crossings", section: "Moving text", kind: "text", defaultValue: "ferry crossings" },
     { key: "Moving_text_8430", label: "limestone", section: "Moving text", kind: "text", defaultValue: "limestone" },
