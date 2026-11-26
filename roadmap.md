@@ -50,3 +50,6 @@
 
 # Tour booking form
 - [x] Rebuild tour booking popup: required bike per rider, gear step from Garage prices, live price panel, per-rider deposit fix, bike-inclusive tour prices, Ténéré hidden.
+
+# Tour difficulty tiers
+- [x] Show customers only "Beginner to intermediate" and "Intermediate to advanced"; keep beginner/intermediate/advanced selectable in the dashboard for new tours; relabel the six current tours (five easy, mountains-to-coast hard); verify public pages, dashboard list and dropdown, and rule tests.
