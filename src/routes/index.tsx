@@ -177,10 +177,10 @@ function Hero() {
 
         {/* Gear rental line */}
         <div className="pb-8 md:pb-10">
-          <h2 className="font-display text-[clamp(1.9rem,5vw,3.25rem)] font-extrabold leading-[1.02] tracking-tight text-brand text-balance">
+          <h2 className="font-display text-[clamp(2.4rem,6.5vw,4.25rem)] font-extrabold leading-[1.02] tracking-tight text-brand text-balance">
             {pageText("hero_fly_title")}
           </h2>
-          <p className="mt-2 max-w-xl text-sm leading-relaxed text-bone/80 md:text-base">
+          <p className="mt-3 max-w-2xl text-base leading-relaxed text-bone/85 md:text-lg">
             {pageText("hero_fly_sub")}
           </p>
         </div>
