@@ -302,6 +302,7 @@
     line-height: 1;
   }
   .chip svg { width: 0.85rem; height: 0.85rem; }
+  .chip-sm { font-size: 0.6rem; padding: 0.26rem 0.5rem; letter-spacing: 0.06em; }
   .chip-red { background: var(--brand); color: #fff; }
   .chip-green { background: var(--success); color: #fff; }
   .chip-glass {

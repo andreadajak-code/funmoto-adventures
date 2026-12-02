@@ -106,7 +106,7 @@ function TourPage() {
   const pageText = usePageText("tour_template");
   const { tour, all } = Route.useLoaderData() as {
     tour: any;
-    all: Array<{ slug: string; no: string; title: string; image: string; price: string; duration: string }>;
+    all: Array<{ slug: string; no: string; title: string; image: string; price: string; duration: string; difficulty?: string }>;
   };
   const others = all.filter((t) => t.slug !== tour.slug).slice(0, 3);
   const [enlistOpen, setEnlistOpen] = useState(false);
@@ -146,7 +146,6 @@ function TourPage() {
       {/* Cinematic header gallery */}
       <HeroGallery
         images={heroImages}
-        no={tour.no}
         region={tour.region}
         difficulty={tour.difficulty}
         title={tour.title}
@@ -302,7 +301,7 @@ function TourPage() {
               <Link key={o.slug} to="/tours/$tourId" params={{ tourId: o.slug }} className="group card-surface">
                 <div className="card-media aspect-[4/3]">
                   <img src={resolveAsset(o.image)} alt={o.title} loading="lazy" className="h-full w-full object-cover cinematic-img" />
-                  <span className="absolute left-4 top-4 chip chip-glass">№ {o.no}</span>
+                  <span className="absolute right-4 top-4 chip chip-red chip-sm">{o.difficulty}</span>
                 </div>
                 <div className="flex items-center justify-between p-5">
                   <div>
@@ -422,7 +421,6 @@ function SectionNav({ sections }: { sections: Array<{ id: string; label: string 
 
 function HeroGallery({
   images,
-  no,
   region,
   difficulty,
   title,
@@ -432,7 +430,6 @@ function HeroGallery({
   onEnlist,
 }: {
   images: Array<{ url: string; alt?: string }>;
-  no: string;
   region: string;
   difficulty?: string;
   title: string;
@@ -468,6 +465,10 @@ function HeroGallery({
           />
         ))}
         <div className="absolute inset-0 bg-gradient-to-b from-charcoal/60 via-charcoal/20 to-charcoal/70" />
+
+        {difficulty && (
+          <span className="absolute right-6 top-24 z-10 hidden chip chip-red chip-sm md:inline-flex">{difficulty}</span>
+        )}
 
         {/* Arrows */}
         {count > 1 && (

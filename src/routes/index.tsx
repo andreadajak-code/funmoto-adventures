@@ -259,9 +259,8 @@ function SignatureTours({ tours }: { tours: TourCard[] }) {
             <Link key={t.slug} to="/tours/$tourId" params={{ tourId: t.slug }} className="group card-surface">
               <div className="card-media aspect-[16/9]">
                 <img src={resolveAsset(t.image)} alt={t.title} loading="lazy" className="h-full w-full object-cover cinematic-img" />
-                <div className="absolute inset-x-0 top-0 flex flex-wrap items-center justify-between gap-2 p-3">
-                  <span className="chip chip-glass">№ {t.no}</span>
-                  {t.difficulty && <span className="chip chip-red">{t.difficulty}</span>}
+                <div className="absolute inset-x-0 top-0 flex flex-wrap items-center justify-end p-3">
+                  {t.difficulty && <span className="chip chip-red chip-sm">{t.difficulty}</span>}
                 </div>
               </div>
               <div className="flex min-w-0 flex-1 flex-col p-4">
