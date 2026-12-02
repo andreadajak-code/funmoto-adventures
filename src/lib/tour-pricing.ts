@@ -35,6 +35,19 @@ export function readRentalGear(read: ContentReader): GearItem[] {
   }).filter((g) => g.name && g.dailyCents > 0);
 }
 
+/** Multi-day gear discount: full price for 1–2 days, then 10% off the daily rate for each extra day (day 3 = −10%, day 4 = −20%…), capped at 50%. */
+export const GEAR_DISCOUNT_STEP = 0.1;
+export const GEAR_DISCOUNT_MAX = 0.5;
+export function gearDiscountRate(days: number): number {
+  return Math.min(GEAR_DISCOUNT_MAX, Math.max(0, days - 2) * GEAR_DISCOUNT_STEP);
+}
+/** Discounted daily gear rate for a rental of `days`, rounded to whole euros (never below €1). */
+export function gearDailyCentsFor(dailyCents: number, days: number): number {
+  const rate = gearDiscountRate(days);
+  if (rate === 0) return dailyCents;
+  return Math.max(100, Math.round((dailyCents * (1 - rate)) / 100) * 100);
+}
+
 /** Inclusive day count for a tour: fixed duration wins, else start→end inclusive. */
 export function tourDays(durationDays: number | null | undefined, start: string, end: string): number {
   if (durationDays && durationDays > 0) return durationDays;
@@ -86,7 +99,7 @@ export function priceTourBooking(q: TourQuoteInput): TourQuote {
   let addons = 0;
   for (const g of q.gear) {
     if (g.qty <= 0) continue;
-    const cents = g.dailyCents * q.days * g.qty;
+    const cents = gearDailyCentsFor(g.dailyCents, q.days) * q.days * g.qty;
     lines.push({ label: `${g.name} × ${g.qty} · ${q.days}d`, cents });
     addons += cents;
   }

@@ -6,7 +6,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { listBookableInventoryPublic } from "@/lib/public.functions";
 import { createBookingIntent } from "@/lib/booking.functions";
 import { submitContactForm, listTourGroupDepartures } from "@/lib/public.functions";
-import { priceTourBooking, readRentalGear, tourDays, RIDING_EQUIPMENT_IDS, type GearId } from "@/lib/tour-pricing";
+import { gearDailyCentsFor, priceTourBooking, readRentalGear, tourDays, RIDING_EQUIPMENT_IDS, type GearId } from "@/lib/tour-pricing";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { ArrowRight, ArrowLeft, Check, CalendarDays, Bike, Backpack, User, Minus, Plus, ChevronUp, Users, Crown } from "lucide-react";
 import { toast } from "sonner";
@@ -428,13 +428,14 @@ export function EnlistDialog({ open, onOpenChange, tour }: { open: boolean; onOp
                   <div>
                     <p className="font-display text-lg font-bold">{pageText("booking_gear_title")}</p>
                     <p className="mt-1 text-sm text-muted-foreground">{pageText("booking_gear_help")}</p>
+                    <p className="mt-1 text-xs font-semibold text-brand">{pageText("booking_gear_discount_note")}</p>
                   </div>
                   <ul className="divide-y divide-border border border-border">
                     {gearList.filter((g) => !RIDING_EQUIPMENT_IDS.includes(g.id)).map((g) => (
                       <li key={g.id} className="flex items-center justify-between gap-3 p-4">
                         <div className="min-w-0">
                           <p className="break-words text-sm font-semibold">{g.name}</p>
-                          <p className="text-xs text-muted-foreground">{fmt(g.dailyCents, currency)} {pageText("tour_booking_popup_text_13")}</p>
+                          <p className="text-xs text-muted-foreground"><GearRate cents={g.dailyCents} days={quote?.days ?? 1} currency={currency} suffix={pageText("tour_booking_popup_text_13")} /></p>
                         </div>
                         <Stepper value={gearQty[g.id] ?? 0} min={0} max={riders} label={g.name}
                           onChange={(v) => setGearQty((q) => ({ ...q, [g.id]: v }))} />
@@ -455,7 +456,7 @@ export function EnlistDialog({ open, onOpenChange, tour }: { open: boolean; onOp
                                   onChange={(e) => setGearQty((q) => ({ ...q, [g.id]: e.target.checked ? riders : 0 }))} />
                                 <span className="min-w-0">
                                   <span className="block break-words text-sm font-semibold">{g.name}</span>
-                                  <span className="block text-xs text-muted-foreground">{fmt(g.dailyCents, currency)} {pageText("tour_booking_popup_text_13")}</span>
+                                  <span className="block text-xs text-muted-foreground"><GearRate cents={g.dailyCents} days={quote?.days ?? 1} currency={currency} suffix={pageText("tour_booking_popup_text_13")} /></span>
                                 </span>
                               </label>
                               {checked && riders > 1 && (
@@ -542,5 +543,14 @@ export function EnlistDialog({ open, onOpenChange, tour }: { open: boolean; onOp
         </div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+function GearRate({ cents, days, currency, suffix }: { cents: number; days: number; currency: string; suffix: string }) {
+  const rate = gearDailyCentsFor(cents, days);
+  return rate < cents ? (
+    <><s className="mr-1 opacity-60">{fmt(cents, currency)}</s>{fmt(rate, currency)} {suffix}</>
+  ) : (
+    <>{fmt(cents, currency)} {suffix}</>
   );
 }

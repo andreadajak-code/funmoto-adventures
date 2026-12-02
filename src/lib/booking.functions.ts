@@ -3,7 +3,7 @@ import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { invokeEmailFn } from "./email.server";
-import { GEAR_IDS, PRIVATE_TOUR_DAILY_CENTS, priceTourBooking, readRentalGear, tourDays } from "./tour-pricing";
+import { GEAR_IDS, PRIVATE_TOUR_DAILY_CENTS, gearDailyCentsFor, priceTourBooking, readRentalGear, tourDays } from "./tour-pricing";
 import { PAGE_CATALOG } from "./page-catalog";
 import { readContent } from "./page-content-model";
 
@@ -129,7 +129,7 @@ export const quoteBooking = createServerFn({ method: "POST" })
         currency: tour.currency ?? "EUR",
         ...q,
         gear_lines: [
-          ...pickedGear.map((g) => ({ id: g.id as string, name: g.name, qty: g.qty, unit_cents: g.dailyCents * days })),
+          ...pickedGear.map((g) => ({ id: g.id as string, name: g.name, qty: g.qty, unit_cents: gearDailyCentsFor(g.dailyCents, days) * days })),
           ...(data.privateTour && data.partySize === 1
             ? [{ id: "private", name: "Private tour supplement", qty: 1, unit_cents: PRIVATE_TOUR_DAILY_CENTS * days }]
             : []),
@@ -479,9 +479,12 @@ async function onBookingApproved(id: string, origin: string) {
       subject: `Your Funmoto booking ${b.code} is approved — pay your deposit`,
       store: false,
       html: `<p>Hi ${esc(c.full_name ?? "")},</p>
-        <p>Great news — we've approved your booking <strong>${b.code}</strong> (${esc(title)}, ${b.start_date} → ${b.end_date}).</p>
-        <p>To secure your place, please pay the deposit of <strong>${money(b.deposit_cents)}</strong>:</p>
-        <p><a href="${origin}/book/pending/${b.code}">Pay deposit</a></p>
+        <p>Great news — we've reviewed and <strong>approved</strong> your booking request <strong>${b.code}</strong>.</p>
+        <p><strong>${esc(title)}</strong><br>${b.start_date} → ${b.end_date} · ${b.party_size} rider${b.party_size === 1 ? "" : "s"}<br>Total: ${money(b.total_cents)}</p>
+        <p>To confirm your spot, please pay the deposit of <strong>${money(b.deposit_cents)}</strong>. The rest is paid on arrival.</p>
+        <p><a href="${origin}/book/pending/${b.code}" style="display:inline-block;background:#d62828;color:#ffffff;padding:12px 22px;text-decoration:none;font-weight:bold">Pay deposit</a></p>
+        <p>Need to adjust your plans later? No problem — we can update your booking, and any changes may affect the total cost.</p>
+        <p>Feel free to reply to this email if you have any questions.</p>
         <p>Ride on,<br>The Funmoto crew</p>`,
     }).catch((e) => console.error("approval email failed", e));
   }
@@ -542,4 +545,45 @@ export const updateBookingStatus = createServerFn({ method: "POST" })
       await supabaseAdmin.from("bookings").update({ calendar_event_id: null }).eq("id", data.id);
     }
     return { ok: true };
+  });
+/** Decline a pending booking: cancels it, removes any calendar entry and emails the customer the reason. */
+export const declineBooking = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ id: z.string().uuid(), reason: z.string().trim().min(1).max(2000) }).parse(d))
+  .handler(async ({ context, data }) => {
+    const { data: row, error } = await context.supabase
+      .from("bookings")
+      .update({ status: "cancelled" })
+      .eq("id", data.id)
+      .is("paid_at", null)
+      .in("status", ["pending", "confirmed"])
+      .select("id,code,start_date,end_date,calendar_event_id,customers(full_name,email),tours(title)");
+    if (error) throw error;
+    const b = row?.[0] as any;
+    if (!b) throw new Error("Only unpaid pending bookings can be declined");
+    if (b.calendar_event_id) {
+      const { deleteCalendarEvent } = await import("./calendar.server");
+      await deleteCalendarEvent(b.calendar_event_id).catch((e: unknown) => console.error("calendar delete failed", e));
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      await supabaseAdmin.from("bookings").update({ calendar_event_id: null }).eq("id", data.id);
+    }
+    const c = b.customers ?? {};
+    let emailed = false;
+    if (c.email) {
+      const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const title = b.tours?.title ?? "your ride";
+      const origin = requestOrigin();
+      await invokeEmailFn("email-send", {
+        to: c.email,
+        subject: `About your Funmoto booking request ${b.code}`,
+        store: false,
+        html: `<p>Hi ${esc(c.full_name ?? "")},</p>
+          <p>Thank you for contacting Funmoto ADVentures and for your interest in <strong>${esc(title)}</strong> (${b.start_date} → ${b.end_date}).</p>
+          <p>Unfortunately we can't approve your booking request <strong>${b.code}</strong> this time:</p>
+          <p style="border-left:3px solid #d62828;padding-left:12px">${esc(data.reason).replace(/\n/g, "<br>")}</p>
+          <p>Nothing has been charged. We'd love to ride with you on another date — have a look at <a href="${origin}/tours">our tours</a> and send a new request, or simply reply to this email and we'll suggest a date that works.</p>
+          <p>Thanks again, and hope to see you on the road,<br>The Funmoto crew</p>`,
+      }).then(() => { emailed = true; }).catch((e) => console.error("decline email failed", e));
+    }
+    return { emailed };
   });

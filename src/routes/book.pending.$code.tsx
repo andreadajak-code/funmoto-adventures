@@ -22,9 +22,9 @@ function PendingBookingPage() {
       <div className="mx-auto w-full max-w-2xl px-4 py-20 text-center sm:px-6">
         <p className="text-sm uppercase tracking-widest text-muted-foreground">{pageText("request_received_text_1")}</p>
         <h1 className="font-display text-4xl font-extrabold mt-3">{pageText("request_received_text_2")}{code}</h1>
-        <p className="text-muted-foreground mt-4">
+        <p className="text-muted-foreground mt-4 whitespace-pre-line">
           {booking?.paid_at ? pageText("request_paid_text") : booking?.approved_at ? pageText("request_received_text_3") : pageText("request_awaiting_text")}</p>
-        {booking && (
+        {booking?.approved_at && (
           <p className="mt-6 text-sm">
             {pageText("request_received_text_4")}{" "}
             <strong>

@@ -45,3 +45,19 @@ describe("tour pricing", () => {
     expect(parseEuroCents("€35")).toBe(3500);
   });
 });
+
+import { gearDailyCentsFor } from "./tour-pricing";
+describe("multi-day gear discount", () => {
+  it("charges full price for 1 and 2 days", () => {
+    expect(gearDailyCentsFor(1000, 1)).toBe(1000);
+    expect(gearDailyCentsFor(1000, 2)).toBe(1000);
+  });
+  it("drops 10% per day from day 3, rounded to whole euros", () => {
+    expect(gearDailyCentsFor(1000, 3)).toBe(900);
+    expect(gearDailyCentsFor(1000, 4)).toBe(800);
+    expect(gearDailyCentsFor(500, 3)).toBe(500); // €4.50 rounds to €5
+  });
+  it("never goes below 50% off", () => {
+    expect(gearDailyCentsFor(1000, 10)).toBe(500);
+  });
+});
