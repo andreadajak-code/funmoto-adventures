@@ -3,7 +3,7 @@ import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { invokeEmailFn } from "./email.server";
 import { sendPush } from "./notify.server";
-import { tourPriceWithBike } from "./tour-pricing";
+import { formatTourPriceCents as fmtPriceCents, tourPriceWithBike } from "./tour-pricing";
 import { tourDifficultyLabel } from "./tour-difficulty";
 
 const esc = (s: string) =>
@@ -65,12 +65,6 @@ export const submitContactForm = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-const fmtPriceCents = (cents: number, currency = "EUR") => {
-  const sym = currency === "EUR" ? "€" : `${currency} `;
-  const n = Math.round(cents / 100);
-  return `${sym}${n.toLocaleString("en-US").replace(/,/g, " ")}`;
-};
-
 const padNo = (n: number) => String(n).padStart(2, "0");
 
 async function cheapestBikeDailyCents(): Promise<number> {
@@ -95,6 +89,7 @@ function mapTourCard(t: any, bikeDaily = 0) {
     difficulty: tourDifficultyLabel(t.difficulty),
     surface: (t.surface ?? "") as string,
     price: fmtPriceCents(tourPriceWithBike(t.price_cents ?? 0, t.duration_days, bikeDaily), t.currency ?? "EUR"),
+    dashboardPrice: fmtPriceCents(t.price_cents ?? 0, t.currency ?? "EUR"),
     tagline: (t.tagline ?? "") as string,
     image: (t.hero_image_url ?? "") as string,
   };

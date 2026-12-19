@@ -1,5 +1,12 @@
 import type { ContentReader } from "./page-content-model";
 
+/** Display a saved dashboard price without adding booking extras. */
+export function formatTourPriceCents(cents: number, currency = "EUR"): string {
+  const sym = currency === "EUR" ? "€" : `${currency} `;
+  const n = Math.round(cents / 100);
+  return `${sym}${n.toLocaleString("en-US").replace(/,/g, " ")}`;
+}
+
 /** Rental gear sold during tour booking; names and prices come from the Garage page "Available for rent" section. */
 export const GEAR_IDS = ["helmet", "body_armor", "knee", "boots", "softbag", "camping"] as const;
 export type GearId = (typeof GEAR_IDS)[number];

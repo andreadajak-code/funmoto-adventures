@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseEuroCents, priceTourBooking, readRentalGear, tourDays, tourPriceWithBike } from "./tour-pricing";
+import { formatTourPriceCents, parseEuroCents, priceTourBooking, readRentalGear, tourDays, tourPriceWithBike } from "./tour-pricing";
 import { PAGE_CATALOG } from "./page-catalog";
 import { readContent } from "./page-content-model";
 
@@ -7,6 +7,11 @@ const base = { tourTitle: "Vis", tourPriceCents: 56000, tourDepositCents: 17000,
   bikes: [{ name: "Honda CRF 300L", dailyCents: 12000, units: 2 }], gear: [] };
 
 describe("tour pricing", () => {
+  it("formats homepage prices directly from dashboard cents without a motorcycle supplement", () => {
+    expect(formatTourPriceCents(32000)).toBe("€320");
+    expect(formatTourPriceCents(62000)).toBe("€620");
+    expect(formatTourPriceCents(278000)).toBe("€2 780");
+  });
   it("deposit is the dashboard tour deposit per rider, not adding the bike security deposit", () => {
     expect(priceTourBooking(base).deposit_cents).toBe(34000);
   });

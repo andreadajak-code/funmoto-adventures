@@ -69,7 +69,7 @@ export const Route = createFileRoute("/")({
 
 type TourCard = {
   slug: string; no: string; title: string; region: string; tagline: string;
-  duration: string; difficulty?: string; distance?: string; price: string; image: string;
+  duration: string; difficulty?: string; distance?: string; dashboardPrice: string; image: string;
 };
 
 const stripArrow = (s: string) => s.replace(/\s*[→›»]+\s*$/u, "").trim();
@@ -278,7 +278,7 @@ function SignatureTours({ tours }: { tours: TourCard[] }) {
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
                   <div>
                     <span className="text-xs text-muted-foreground">{pageText("expeditions_text_1")}</span>
-                    <span className="font-display text-xl font-extrabold text-foreground">{t.price}</span>
+                    <span className="font-display text-xl font-extrabold text-foreground">{t.dashboardPrice}</span>
                   </div>
                   <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand">
                     {pageText("expeditions_text_2")}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
