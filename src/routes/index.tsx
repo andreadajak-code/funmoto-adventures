@@ -31,9 +31,9 @@ export const Route = createFileRoute("/")({
   head: ({ matches }) => applyPageHead("home", ({
     meta: [
       { title: "Funmoto ADVentures — Croatia beyond the asphalt" },
-      { name: "description", content: "Off-road motorcycle expeditions through Croatia's islands, mountains and forgotten roads. Guided from Split." },
+      { name: "description", content: "On-road & off-road motorcycle tours & rental · Split, Croatia" },
       { property: "og:title", content: "Funmoto ADVentures — Croatia beyond the asphalt" },
-      { property: "og:description", content: "Off-road motorcycle expeditions through Croatia's islands, mountains and forgotten roads. Guided from Split." },
+      { property: "og:description", content: "On-road & off-road motorcycle tours & rental · Split, Croatia" },
       { property: "og:url", content: "/" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

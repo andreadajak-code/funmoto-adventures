@@ -33,7 +33,7 @@ export const PAGE_CATALOG: Record<string, PageDefinition> = {
     { key: "Hero_3959", label: "private and semi-private training course through one day or multi days r", section: "Hero", kind: "text", defaultValue: "private and semi-private training course through one day or multi days riding experience" },
     { key: "hero_image_1", label: "Background photo", section: "Hero", kind: "image", defaultValue: pageAsset0 },
     { key: "hero_text_1", label: "Photo description", section: "Hero", kind: "text", defaultValue: "Adventure motorcycle on a Croatian mountain dirt road" },
-    { key: "hero_kicker", label: "Opening line", section: "Hero", kind: "text", defaultValue: "Expeditions through the Balkans" },
+    { key: "hero_kicker", label: "Opening line", section: "Hero", kind: "text", defaultValue: "On-road & off-road motorcycle tours & rental · Split, Croatia" },
     { key: "hero_title_top", label: "Headline · first part", section: "Hero", kind: "text", defaultValue: "Croatia beyond" },
     { key: "hero_title_bottom", label: "Headline · accent", section: "Hero", kind: "text", defaultValue: "the asphalt." },
     { key: "hero_intro", label: "Introduction", section: "Hero", kind: "text", defaultValue: "We don't run tours. We run expeditions — small, dirty, slow on purpose. Off-road motorcycles, forgotten roads, the island routes the brochures skip.", multiline: true },
@@ -616,7 +616,7 @@ const PAGE_SEARCH_DEFAULTS: Record<string, { title: string; description: string 
   },
   "home": {
     "title": "Funmoto ADVentures — Croatia beyond the asphalt",
-    "description": "Off-road motorcycle expeditions through Croatia's islands, mountains and forgotten roads. Guided from Split."
+    "description": "On-road & off-road motorcycle tours & rental · Split, Croatia"
   },
   "journal": {
     "title": "B/Vlog — Funmoto ADVentures",
