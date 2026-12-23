@@ -296,11 +296,14 @@ function MailClient() {
             </div>
           ) : (
             emails.map((m: any) => (
-              <Button variant="ghost"
+              <div
                 key={m.id}
-                onClick={() => setSelectedId(m.id)}
-                className={`h-auto min-h-24 min-w-0 items-stretch flex w-full flex-col gap-0.5 rounded-none border-b px-4 py-3 text-left hover:bg-muted/60 ${selectedId === m.id ? "bg-muted" : ""} ${!m.is_read && folder !== "sent" ? "bg-brand/5" : ""}`}
+                className={`group relative min-w-0 border-b hover:bg-muted/60 ${selectedId === m.id ? "bg-muted" : ""} ${!m.is_read && folder !== "sent" ? "bg-brand/5" : ""}`}
               >
+                <Button variant="ghost"
+                  onClick={() => setSelectedId(m.id)}
+                  className="flex h-auto min-h-24 w-full min-w-0 flex-col items-stretch gap-0.5 rounded-none py-3 pl-4 pr-16 text-left hover:bg-transparent"
+                >
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
 
                   <span className={`truncate text-sm ${!m.is_read && folder !== "sent" ? "font-semibold" : ""}`}>
@@ -310,7 +313,27 @@ function MailClient() {
                 </div>
                 <span className={`truncate text-sm ${!m.is_read && folder !== "sent" ? "font-medium" : ""}`}>{m.subject || "(no subject)"}</span>
                 <span className="truncate text-xs text-muted-foreground">{m.snippet}</span>
-              </Button>
+                </Button>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  aria-label={`${folder === "trash" ? "Delete permanently" : "Move to trash"}: ${m.subject || "(no subject)"}`}
+                  title={folder === "trash" ? "Delete permanently" : "Move to trash"}
+                  disabled={actionMut.isPending}
+                  className="absolute right-2 top-1/2 size-11 -translate-y-1/2 text-muted-foreground transition-opacity hover:bg-destructive/10 hover:text-destructive group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:hover)]:opacity-0"
+                  onClick={() => {
+                    if (folder === "trash" && !confirm("Permanently delete this email?")) return;
+                    actionMut.mutate({ id: m.id, action: folder === "trash" ? "delete" : "trash" }, {
+                      onSuccess: () => {
+                        if (selectedId === m.id) setSelectedId(null);
+                        toast.success(folder === "trash" ? "Email deleted" : "Email moved to trash");
+                      },
+                    });
+                  }}
+                >
+                  {actionMut.isPending && actionMut.variables?.id === m.id ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />}
+                </Button>
+              </div>
             ))
           )}
         </div>
